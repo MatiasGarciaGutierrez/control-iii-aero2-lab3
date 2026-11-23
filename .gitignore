@@ -1,0 +1,11 @@
+.DS_Store
+classes/
+slprj/
+*.slxc
+*.slx.autosave
+*.asv
+results/
+
+# LaTeX build files
+report/*.aux
+report/*.log

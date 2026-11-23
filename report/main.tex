@@ -1,0 +1,176 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\RMS}{\mathrm{RMS}}
+\title{Automatic Control III\\Lab 3: Dissipativity and Passivity}
+\author{Matías García}
+\date{November 2026}
+\begin{document}
+\maketitle
+
+\section*{Part I. DC motor with aerodynamic drag}
+\subsection*{1. Model and energy balance}
+For \(x=(\theta,\dot\theta,i_a)^\top\), the state equation is
+\[
+\dot x=\begin{bmatrix}
+x_2\\(K_Tx_3-d_1x_2-d_2x_2|x_2|)/J\\(-R_ax_3-K_ex_2)/L_a
+\end{bmatrix}
++\begin{bmatrix}0\\0\\1/L_a\end{bmatrix}u.
+\]
+The Simulink model integrates this vector field and logs voltage and all three states.
+The kinetic and magnetic storage \(S=\tfrac12 Jx_2^2+\tfrac12 L_ax_3^2\) satisfies
+\[
+\dot S=ux_3-R_ax_3^2-d_1x_2^2-d_2|x_2|^3.
+\]
+Lossless electromechanical conversion gives \(K_T=K_e\) in consistent SI units.
+The electrical power drawn through back EMF equals the mechanical power
+delivered by motor torque, so the two terms cancel in the combined balance.
+
+\paragraph{Current output and gain.}
+With \(y=x_3\), \(\dot S\le uy-R_ay^2\). This certifies output strict
+passivity. With zero initial storage, integration and Cauchy--Schwarz give
+\(R_a\|y\|_2^2\le \int_0^T uy\,\dd t\le\|u\|_2\|y\|_2\).
+The induced gain is at most \(1/R_a=0.5\) A/V.
+A sweep at 0.1 V peak from rest over 40 periods per frequency gave:
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Frequency (rad/s)&1&5&8&10.62&20&80\\
+Ratio (A/V)&0.23054&0.44859&0.48314&0.48897&0.46195&0.22654\\
+\bottomrule
+\end{tabular}
+\end{center}
+At small amplitudes the electrical impedance is
+\(L_as+R_a+K_TK_e/(Js+d_1)\).
+Near 10.62 rad/s the inductive and back-EMF reactive terms nearly cancel.
+The positive real part of the back-EMF impedance represents mechanical
+dissipation, which keeps the peak below the armature-only bound.
+
+\paragraph{Current feedback.}
+With \(u=-kx_3\), \(k>0\), the reduced state \((x_2,x_3)\) is zero-state
+detectable. Indeed, \(x_3\equiv0\) implies \(K_ex_2=0\).
+The storage derivative replaces \(R_a\) by \(R_a+k\) and removes the input
+term. The inequality \(\dot S\le-2\min(d_1/J,(R_a+k)/L_a)S\)
+gives exponential convergence of the reduced state. The angle converges to
+\(x_1(0)+\int_0^\infty x_2\,\dd t\). For \(k=2\) V/A and
+\(x(0)=(0,20,0)\), the simulation settles at 3.56003 rad. All stationary angles
+are equilibria.
+
+\paragraph{Speed output.}
+Voltage first appears in the second derivative of speed, so the relative
+degree is two. The rest linearization has transfer function
+\(400/(s^2+41s+120)\), whose real part on the imaginary axis is negative for
+\(\omega>\sqrt{120}\) rad/s. The voltage-to-speed map therefore fails passivity.
+
+\subsection*{2. Optional feedback linearization}
+Differentiating the mechanical equation gives
+\(J\ddot x_2=K_T\dot x_3-(d_1+2d_2|x_2|)\dot x_2\). Substituting the
+provided voltage yields \(\ddot x_2=v\). This cancellation uses
+\(J,L_a,K_T,K_e,R_a,d_1,d_2\), assumes the model is exact and permits linear
+design for speed with an appropriate choice of \(v\). On its own it gives
+an input--output relation. The energy certificate uses \(J,L_a\) as storage
+weights, the equality \(K_T=K_e\), and the dissipative signs of \(R_a,d_1,d_2\).
+The gain bound needs only the value of \(R_a\). Current feedback damps
+speed and current while the final angle depends on the transient.
+
+\section*{Part II. Quanser AERO 2}
+\subsection*{3. Lossless passivity in error coordinates}
+For constant \(q^\star\), let \(e=q-q^\star\), so that
+\(\dot e=\dot q\) and \(\ddot e=\ddot q\). With
+\(a=(J_\phi-j_\phi)\sin(2\theta)\), multiplication of the given Coriolis
+matrix and differentiation of \(M\) give
+\[
+C\dot e=a\begin{bmatrix}-\dot\theta\dot\psi\\\dot\psi^2/2\end{bmatrix}=c_q,
+\qquad
+\dot M-2C=a\begin{bmatrix}0&\dot\psi\\-\dot\psi&0\end{bmatrix}.
+\]
+Also, \(\nabla_q[G(1-\cos\theta)]=(0,G\sin\theta)^\top=g(q)\).
+Applying \(\Upsilon=g-K_pe+u\) gives \(M\ddot e+C\dot e+K_pe=u\).
+The energy \(S=\tfrac12\dot e^\top M\dot e+\tfrac12e^\top K_pe\)
+therefore satisfies
+\(\dot S=\dot e^\top u+\tfrac12\dot e^\top(\dot M-2C)\dot e=\dot e^\top u\).
+Supply equals storage change, which makes the port lossless.
+For \(K_p>0\) the unique minimum is \(e=\dot e=0\). If the yaw gain
+vanishes, stationary yaw offsets also minimize \(S\).
+
+\subsection*{4. PD plus gravity compensation}
+The closed-loop law is \(\Upsilon=g-K_pe-K_d\dot e\).
+Allocation uses \(\tau=\Gamma^{-1}\Upsilon\) and
+\(\omega_{d,i}=\operatorname{sgn}(\tau_i)\sqrt{|\tau_i|}\).
+The determinant is \(-\cos\theta(k_t^2+L^2k_f^2)\), so both control laws
+are singular at \(\theta=\pi/2+n\pi\).
+In the ideal rotor-speed limit, \(\dot S=-\dot e^\top K_d\dot e\).
+Choose a compact sublevel set inside the nonsingular interval around the
+reference. On the largest invariant subset of \(\dot S=0\),
+\(\dot e=\ddot e=0\) and hence \(K_pe=0\). LaSalle's principle then gives
+local asymptotic stability. The controller uses \(g\) and \(\Gamma\).
+Inertia and Coriolis terms enter the proof, and inertia is used for tuning.
+
+For each axis, match \(ms^2+k_ds+k_p\) to \(m(s+\omega_n)^2\), where
+\(\omega_n=5.83/3\) rad/s. At level pitch the resulting yaw and pitch gains
+are \(K_p=\operatorname{diag}(2.4196,2.7055)\) and
+\(K_d=\operatorname{diag}(2.4902,2.7844)\) in SI units. The yaw design at
+a different equilibrium uses \(J_\phi\cos^2\theta^\star+j_\phi\sin^2\theta^\star\).
+The shared pair based on mean level-pitch inertia, \((2.5626,2.6373)\),
+gives damping ratios of 1.029 and 0.973 and approximate 3 s settling.
+
+With the supplied 60 s reference and \texttt{meas\_on=1}, the new block
+computes \(\tau=\Gamma^{-1}(v+g)\) with \(v=-K_pe-K_d\dot e\).
+The original computes \(\Gamma^{-1}(M\nu+c_q+g)\).
+The comparison uses measured angle minus the actual reference, with zero
+integral gain for PD and the original PID for feedback linearization.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Controller & Yaw RMS & Pitch RMS & Yaw peak & Pitch peak\\
+\midrule
+Feedback linearization & 0.008345 & 0.005430 & 0.036771 & 0.020133\\
+PD plus gravity        & 0.007736 & 0.005777 & 0.034949 & 0.021227\\
+\bottomrule
+\end{tabular}
+\end{center}
+All errors are in rad. Both nominal controllers stayed below the voltage limit.
+PD reduced yaw RMS by about 7\% and increased pitch RMS by about 6\%.
+\begin{center}
+\includegraphics[width=.78\linewidth]{images/part2_tracking_errors.png}
+\end{center}
+
+For a moving reference, \(\dot q=\dot e+\dot q^\star\) and the energy balance becomes
+\[
+\dot S=-\dot e^\top K_d\dot e
+-\dot e^\top\bigl(M(q)\ddot q^\star+C(q,\dot q)\dot q^\star\bigr).
+\]
+The forcing term can have either sign. The fixed-reference proof applies
+when the reference becomes constant and the state lies in the local basin.
+
+\subsection*{5. Optional damping and integral action}
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Damping scale & Yaw RMS (rad) & Pitch RMS (rad) & Samples at voltage limit\\
+\midrule
+\(4\times\) & 0.005906 & 0.004354 & 0\%\\
+\(16\times\) & 0.003346 & 0.003471 & 7.33\%\\
+\(64\times\) & 0.004738 & 0.003740 & 99.22\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+Larger rate gains amplify measured noise and raise the commanded torque.
+The ideal port omits the filter, finite speed-loop bandwidth, sampling and
+saturation between the requested and delivered torque. With integral state
+\(\dot z=e\), an extra term \(-\dot e^\top K_i z\) enters the original energy
+derivative and has indefinite sign. The one-axis linear polynomial is
+\(ms^3+k_ds^2+k_ps+k_i\), with Routh--Hurwitz condition \(k_dk_p>mk_i\)
+for positive gains.
+
+\subsection*{6. Experimental validation}
+Hardware runs remain pending professor approval and lab access. The prescribed
+sequence starts with damping injection alone, then small steps under PD
+plus gravity, then the full reference. Viscous friction subtracts
+\(\dot e^\top B\dot e\) from the fixed-reference energy balance.
+Coulomb friction subtracts \(\sum_i f_{c,i}|\dot e_i|\) during sliding.
+Stiction can hold a nonzero error when the spring torque is below breakaway.
+The simulation comparison is a baseline for the experimental comparison.
+
+\end{document}
