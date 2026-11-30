@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DC Motor Magnetic Coupling (KT = Ke) — Power Conservation Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090e17;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* Custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #090e17;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #090e17;
+      cursor: pointer;
+    }
+    .slider-emerald::-webkit-slider-thumb { background: #34d399; box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.28); }
+    .slider-violet::-webkit-slider-thumb { background: #a78bfa; box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.28); }
+    .slider-amber::-webkit-slider-thumb { background: #fbbf24; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28); }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- Compact Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-slate-800/80">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center font-mono font-bold text-xs text-emerald-300 shrink-0">
+          Kₜ=Kₑ
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+            Why Kₜ and Kₑ Cancel in Ṡ — DC Motor Gyrator Coupling
+          </h1>
+          <p class="text-xs text-slate-400">
+            Exercise 1(a) · Electromechanical Power Conservation in a Constant-Field (Permanent Magnet) DC Motor
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="header-mode-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Lossless Gyrator (ΔP = 0 W)
+        </span>
+      </div>
+    </header>
+
+    <!-- 1. TOP INTERACTIVE POWER-FLOW SCHEMATIC (HIGH-DPI CANVAS) -->
+    <section class="rounded-2xl bg-slate-900/75 border border-slate-800 p-3 sm:p-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-mono uppercase tracking-wider text-sky-400">Live Power-Flow Schematic</span>
+          <span class="text-slate-600">•</span>
+          <span id="regime-label" class="text-xs font-mono text-slate-300">Motoring Mode (Electrical → Mechanical)</span>
+        </div>
+        <div class="text-[11px] font-mono text-slate-400">
+          Storage: <span class="text-sky-300">S(x) = ½Lₐx₃² + ½Jx₂²</span>
+        </div>
+      </div>
+
+      <div class="relative w-full h-[330px] sm:h-[360px] rounded-xl bg-slate-950/80 border border-slate-800/90 overflow-hidden">
+        <canvas id="schematic-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE CONTROLS PANEL -->
+    <section class="rounded-2xl bg-slate-900/75 border border-slate-800 p-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+
+        <!-- Operating Point Sliders (i_a and omega) -->
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-950/60 border border-slate-800/90 rounded-xl p-3 space-y-1.5">
+            <div class="flex justify-between items-center text-xs">
+              <label for="slider-ia" class="font-medium text-slate-200">Current <span class="font-mono text-sky-400">iₐ (x₃)</span></label>
+              <span id="val-ia" class="font-mono font-semibold text-sky-300">4.0 A</span>
+            </div>
+            <input id="slider-ia" type="range" min="-10" max="10" step="0.2" value="4.0" class="w-full" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-500">
+              <span>-10 A</span><span>0</span><span>+10 A</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/60 border border-slate-800/90 rounded-xl p-3 space-y-1.5">
+            <div class="flex justify-between items-center text-xs">
+              <label for="slider-w" class="font-medium text-slate-200">Velocity <span class="font-mono text-emerald-400">ω (x₂)</span></label>
+              <span id="val-w" class="font-mono font-semibold text-emerald-300">15.0 rad/s</span>
+            </div>
+            <input id="slider-w" type="range" min="-30" max="30" step="0.5" value="15.0" class="w-full slider-emerald" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-500">
+              <span>-30</span><span>0</span><span>+30 rad/s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Physics Conservation Toggle + K Sliders -->
+        <div class="lg:col-span-5 bg-slate-950/60 border border-slate-800/90 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="toggle-conserve" class="flex items-center gap-2.5 cursor-pointer select-none">
+              <div class="relative inline-flex items-center">
+                <input id="toggle-conserve" type="checkbox" checked class="sr-only peer" />
+                <div class="w-10 h-5 bg-rose-500/40 peer-focus:outline-none rounded-full peer peer-checked:bg-emerald-500/80 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+              </div>
+              <span class="text-xs font-semibold text-slate-200">
+                Enforce Physical Conservation (<span class="font-mono text-emerald-300">Kₜ = Kₑ</span>)
+              </span>
+            </label>
+            <span id="toggle-hint" class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Locked</span>
+          </div>
+
+          <!-- Locked Single Slider -->
+          <div id="panel-k-locked" class="space-y-1">
+            <div class="flex justify-between items-center text-xs">
+              <label for="slider-k" class="text-slate-300">Flux Linkage <span class="font-mono text-emerald-400">K = Kₜ = Kₑ</span></label>
+              <span id="val-k" class="font-mono font-semibold text-emerald-300">0.20 N·m/A = V·s/rad</span>
+            </div>
+            <input id="slider-k" type="range" min="0.05" max="0.50" step="0.01" value="0.20" class="w-full slider-emerald" />
+          </div>
+
+          <!-- Unlocked Dual Sliders ("Break Physics") -->
+          <div id="panel-k-unlocked" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="slider-kt" class="text-slate-300">Torque <span class="font-mono text-emerald-400">Kₜ</span></label>
+                <span id="val-kt" class="font-mono text-emerald-300">0.20 N·m/A</span>
+              </div>
+              <input id="slider-kt" type="range" min="0.05" max="0.50" step="0.01" value="0.20" class="w-full slider-emerald" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="slider-ke" class="text-slate-300">Back-EMF <span class="font-mono text-violet-400">Kₑ</span></label>
+                <span id="val-ke" class="font-mono text-violet-300">0.20 V·s/rad</span>
+              </div>
+              <input id="slider-ke" type="range" min="0.05" max="0.50" step="0.01" value="0.20" class="w-full slider-violet" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="lg:col-span-2 flex flex-col gap-2">
+          <button id="btn-reset" class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/40 hover:bg-sky-500/25 active:scale-[0.98] transition">
+            Reset to Lab Values<br/><span class="font-mono font-normal text-[11px] text-sky-200/80">(Kₜ = Kₑ = 0.20)</span>
+          </button>
+          <button id="btn-break-demo" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition">
+            Test Kₜ ≠ Kₑ Demo
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. LIVE POWER LEDGER + COUPLING BARS + UNIT IDENTITY CHECK -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left 8 cols: Live Equation Breakdown & Side-by-Side Coupling Bars -->
+      <div class="lg:col-span-8 rounded-2xl bg-slate-900/75 border border-slate-800 p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-sky-400">Live Power Ledger (Ṡ Breakdown)</span>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Steady-current source voltage <span id="eq-u-val" class="font-mono text-slate-200">u = Rₐiₐ + Kₑω = 11.00 V</span> · Lab constants: Rₐ=2.0 Ω, d₁=0.01, d₂=0.005
+            </p>
+          </div>
+          <div class="text-right font-mono text-xs bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+            Net <span class="text-slate-400">Ṡ =</span> <span id="ledger-sdot" class="font-bold text-slate-100">0.00 W</span>
+          </div>
+        </div>
+
+        <!-- Symbolic + Live Numerical Equation Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center font-mono">
+          <div class="rounded-xl bg-slate-950/70 border border-sky-500/30 p-2.5">
+            <div class="text-[10px] text-slate-400">Supply (+u·x₃)</div>
+            <div id="term-supply" class="text-sm font-semibold text-sky-300 mt-0.5">+44.00 W</div>
+          </div>
+          <div id="card-phantom" class="rounded-xl bg-emerald-500/10 border border-emerald-500/40 p-2.5 transition-colors">
+            <div class="text-[10px] text-emerald-300/90">(Kₜ − Kₑ)·x₂x₃</div>
+            <div id="term-phantom" class="text-sm font-bold text-emerald-300 mt-0.5">0.00 W</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/70 border border-rose-500/25 p-2.5">
+            <div class="text-[10px] text-slate-400">Ohmic (−Rₐx₃²)</div>
+            <div id="term-ohmic" class="text-sm font-semibold text-rose-300 mt-0.5">-32.00 W</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/70 border border-amber-500/25 p-2.5">
+            <div class="text-[10px] text-slate-400">Viscous (−d₁x₂²)</div>
+            <div id="term-visc" class="text-sm font-semibold text-amber-300 mt-0.5">-2.25 W</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 rounded-xl bg-slate-950/70 border border-orange-500/25 p-2.5">
+            <div class="text-[10px] text-slate-400">Drag (−d₂|x₂|x₂²)</div>
+            <div id="term-drag" class="text-sm font-semibold text-orange-300 mt-0.5">-16.88 W</div>
+          </div>
+        </div>
+
+        <!-- Highlighted Coupling Cancellation Bars -->
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800/90 p-3.5 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-200">Coupling Cross-Terms Cancellation Check</span>
+            <span id="cancel-status" class="font-mono text-emerald-400">Exact Cancellation: −12.00 W + 12.00 W = 0.00 W</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <!-- Bar 1: Electrical leaving circuit -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-mono">
+                <span class="text-violet-300">Electrical → Field (−Kₑ · x₂ · x₃)</span>
+                <span id="bar-elec-val" class="text-violet-300 font-semibold">-12.00 W</span>
+              </div>
+              <div class="w-full h-3 bg-slate-800/90 rounded-full overflow-hidden">
+                <div id="bar-elec-fill" class="h-full bg-gradient-to-r from-indigo-500 to-violet-400 rounded-full transition-all duration-100" style="width: 40%"></div>
+              </div>
+            </div>
+
+            <!-- Bar 2: Mechanical entering shaft -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-mono">
+                <span class="text-emerald-300">Field → Mechanical (+Kₜ · x₂ · x₃)</span>
+                <span id="bar-mech-val" class="text-emerald-300 font-semibold">+12.00 W</span>
+              </div>
+              <div class="w-full h-3 bg-slate-800/90 rounded-full overflow-hidden">
+                <div id="bar-mech-fill" class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 rounded-full transition-all duration-100" style="width: 40%"></div>
+              </div>
+            </div>
+
+            <!-- Bar 3: Net sum -->
+            <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-400">Net Phantom Power ΔP = (Kₜ − Kₑ) · x₂ · x₃</span>
+              <span id="bar-net-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 font-semibold">
+                0.00 W (Conserved)
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 4 cols: Unit Identity Check & Physical Intuition -->
+      <div class="lg:col-span-4 rounded-2xl bg-slate-900/75 border border-slate-800 p-4 flex flex-col justify-between space-y-3">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Unit Identity Check</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">SI Units</span>
+          </div>
+
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 font-mono text-xs space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-emerald-300">1 N·m / A</span>
+              <span class="text-slate-500">=</span>
+              <span class="text-slate-200">1 J / (A · rad)</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-violet-300">1 V·s / rad</span>
+              <span class="text-slate-500">=</span>
+              <span class="text-slate-200">1 (W/A)·s / rad</span>
+            </div>
+            <div class="pt-2 border-t border-slate-800/90 text-center text-sky-300 font-semibold">
+              1 N·m/A ≡ 1 V·s/rad = 1 W·s/(A·rad) = 1 Wb/rad
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800/90 p-3 space-y-1.5 text-xs text-slate-300 leading-relaxed">
+          <div class="font-semibold text-slate-100">Why they are the exact same constant:</div>
+          <p>
+            Both <span class="font-mono text-emerald-300">Kₜ</span> (Lorentz force) and <span class="font-mono text-violet-300">Kₑ</span> (Faraday induction) come from the <strong class="text-slate-100">same constant magnetic flux linkage</strong> <span class="font-mono text-sky-300">Φ</span> in the air gap.
+          </p>
+          <p class="text-slate-400">
+            Because the magnetic field acts as a <span class="text-emerald-300 font-medium">lossless power-conserving gyrator</span>, electrical power leaving via back-EMF (<span class="font-mono">e_b·iₐ</span>) equals mechanical shaft power (<span class="font-mono">τₘ·ω</span>) watt-for-watt.
+          </p>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // LAB CONSTANTS & APPLICATION STATE
+    // =========================================================================
+    const LAB = {
+      J: 0.01,
+      La: 0.05,
+      Ra: 2.0,
+      d1: 0.01,
+      d2: 0.005,
+      K_default: 0.20
+    };
+
+    const state = {
+      ia: 4.0,          // x3 (A)
+      omega: 15.0,      // x2 (rad/s)
+      conserve: true,   // Enforce KT == Ke
+      KT: 0.20,         // N*m/A
+      Ke: 0.20,         // V*s/rad
+      rotorAngle: 0,    // rad (visual animation)
+      lastTime: 0
+    };
+
+    // Particle pools for smooth 60fps power flow animation
+    const particles = {
+      supply: [],
+      ohmic: [],
+      elecToBridge: [],
+      bridgeToMech: [],
+      phantom: [],
+      mechLoss: []
+    };
+
+    function initParticles() {
+      const makePool = (count) => Array.from({ length: count }, (_, i) => ({
+        t: i / count,
+        offset: (Math.random() - 0.5) * 14
+      }));
+      particles.supply = makePool(8);
+      particles.ohmic = makePool(7);
+      particles.elecToBridge = makePool(12);
+      particles.bridgeToMech = makePool(12);
+      particles.phantom = makePool(8);
+      particles.mechLoss = makePool(7);
+    }
+
+    // =========================================================================
+    // PHYSICS CALCULATIONS
+    // =========================================================================
+    function computePowers() {
+      const { ia, omega, KT, Ke } = state;
+      // Steady-current driving voltage u = Ra*ia + Ke*omega (keeps inductor energy steady)
+      const u = LAB.Ra * ia + Ke * omega;
+      const pSupply = u * ia;
+      const pOhmic = LAB.Ra * ia * ia;
+      const pElecOut = -Ke * omega * ia; // Power term in electrical S_dot
+      const pMechIn = KT * omega * ia;   // Power term in mechanical S_dot
+      const deltaP = (KT - Ke) * omega * ia;
+      const pVisc = LAB.d1 * omega * omega;
+      const pDrag = LAB.d2 * Math.abs(omega) * omega * omega;
+      const sDot = pSupply + deltaP - pOhmic - pVisc - pDrag;
+
+      const eBack = Ke * omega;
+      const tauM = KT * ia;
+      const eElec = 0.5 * LAB.La * ia * ia;
+      const eMech = 0.5 * LAB.J * omega * omega;
+
+      return {
+        u, pSupply, pOhmic, pElecOut, pMechIn, deltaP,
+        pVisc, pDrag, sDot, eBack, tauM, eElec, eMech
+      };
+    }
+
+    // =========================================================================
+    // DOM UPDATES (LEDGER, BARS, BADGES)
+    // =========================================================================
+    function fmtW(val, forceSign = false) {
+      const s = Math.abs(val) < 0.005 ? 0 : val;
+      const sign = forceSign && s > 0 ? '+' : (s < 0 ? '−' : '');
+      return `${sign}${Math.abs(s).toFixed(2)} W`;
+    }
+
+    function updateUI() {
+      const p = computePowers();
+      const isConserved = Math.abs(state.KT - state.Ke) < 1e-6;
+      const hasPhantom = Math.abs(p.deltaP) >= 0.005;
+
+      // Sliders text
+      document.getElementById('val-ia').textContent = `${state.ia.toFixed(1)} A`;
+      document.getElementById('val-w').textContent = `${state.omega.toFixed(1)} rad/s`;
+      document.getElementById('val-k').textContent = `${state.KT.toFixed(2)} N·m/A = V·s/rad`;
+      document.getElementById('val-kt').textContent = `${state.KT.toFixed(2)} N·m/A`;
+      document.getElementById('val-ke').textContent = `${state.Ke.toFixed(2)} V·s/rad`;
+
+      // Regime label
+      const prod = state.ia * state.omega;
+      const regimeEl = document.getElementById('regime-label');
+      if (Math.abs(prod) < 0.05) {
+        regimeEl.textContent = 'Zero Power Transfer (iₐ = 0 or ω = 0)';
+      } else if (prod > 0) {
+        regimeEl.textContent = 'Motoring Mode (Electrical → Mechanical)';
+      } else {
+        regimeEl.textContent = 'Generating / Braking Mode (Mechanical → Electrical)';
+      }
+
+      // Header pill
+      const pill = document.getElementById('header-mode-pill');
+      if (isConserved) {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>Lossless Gyrator (ΔP = 0.00 W)`;
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-rose-500/15 text-rose-300 border border-rose-500/40';
+        const tag = p.deltaP > 0 ? 'Free Energy!' : (p.deltaP < 0 ? 'Unmodeled Loss!' : 'Zero Flow');
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>Physics Broken · ΔP = ${fmtW(p.deltaP, true)} (${tag})`;
+      }
+
+      // Equation strip
+      document.getElementById('eq-u-val').textContent = `u = Rₐiₐ + Kₑω = ${p.u.toFixed(2)} V`;
+      document.getElementById('ledger-sdot').textContent = fmtW(p.sDot, true);
+      document.getElementById('term-supply').textContent = fmtW(p.pSupply, true);
+      document.getElementById('term-phantom').textContent = fmtW(p.deltaP, true);
+      document.getElementById('term-ohmic').textContent = fmtW(-p.pOhmic);
+      document.getElementById('term-visc').textContent = fmtW(-p.pVisc);
+      document.getElementById('term-drag').textContent = fmtW(-p.pDrag);
+
+      // Phantom card styling
+      const cardPhantom = document.getElementById('card-phantom');
+      const termPhantom = document.getElementById('term-phantom');
+      if (isConserved || !hasPhantom) {
+        cardPhantom.className = 'rounded-xl bg-emerald-500/10 border border-emerald-500/40 p-2.5 transition-colors';
+        termPhantom.className = 'text-sm font-bold text-emerald-300 mt-0.5';
+      } else {
+        cardPhantom.className = 'rounded-xl bg-rose-500/15 border border-rose-500/50 p-2.5 transition-colors';
+        termPhantom.className = 'text-sm font-bold text-rose-300 mt-0.5';
+      }
+
+      // Coupling comparison bars
+      const maxBar = Math.max(15, Math.abs(p.pElecOut), Math.abs(p.pMechIn)) * 1.1;
+      document.getElementById('bar-elec-val').textContent = fmtW(p.pElecOut, true);
+      document.getElementById('bar-mech-val').textContent = fmtW(p.pMechIn, true);
+      document.getElementById('bar-elec-fill').style.width = `${Math.min(100, (Math.abs(p.pElecOut) / maxBar) * 100).toFixed(1)}%`;
+      document.getElementById('bar-mech-fill').style.width = `${Math.min(100, (Math.abs(p.pMechIn) / maxBar) * 100).toFixed(1)}%`;
+
+      const cancelStatus = document.getElementById('cancel-status');
+      const netBadge = document.getElementById('bar-net-badge');
+      if (isConserved) {
+        cancelStatus.className = 'font-mono text-emerald-400';
+        cancelStatus.textContent = `Exact Cancellation: ${fmtW(p.pElecOut, true)} + ${fmtW(p.pMechIn, true)} = 0.00 W`;
+        netBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 font-semibold';
+        netBadge.textContent = '0.00 W (Conserved)';
+      } else if (!hasPhantom) {
+        cancelStatus.className = 'font-mono text-amber-300';
+        cancelStatus.textContent = `Kₜ ≠ Kₑ (increase iₐ or ω to see phantom power)`;
+        netBadge.className = 'px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/35 font-semibold';
+        netBadge.textContent = '0.00 W (Zero Flow)';
+      } else {
+        cancelStatus.className = 'font-mono text-rose-400';
+        cancelStatus.textContent = `Mismatch! ${fmtW(p.pElecOut, true)} + ${fmtW(p.pMechIn, true)} = ${fmtW(p.deltaP, true)}`;
+        netBadge.className = 'px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/40 font-semibold';
+        netBadge.textContent = p.deltaP > 0
+          ? `${fmtW(p.deltaP, true)} (Free Energy!)`
+          : `${fmtW(p.deltaP, true)} (Unmodeled Loss)`;
+      }
+    }
+
+    // =========================================================================
+    // HIGH-DPI CANVAS POWER-FLOW SCHEMATIC (60 FPS)
+    // =========================================================================
+    function drawSchematic(dt) {
+      const canvas = document.getElementById('schematic-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(260, Math.floor(rect.height));
+
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const p = computePowers();
+      const isConserved = Math.abs(state.KT - state.Ke) < 1e-6;
+      const hasPhantom = Math.abs(p.deltaP) >= 0.005;
+
+      // Advance rotor angle visually proportional to omega
+      state.rotorAngle += state.omega * dt * 0.35;
+
+      // Subtle engineering dot grid background
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+      for (let gx = 20; gx < w; gx += 28) {
+        for (let gy = 20; gy < h; gy += 28) {
+          ctx.fillRect(gx, gy, 1.2, 1.2);
+        }
+      }
+
+      // Responsive layout geometry
+      const padX = Math.max(14, w * 0.025);
+      const topY = 26;
+      const boxH = h - 92;
+      const cy = topY + boxH * 0.5;
+
+      const boxW = Math.min(285, (w - padX * 2) * 0.285);
+      const bridgeW = Math.min(310, (w - padX * 2) * 0.30);
+      const gap = Math.max(24, (w - padX * 2 - boxW * 2 - bridgeW) / 2);
+
+      const elecX = padX;
+      const bridgeX = elecX + boxW + gap;
+      const mechX = bridgeX + bridgeW + gap;
+
+      // Helper for rounded boxes
+      const drawCard = (x, y, bw, bh, borderCol, bgCol, glowCol = null) => {
+        ctx.save();
+        if (glowCol) {
+          ctx.shadowColor = glowCol;
+          ctx.shadowBlur = 18;
+        }
+        ctx.fillStyle = bgCol;
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(x, y, bw, bh, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // =======================================================================
+      // 1. POWER CONDUIT PIPES & ANIMATED PARTICLES
+      // =======================================================================
+      const pipeY = cy - 6;
+
+      // Pipe 1: Electrical -> Bridge
+      ctx.strokeStyle = 'rgba(139, 92, 246, 0.28)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(elecX + boxW, pipeY);
+      ctx.lineTo(bridgeX, pipeY);
+      ctx.stroke();
+
+      // Pipe 2: Bridge -> Mechanical
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.28)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(bridgeX + bridgeW, pipeY);
+      ctx.lineTo(mechX, pipeY);
+      ctx.stroke();
+
+      // Update & draw flowing particles along a horizontal segment
+      const updateFlow = (pool, x1, x2, y, powerVal, color) => {
+        const mag = Math.abs(powerVal);
+        if (mag < 0.05) return;
+        const dir = powerVal >= 0 ? 1 : -1;
+        const speed = Math.min(2.4, 0.25 + Math.sqrt(mag) * 0.14);
+        const radius = Math.min(5.2, 2.4 + Math.sqrt(mag) * 0.16);
+
+        pool.forEach(pt => {
+          pt.t = (pt.t + dir * speed * dt + 1) % 1;
+          const px = x1 + pt.t * (x2 - x1);
+          const py = y + Math.sin(pt.t * Math.PI * 2 + pt.offset) * 2.2;
+          ctx.beginPath();
+          ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        });
+      };
+
+      // Electrical -> Bridge flow (magnitude = Ke*omega*ia; positive = left-to-right)
+      const pElecFlow = state.Ke * state.omega * state.ia;
+      updateFlow(particles.elecToBridge, elecX + boxW, bridgeX, pipeY, pElecFlow, '#a78bfa');
+
+      // Bridge -> Mechanical flow (magnitude = KT*omega*ia; positive = left-to-right)
+      const pMechFlow = state.KT * state.omega * state.ia;
+      updateFlow(particles.bridgeToMech, bridgeX + bridgeW, mechX, pipeY, pMechFlow, '#34d399');
+
+      // Direction chevrons on pipes
+      const drawChevron = (x, y, dir, color) => {
+        if (dir === 0) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x - dir * 5, y - 5);
+        ctx.lineTo(x + dir * 4, y);
+        ctx.lineTo(x - dir * 5, y + 5);
+        ctx.stroke();
+        ctx.restore();
+      };
+      const flowDir = Math.abs(pElecFlow) < 0.05 ? 0 : (pElecFlow > 0 ? 1 : -1);
+      drawChevron((elecX + boxW + bridgeX) / 2, pipeY, flowDir, '#c4b5fd');
+      drawChevron((bridgeX + bridgeW + mechX) / 2, pipeY, flowDir, '#6ee7b7');
+
+      // Downward heat/dissipation streams under Electrical & Mechanical boxes
+      const drawDownLoss = (pool, cx, yStart, yEnd, lossW, color, label) => {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(cx, yStart); ctx.lineTo(cx, yEnd - 14); ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (lossW > 0.05) {
+          const speed = Math.min(2.0, 0.3 + Math.sqrt(lossW) * 0.12);
+          pool.forEach(pt => {
+            pt.t = (pt.t + speed * dt) % 1;
+            const py = yStart + pt.t * (yEnd - 16 - yStart);
+            const px = cx + pt.offset * 0.45;
+            ctx.globalAlpha = 1 - pt.t * 0.7;
+            ctx.fillStyle = color;
+            ctx.beginPath(); ctx.arc(px, py, 2.6, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          });
+        }
+
+        ctx.fillStyle = color;
+        ctx.font = '600 11px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, cx, yEnd);
+      };
+
+      drawDownLoss(
+        particles.ohmic,
+        elecX + boxW * 0.5,
+        topY + boxH,
+        h - 10,
+        p.pOhmic,
+        '#fb7185',
+        `Ohmic Heat: −Rₐiₐ² = ${fmtW(-p.pOhmic)}`
+      );
+
+      drawDownLoss(
+        particles.mechLoss,
+        mechX + boxW * 0.5,
+        topY + boxH,
+        h - 10,
+        p.pVisc + p.pDrag,
+        '#fbbf24',
+        `Drag Loss: −d₁ω² − d₂|ω|ω² = ${fmtW(-(p.pVisc + p.pDrag))}`
+      );
+
+      // Phantom energy leak/injection arrow under Center Bridge when KT != Ke
+      if (!isConserved && hasPhantom) {
+        const bx = bridgeX + bridgeW * 0.5;
+        const yStart = topY + boxH;
+        const yEnd = h - 10;
+        const isCreating = p.deltaP > 0;
+        const col = isCreating ? '#fbbf24' : '#fb7185';
+        const speed = Math.min(2.2, 0.35 + Math.sqrt(Math.abs(p.deltaP)) * 0.15);
+
+        particles.phantom.forEach(pt => {
+          pt.t = (pt.t + (isCreating ? -speed : speed) * dt + 1) % 1;
+          const py = yStart + pt.t * (yEnd - 18 - yStart);
+          const px = bx + pt.offset * 0.5;
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+        });
+
+        ctx.fillStyle = col;
+        ctx.font = '700 11px JetBrains Mono';
+        ctx.textAlign = 'center';
+        const msg = isCreating
+          ? `▲ PHANTOM ENERGY CREATED: ${fmtW(p.deltaP, true)}`
+          : `▼ UNMODELED ENERGY LOST: ${fmtW(p.deltaP, true)}`;
+        ctx.fillText(msg, bx, yEnd);
+      } else {
+        ctx.fillStyle = '#34d399';
+        ctx.font = '600 11px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('1-to-1 Lossless Energy Transfer (ΔP = 0.00 W)', bridgeX + bridgeW * 0.5, h - 10);
+      }
+
+      // =======================================================================
+      // 2. LEFT BOX: ELECTRICAL DOMAIN
+      // =======================================================================
+      drawCard(elecX, topY, boxW, boxH, 'rgba(56, 189, 248, 0.45)', 'rgba(15, 23, 42, 0.92)');
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 12px Inter';
+      ctx.textAlign = 'left';
+      ctx.fillText('ELECTRICAL DOMAIN', elecX + 14, topY + 22);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px JetBrains Mono';
+      ctx.fillText(`Storage: ½Lₐiₐ² = ${p.eElec.toFixed(2)} J`, elecX + 14, topY + 40);
+
+      // Mini Inductor Coil Icon
+      const coilX = elecX + 16;
+      const coilY = topY + 72;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(coilX, coilY);
+      ctx.lineTo(coilX + 10, coilY);
+      for (let k = 0; k < 4; k++) {
+        ctx.arc(coilX + 16 + k * 12, coilY, 6, Math.PI, 0, false);
+      }
+      ctx.lineTo(coilX + 68, coilY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '11px JetBrains Mono';
+      ctx.fillText(`iₐ = ${state.ia.toFixed(1)} A`, coilX + 78, coilY + 4);
+
+      // Power metrics inside Electrical box
+      const eRow1 = topY + 110;
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '11px JetBrains Mono';
+      ctx.fillText(`Source u·iₐ:`, elecX + 14, eRow1);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmtW(p.pSupply, true), elecX + boxW - 14, eRow1);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#c4b5fd';
+      ctx.fillText(`To Field (−Kₑωiₐ):`, elecX + 14, eRow1 + 24);
+      ctx.textAlign = 'right';
+      ctx.font = '700 11.5px JetBrains Mono';
+      ctx.fillText(fmtW(p.pElecOut, true), elecX + boxW - 14, eRow1 + 24);
+
+      ctx.textAlign = 'left';
+      ctx.font = '10.5px JetBrains Mono';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`Lₐi̇ₐ = u − Rₐiₐ − e_b`, elecX + 14, topY + boxH - 16);
+
+      // =======================================================================
+      // 3. CENTER BRIDGE: MAGNETIC FIELD COUPLING (GYRATOR)
+      // =======================================================================
+      const bridgeBorder = isConserved ? 'rgba(52, 211, 153, 0.75)' : 'rgba(251, 113, 133, 0.85)';
+      const bridgeBg = isConserved ? 'rgba(6, 78, 59, 0.28)' : 'rgba(136, 19, 55, 0.28)';
+      const bridgeGlow = isConserved ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.45)';
+      drawCard(bridgeX, topY - 6, bridgeW, boxH + 12, bridgeBorder, bridgeBg, bridgeGlow);
+
+      const bcx = bridgeX + bridgeW * 0.5;
+      ctx.fillStyle = isConserved ? '#6ee7b7' : '#fda4af';
+      ctx.font = '700 12px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('MAGNETIC FIELD COUPLING', bcx, topY + 16);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '10.5px JetBrains Mono';
+      ctx.fillText('Constant-Field Gyrator (Permanent Magnet)', bcx, topY + 32);
+
+      // Two reciprocal laws side by side
+      const lawY = topY + 54;
+      const halfW = (bridgeW - 26) / 2;
+
+      // Faraday card
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(bridgeX + 10, lawY, halfW, 74, 8); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#c4b5fd';
+      ctx.font = '600 10.5px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText("Faraday's Law", bridgeX + 10 + halfW / 2, lawY + 18);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 11.5px JetBrains Mono';
+      ctx.fillText('e_b = Kₑ · ω', bridgeX + 10 + halfW / 2, lawY + 38);
+      ctx.fillStyle = '#a78bfa';
+      ctx.font = '11px JetBrains Mono';
+      ctx.fillText(`${p.eBack.toFixed(2)} V`, bridgeX + 10 + halfW / 2, lawY + 58);
+
+      // Lorentz card
+      const lX = bridgeX + 16 + halfW;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.beginPath(); ctx.roundRect(lX, lawY, halfW, 74, 8); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '600 10.5px Inter';
+      ctx.fillText('Lorentz Force', lX + halfW / 2, lawY + 18);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 11.5px JetBrains Mono';
+      ctx.fillText('τₘ = Kₜ · iₐ', lX + halfW / 2, lawY + 38);
+      ctx.fillStyle = '#34d399';
+      ctx.font = '11px JetBrains Mono';
+      ctx.fillText(`${p.tauM.toFixed(2)} N·m`, lX + halfW / 2, lawY + 58);
+
+      // Status badge inside bridge
+      const badgeY = lawY + 90;
+      const badgeH = 54;
+      ctx.fillStyle = isConserved ? 'rgba(16, 185, 129, 0.16)' : 'rgba(244, 63, 94, 0.2)';
+      ctx.strokeStyle = isConserved ? 'rgba(52, 211, 153, 0.5)' : 'rgba(251, 113, 133, 0.65)';
+      ctx.beginPath(); ctx.roundRect(bridgeX + 10, badgeY, bridgeW - 20, badgeH, 8); ctx.fill(); ctx.stroke();
+
+      ctx.textAlign = 'center';
+      if (isConserved) {
+        ctx.fillStyle = '#34d399';
+        ctx.font = '700 11.5px Inter';
+        ctx.fillText('Lossless & Power-Conserving', bcx, badgeY + 21);
+        ctx.fillStyle = '#d1fae5';
+        ctx.font = '600 11px JetBrains Mono';
+        ctx.fillText('ΔP = (Kₜ − Kₑ)ωiₐ = 0.00 W', bcx, badgeY + 41);
+      } else {
+        ctx.fillStyle = '#fda4af';
+        ctx.font = '700 11.5px Inter';
+        ctx.fillText('Energy Conservation Violated!', bcx, badgeY + 21);
+        ctx.fillStyle = '#ffe4e6';
+        ctx.font = '700 11px JetBrains Mono';
+        const extra = p.deltaP > 0 ? '(Free Energy!)' : (p.deltaP < 0 ? '(Unmodeled Loss)' : '');
+        ctx.fillText(`ΔP = ${fmtW(p.deltaP, true)} ${extra}`, bcx, badgeY + 41);
+      }
+
+      // =======================================================================
+      // 4. RIGHT BOX: MECHANICAL DOMAIN + SPINNING ROTOR
+      // =======================================================================
+      drawCard(mechX, topY, boxW, boxH, 'rgba(52, 211, 153, 0.45)', 'rgba(15, 23, 42, 0.92)');
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = '700 12px Inter';
+      ctx.textAlign = 'left';
+      ctx.fillText('MECHANICAL DOMAIN', mechX + 14, topY + 22);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px JetBrains Mono';
+      ctx.fillText(`Storage: ½Jω² = ${p.eMech.toFixed(2)} J`, mechX + 14, topY + 40);
+
+      // Spinning Rotor Graphic
+      const rCx = mechX + 48;
+      const rCy = topY + 84;
+      const rRad = 24;
+
+      ctx.save();
+      ctx.translate(rCx, rCy);
+      ctx.rotate(state.rotorAngle);
+
+      // Outer rotor rim
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, rRad, 0, Math.PI * 2); ctx.stroke();
+
+      // Spokes
+      ctx.strokeStyle = 'rgba(110, 231, 183, 0.65)';
+      ctx.lineWidth = 2;
+      for (let s = 0; s < 4; s++) {
+        const a = (s * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * rRad, Math.sin(a) * rRad);
+        ctx.stroke();
+      }
+      // Bright reference dot on rim to make rotation direction obvious
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(rRad - 4, 0, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Rotor hub
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.arc(rCx, rCy, 4, 0, Math.PI * 2); ctx.fill();
+
+      // Velocity readout next to rotor
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '11px JetBrains Mono';
+      ctx.textAlign = 'left';
+      ctx.fillText(`ω = ${state.omega.toFixed(1)} rad/s`, rCx + 36, rCy - 4);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px JetBrains Mono';
+      ctx.fillText(`(${((state.omega * 60) / (2 * Math.PI)).toFixed(0)} RPM)`, rCx + 36, rCy + 12);
+
+      // Power metrics inside Mechanical box
+      const mRow1 = topY + 134;
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '11px JetBrains Mono';
+      ctx.fillText(`From Field (+Kₜiₐω):`, mechX + 14, mRow1);
+      ctx.textAlign = 'right';
+      ctx.font = '700 11.5px JetBrains Mono';
+      ctx.fillText(fmtW(p.pMechIn, true), mechX + boxW - 14, mRow1);
+
+      ctx.textAlign = 'left';
+      ctx.font = '10.5px JetBrains Mono';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`Jω̇ = τₘ − d₁ω − d₂ω|ω|`, mechX + 14, topY + boxH - 16);
+    }
+
+    // =========================================================================
+    // EVENT HANDLERS & ANIMATION LOOP
+    // =========================================================================
+    const elIa = document.getElementById('slider-ia');
+    const elW = document.getElementById('slider-w');
+    const elConserve = document.getElementById('toggle-conserve');
+    const elK = document.getElementById('slider-k');
+    const elKT = document.getElementById('slider-kt');
+    const elKe = document.getElementById('slider-ke');
+
+    function syncControlsVisibility() {
+      const locked = state.conserve;
+      document.getElementById('panel-k-locked').classList.toggle('hidden', !locked);
+      document.getElementById('panel-k-unlocked').classList.toggle('hidden', locked);
+      const hint = document.getElementById('toggle-hint');
+      if (locked) {
+        hint.textContent = 'Locked';
+        hint.className = 'text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300';
+      } else {
+        hint.textContent = 'Physics Unlocked';
+        hint.className = 'text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300';
+      }
+    }
+
+    elIa.addEventListener('input', () => {
+      state.ia = parseFloat(elIa.value);
+      updateUI();
+    });
+
+    elW.addEventListener('input', () => {
+      state.omega = parseFloat(elW.value);
+      updateUI();
+    });
+
+    elConserve.addEventListener('change', () => {
+      state.conserve = elConserve.checked;
+      if (state.conserve) {
+        state.Ke = state.KT;
+        elK.value = state.KT.toFixed(2);
+        elKe.value = state.KT.toFixed(2);
+      } else {
+        elKT.value = state.KT.toFixed(2);
+        elKe.value = state.Ke.toFixed(2);
+      }
+      syncControlsVisibility();
+      updateUI();
+    });
+
+    elK.addEventListener('input', () => {
+      const val = parseFloat(elK.value);
+      state.KT = val;
+      state.Ke = val;
+      elKT.value = val.toFixed(2);
+      elKe.value = val.toFixed(2);
+      updateUI();
+    });
+
+    elKT.addEventListener('input', () => {
+      state.KT = parseFloat(elKT.value);
+      updateUI();
+    });
+
+    elKe.addEventListener('input', () => {
+      state.Ke = parseFloat(elKe.value);
+      updateUI();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state.ia = 4.0;
+      state.omega = 15.0;
+      state.conserve = true;
+      state.KT = LAB.K_default;
+      state.Ke = LAB.K_default;
+      elIa.value = '4.0';
+      elW.value = '15.0';
+      elConserve.checked = true;
+      elK.value = '0.20';
+      elKT.value = '0.20';
+      elKe.value = '0.20';
+      syncControlsVisibility();
+      updateUI();
+    });
+
+    document.getElementById('btn-break-demo').addEventListener('click', () => {
+      state.conserve = false;
+      state.KT = 0.35;
+      state.Ke = 0.15;
+      if (Math.abs(state.ia) < 1) { state.ia = 4.0; elIa.value = '4.0'; }
+      if (Math.abs(state.omega) < 2) { state.omega = 15.0; elW.value = '15.0'; }
+      elConserve.checked = false;
+      elKT.value = '0.35';
+      elKe.value = '0.15';
+      syncControlsVisibility();
+      updateUI();
+    });
+
+    function animate(ts) {
+      if (!state.lastTime) state.lastTime = ts;
+      const dt = Math.min(0.05, (ts - state.lastTime) / 1000);
+      state.lastTime = ts;
+      drawSchematic(dt);
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => {
+      initParticles();
+      syncControlsVisibility();
+      updateUI();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>

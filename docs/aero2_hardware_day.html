@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<title>AERO 2 Hardware Day</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' }, options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+<style>
+/* Report in handout order; one reading column, old-vs-new panels where files change.
+   Signal blue = the system, amber = what you change, green = intuition. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --surface-2: #eaeef4; --fg: #18212b; --muted: #5a6675;
+  --line: #d6dce4; --accent: #1f5fd0; --accent-soft: #e2ebfb; --edit: #b9480c; --edit-soft: #fbe7d6;
+  --ok: #1d7a4b; --ok-soft: #e3f4ea; --warn: #9a6a12; --warn-soft: #fbefd0; --bad: #b3261e; --bad-soft: #fadcd9;
+  --code-bg: #edf1f6; --code-fg: #152033; --del-bg: #fde3e1; --add-bg: #dcf3e6;
+  --shadow: 0 1px 2px rgba(20,30,45,.06), 0 6px 20px rgba(20,30,45,.05);
+  --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+  --font-label: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1319; --surface: #161d26; --surface-2: #1d2631; --fg: #e5eaf0; --muted: #98a4b3;
+  --line: #2a3542; --accent: #7aa7ff; --accent-soft: #182845; --edit: #f0a05c; --edit-soft: #3a2412;
+  --ok: #58cf92; --ok-soft: #10301f; --warn: #e3b457; --warn-soft: #33270c; --bad: #f2746c; --bad-soft: #3b1512;
+  --code-bg: #0a0f15; --code-fg: #dce5f0; --del-bg: #3b1512; --add-bg: #10301f;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e1319; --surface: #161d26; --surface-2: #1d2631; --fg: #e5eaf0; --muted: #98a4b3;
+  --line: #2a3542; --accent: #7aa7ff; --accent-soft: #182845; --edit: #f0a05c; --edit-soft: #3a2412;
+  --ok: #58cf92; --ok-soft: #10301f; --warn: #e3b457; --warn-soft: #33270c; --bad: #f2746c; --bad-soft: #3b1512;
+  --code-bg: #0a0f15; --code-fg: #dce5f0; --del-bg: #3b1512; --add-bg: #10301f;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15.5px; line-height: 1.58; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1060px; margin: 0 auto; padding-block: 0 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3, h4 { letter-spacing: -0.01em; text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 700; }
+h2 { font-size: 24px; font-weight: 650; }
+h2 .ex { font-family: var(--font-label); font-weight: 600; color: var(--accent); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+h3 { font-size: 17.5px; font-weight: 600; }
+h4 { font-size: 15px; font-weight: 600; }
+p { margin: 0; max-width: 76ch; }
+a { color: var(--accent); }
+code, pre, kbd { font-family: var(--font-mono); }
+code { background: var(--code-bg); color: var(--code-fg); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code-bg); color: var(--code-fg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; margin: 0; border: 1px solid var(--line); }
+pre code { background: none; padding: 0; font-size: inherit; }
+.eyebrow { font-family: var(--font-label); font-weight: 600; text-transform: uppercase; letter-spacing: .09em; font-size: 12px; color: var(--muted); }
+section { display: grid; gap: 16px; padding-top: 48px; scroll-margin-top: 64px; }
+section > .sub { display: grid; gap: 12px; }
+.lead { font-size: 17px; color: var(--muted); max-width: 70ch; }
+header { padding-top: 36px; display: grid; gap: 16px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 14px; }
+.meta b { color: var(--fg); font-weight: 600; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin-top: 22px; padding-block: 8px; display: flex; gap: 4px 6px; overflow-x: auto; scrollbar-width: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--muted); font-size: 13.5px; font-weight: 500; padding: 5px 10px; border-radius: 999px; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); background: var(--surface-2); outline: none; }
+
+.note { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; display: grid; gap: 6px; }
+.note.edit { border-color: var(--edit); background: var(--edit-soft); }
+.note.warn { border-color: var(--warn); background: var(--warn-soft); }
+.note.bad { border-color: var(--bad); background: var(--bad-soft); }
+.note.ok { border-color: var(--ok); background: var(--ok-soft); }
+.note b { font-weight: 600; }
+.intu { border-left: 4px solid var(--ok); background: var(--ok-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; display: grid; gap: 6px; }
+.intu .k { font-family: var(--font-label); font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ok); }
+.badge { display: inline-block; font-family: var(--font-label); font-weight: 600; font-size: 11.5px; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
+.badge.edit { background: var(--edit); color: #fff; }
+.badge.keep { background: var(--ok-soft); color: var(--ok); }
+.badge.neutral { background: var(--surface-2); color: var(--muted); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.bad { background: var(--bad-soft); color: var(--bad); }
+
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; margin: 10px 0 !important; }
+.eq { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; overflow-x: auto; }
+
+figure { margin: 0; display: grid; gap: 8px; }
+figure .frame { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px; overflow-x: auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure img.wide { min-width: 900px; }
+figcaption { font-size: 13.5px; color: var(--muted); max-width: 90ch; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-top: 1px solid var(--line); }
+thead th { border-top: none; font-family: var(--font-label); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; font-size: 11.5px; color: var(--muted); background: var(--surface-2); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr.hl { background: color-mix(in srgb, var(--accent-soft) 60%, transparent); }
+
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 500px) { .cmp { grid-template-columns: 1fr; } }
+.panel { display: grid; gap: 8px; min-width: 0; }
+.panel .cap { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
+.panel .cap b { color: var(--fg); font-weight: 600; }
+.panel.old pre { border-top: 3px solid var(--muted); }
+.panel.new pre { border-top: 3px solid var(--edit); }
+pre .del { display: block; background: var(--del-bg); color: var(--bad); text-decoration: line-through; margin: 0 -14px; padding: 0 14px; }
+pre .add { display: block; background: var(--add-bg); color: var(--ok); font-weight: 600; margin: 0 -14px; padding: 0 14px; }
+button.copy { font: 500 12.5px var(--font-body); color: var(--accent); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button.copy:hover, button.copy:focus-visible { background: var(--accent-soft); outline: none; }
+.codebox { display: grid; gap: 6px; }
+.codebox .cap { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; }
+
+.steps { display: grid; gap: 12px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); display: grid; grid-template-columns: 150px 1fr; }
+.step > .k { padding: 14px 16px; border-right: 1px solid var(--line); display: grid; gap: 4px; align-content: start; }
+.step > .k .t { font-weight: 600; }
+.step > .k .s { font-size: 12.5px; color: var(--muted); }
+.step > .b { padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.step .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.step .cols h4 { font-family: var(--font-label); font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+@media (max-width: 640px) { .step { grid-template-columns: 1fr; } .step > .k { border-right: none; border-bottom: 1px solid var(--line); } }
+ul, ol { margin: 0; padding-left: 20px; }
+li + li { margin-top: 4px; }
+.check { list-style: none; padding: 0; display: grid; gap: 6px; }
+.check li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.check input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--accent); }
+.qa { display: grid; gap: 8px; }
+.qa details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.qa details[open] { box-shadow: var(--shadow); }
+.qa summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+.qa summary::before { content: "▸"; color: var(--accent); flex: none; }
+.qa details[open] summary::before { content: "▾"; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa .ans { margin-top: 8px; display: grid; gap: 6px; color: var(--fg); }
+.qa .ans p { margin: 0; }
+.qa .wrong { color: var(--bad); font-weight: 600; }
+.footer { margin-top: 48px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Control III · Lab 3 · Part II · Quanser AERO 2 · answers in handout order</div>
+  <h1>AERO 2 Hardware Day</h1>
+  <p class="lead">Exercises 3 to 6 of Part II, answers only, in the order of the handout. Files are the ones used last week, <code>lin_feedback_simplified.slx</code> and <code>nlc_setup.m</code>, under their own names; the only changes are the gain lines in the script (4b) and the last line of the <code>MATLAB Function</code> block (4c). Simulation numbers come from that modified model with <code>meas_on = 1</code>.</p>
+  <div class="meta">
+    <span><b>Model</b> \(M_q\ddot q + c_q + g_q = \Upsilon = \Gamma(\theta)\tau\), \(\tau=(\omega_m|\omega_m|,\ \omega_t|\omega_t|)^\top\)</span>
+    <span><b>Parameters</b> \(J_\varphi=0.6407,\ j_\varphi=0.01,\ J_\theta=0.7164\) kg·m², \(G=0.0254\) N·m, \(L=0.167\) m, \(k_f=2.5526\cdot10^{-5}\), \(k_t=4.2487\cdot10^{-6}\)</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#why">0 · read first</a><a href="#e3a">3a</a><a href="#e3b">3b</a><a href="#e4a">4a</a><a href="#e4b">4b</a><a href="#e4c">4c · edits</a><a href="#e4d">4d</a><a href="#e5a">5a</a><a href="#e5b">5b</a><a href="#e6a">6a · lab</a><a href="#e6b">6b</a><a href="#opt">optional</a><a href="#missed">checklist</a>
+</nav>
+
+<!-- ============================================================ 0 read first -->
+<section id="why">
+  <h2><span class="ex">Read first</span>What changes, where it sits, and why: the whole lab on one page</h2>
+  <p class="lead">Two edits, three hardware runs. Everything below is the reasoning behind them, in the order you will need it when the professor asks.</p>
+
+  <div class="sub">
+    <h3>Self-check: eight questions, model answers</h3>
+    <p>Answer each one aloud before opening it. The common wrong turns are marked; the section numbers point to the full derivation below.</p>
+    <div class="qa">
+      <details><summary>Q1 · What do <code>Gamma_inv</code>, <code>v</code>, <code>Grav</code>, <code>M</code>, <code>C</code>, <code>D</code> stand for, and what are the two edits?</summary><div class="ans">
+        <p><code>Gamma_inv</code> = \(\Gamma(\theta)^{-1}\), the matrix that turns a wanted torque pair \(\Upsilon\) into the rotor thrust pair \(\tau\) (undoes the rotor cross-coupling and the \(\cos\theta\) lever arm). <span class="wrong">Not</span> the potential energy.</p>
+        <p><code>v</code> = the outer-loop output \(K_p(\mathrm{ref}-q)+K_d\tfrac{d}{dt}(\mathrm{ref}-q)+K_i\!\int(\mathrm{ref}-q)\): a desired acceleration in the old law, a desired torque in the new one. <span class="wrong">Not</span> a voltage; the voltage is made three blocks later by the speed loops.</p>
+        <p><code>Grav</code> = \(g(q)=(0,\ G\sin\theta)^\top\), the gravity torque at the current pitch angle (\(=\nabla U\)). <span class="wrong">Not</span> a constant. <code>M</code> = inertia matrix, <code>C</code> = Coriolis torques \(c_q\), <code>D</code> = \(B_q\dot q=0\). The old law cancels the full nonlinear model; nothing is linearised.</p>
+        <p>Edit 1, block: <code>tau=Gamma_inv*(M*v+C+D+Grav);</code> → <code>tau=Gamma_inv*(v+Grav);</code>. Edit 2, <code>nlc_setup.m</code>: the <code>p_out</code>/<code>Kd</code>/<code>Kp</code>/<code>Ki</code> lines → <code>wn = 5.83/3; Kp = 0.5*(Jph+Jth)*wn^2; Kd = 2*0.5*(Jph+Jth)*wn; Ki = 0;</code> (2.5626, 2.6373, 0). Nothing else. → sections 1, 2.</p>
+      </div></details>
+      <details><summary>Q2 · Why do <code>M*v</code> and <code>C</code> disappear, and what is the closed loop in each case?</summary><div class="ans">
+        <p>Old: \(\Upsilon=M\nu+c+g\) against the arm \(M\ddot q+c+g=\Upsilon\) gives \(\ddot q=\nu\): inertia cancelled, \(v\) in rad/s². New: \(\Upsilon=g-K_pe-K_d\dot e\) gives \(M\ddot q+C\dot q=-K_pe-K_d\dot e\): inertia stays, \(v\) in N·m.</p>
+        <p><code>M*v</code> goes because \(v\) is no longer an acceleration; \(M\) times a torque means nothing. <code>C</code> goes because it is <em>not needed</em>: the energy argument shows the Coriolis terms do no work (\(\dot M-2C\) skew). The PD law needs only \(G\) and \(\Gamma\).</p>
+        <p>Keep <code>M*v</code> with the new gains and you still run feedback linearisation (\(s^2+2.64s+2.56\), \(\zeta=0.82\)); keep the old gains with the new line and \(K_i=1.728\) is still active. The integral is <em>memory of past error</em>, <span class="wrong">not</span> prediction; it is dropped because \(\dot S\) gains a sign-indefinite term. → section 2.</p>
+      </div></details>
+      <details><summary>Q3 · Derive \(K_p\), \(K_d\); why one pair; why \(K_i=0\)?</summary><div class="ans">
+        <p>Linearise at rest: \(C\dot q\to0\) (quadratic in rates), \(M\to\mathrm{diag}(J_\varphi,J_\theta)\): \(J\ddot e+K_d\dot e+K_pe=0\), so \(\omega_n=\sqrt{K_p/J}\), \(\zeta=K_d/(2\sqrt{K_pJ})\). \(\zeta=1\), \(t_s=5.83/\omega_n=3\) s ⇒ \(\omega_n=1.943\), \(K_p=\bar J\omega_n^2=2.5626\), \(K_d=2\bar J\omega_n=2.6373\) with \(\bar J=0.6786\).</p>
+        <p>One pair: \(J_\varphi/J_\theta=0.89\) gives \(\zeta=1.03\) (yaw) and \(0.97\) (pitch), \(t_s=2.9\) / \(3.1\) s. \(K_i=0\): with \(z=\int e\), \(\dot S=-\dot e^\top K_d\dot e-\dot e^\top K_iz\) has no sign, the proof of 4(a) fails; linearly it would survive only while \(K_dK_p>JK_i\) (Routh).</p>
+        <p><span class="wrong">Wrong turn:</span> putting \(\dot M-2C\) through Laplace. Skew-symmetry is a time-domain identity for a time-varying \(M\); the gains come from the linearisation, not from it. → section 3.</p>
+      </div></details>
+      <details><summary>Q4 · Derive \(\dot S=\dot e^\top u\); which 3(a) facts are used; what does LaSalle add?</summary><div class="ans">
+        <p>\(\dot S=\dot e^\top M\ddot e+\tfrac12\dot e^\top\dot M\dot e+\dot e^\top K_pe\). Substitute the arm with the 3(b) feedback, \(M\ddot e=u-K_pe-C\dot e\) (gravity cancels here, \(g=\nabla U\)): the spring terms cancel and \(\dot S=\dot e^\top u+\tfrac12\dot e^\top(\dot M-2C)\dot e=\dot e^\top u\) by skew-symmetry. With \(u=-K_d\dot e\): \(\dot S=-\dot e^\top K_d\dot e\le0\).</p>
+        <p>That is only semi-definite (zero whenever \(\dot e=0\), any \(e\)), so Lyapunov gives stability, not convergence. LaSalle: inside \(\{\dot e=0\}\) also \(\ddot e=0\), and the closed loop collapses to \(K_pe=0\) ⇒ \(e=0\). With \(k_{p,\psi}=0\) that step fails for yaw: every yaw angle is a rest point. Radial unboundedness of \(S\) (your quote) is the Lyapunov side; the invariance step is the part that gives \(e\to0\). → section 4.</p>
+      </div></details>
+      <details><summary>Q5 · Stage 1: why \(K_p=0\), half \(K_d\), zero references, <code>Grav</code> kept; what do yaw and pitch do?</summary><div class="ans">
+        <p>\(K_p=0\) removes the spring so a push tests one term, \(-K_d\dot q\): sign and size. <code>Grav</code> stays because "damping alone" is \(u=-K_d\dot e\) on top of the 3(b) feedback that already holds \(g\); without it pitch is a pendulum and damping and gravity cannot be told apart. Half \(K_d\) first: a sign error or chatter shows at half the energy. References zero: the outer loop differentiates the reference, a moving \(q^\star\) would inject \(K_d\dot q^\star\).</p>
+        <p>Yaw slows, stops, and stays wherever it stopped: the flat-trough case of 3(b), stable but not asymptotically. Pitch floats weightless. Speeding up after a push = anti-damping = stop and find the sign. Pitch sinking back to level = gravity sign flipped; creeping away = \(G\) too large; both slow, both noted, neither an emergency. → section 5.</p>
+      </div></details>
+      <details><summary>Q6 · Why are there error pulses in stages 2 and 3 if the proof says \(e\to0\)?</summary><div class="ans">
+        <p>The proof assumed \(q^\star\) constant. With \(q^\star(t)\): \(M\ddot e+C\dot e+K_d\dot e+K_pe=-(M\ddot q^\star+C\dot q^\star)\), so \(\dot S=-\dot e^\top K_d\dot e-\dot e^\top(M\ddot q^\star+C\dot q^\star)\). The pulse at each ramp start is \(M\ddot q^\star\): quasi-statically \(e\approx-M\ddot q^\star/K_p\), proportional to the step amplitude (0.010 rad at 20 %, 0.019 at 50 %, 0.033 full). No time lag on the sine because \(K_d\dot q^\star\) is already fed forward by the outer loop; the residual is \(J\omega^2A/K_p\approx0.0055\) rad, in phase. Guaranteed: boundedness and convergence on the plateaus. Not guaranteed: zero error while \(q^\star\) moves. → section 6.</p>
+      </div></details>
+      <details><summary>Q7 · Where is \(\Gamma(\theta)\) singular; FBL range; how far is the profile from it?</summary><div class="ans">
+        <p>The yaw row of \(\Gamma^{-1}\Upsilon\) carries \(\Upsilon_\psi/\cos\theta\): singular at \(\theta=\pm90^\circ\), where the thrust has no lever arm about the yaw axis and any yaw torque demand asks for infinite thrust (motors pin at 24 V). The FBL law uses the same \(\Gamma^{-1}\), and \(M\) is always invertible (\(j_\varphi>0\)), so its range is identical, \(|\theta|<\pi/2\). The profile peaks at 0.6 rad = 34°, \(1/\cos\theta=1.21\). → section 7.</p>
+      </div></details>
+      <details><summary>Q8 · The order of the day, and what is <em>not</em> on the list</summary><div class="ans">
+        <p>Professor sees the two edits and the 4(c) figure → pre-flight (run <code>nlc_setup</code>, check <code>[Kp Kd Ki]</code>, check the block line, check the derivative path in <code>Subsystem2/3</code>, arm at zero) → Build, Connect, Start → stage 1 at \(K_d/2\), then \(K_d\): pushes → after the first run type <code>whos logdata</code> to learn how data is saved → stage 2 at 20 %, then 50 % → stage 3 full profile → save and note after each run → optional \(K_d\times4\) and the FBL comparison. Every stage snippet starts with <code>nlc_setup</code>, which resets gains and references.</p>
+        <p><b>Also on the list</b> since the noise study: before the first Build, rewire the \(K_d\) term of <code>Subsystem2</code>/<code>Subsystem3</code> to \(\tfrac{d}{dt}\mathrm{ref}-\mathrm{dangle}\) (section 8). The simulation shows the du/dt-of-the-error wiring gives 7 V of voltage chatter and six times the tracking error; the rewiring brings it to 0.7 V.</p>
+        <p><span class="wrong">Not on the list:</span> a \(K_d\) sweep with and without pushes (only the optional ×4); a 5(b) integral run (simulation question); deleting <code>w_tau</code> (dead variable, leave it). Record the same two scopes as last week plus one notebook line per run. → 6(a).</p>
+      </div></details>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>1 · The signal path, and what <code>v</code> is</h3>
+    <figure>
+      <div class="frame">
+<svg viewBox="0 0 1000 330" width="100%" style="min-width:820px;display:block;font-family:var(--font-body);font-size:13px" role="img" aria-label="Signal path from reference to arm angle with the two controller variants">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+  <g stroke="var(--line)" fill="var(--surface)">
+    <rect x="70" y="40" width="128" height="64" rx="8"/>
+    <rect x="248" y="40" width="168" height="64" rx="8" stroke="var(--edit)" stroke-width="2"/>
+    <rect x="466" y="40" width="86" height="64" rx="8"/>
+    <rect x="602" y="40" width="118" height="64" rx="8"/>
+    <rect x="770" y="40" width="100" height="64" rx="8"/>
+    <rect x="904" y="40" width="86" height="64" rx="8"/>
+  </g>
+  <g fill="var(--fg)" text-anchor="middle">
+    <text x="134" y="62" font-weight="600">outer loop</text><text x="134" y="80">Kp, Kd, Ki</text><text x="134" y="96" fill="var(--muted)">Subsystem2 / 3</text>
+    <text x="332" y="62" font-weight="600">MATLAB Function</text><text x="332" y="80" font-family="var(--font-mono)" font-size="12">tau = Gamma_inv*( ... )</text><text x="332" y="96" fill="var(--edit)">the edited line</text>
+    <text x="509" y="66">sign(τ)·√|τ|</text><text x="509" y="88" fill="var(--muted)">thrust → speed</text>
+    <text x="661" y="62" font-weight="600">IP speed loops</text><text x="661" y="80">±24 V</text><text x="661" y="96" fill="var(--muted)">unchanged</text>
+    <text x="820" y="62" font-weight="600">motors</text><text x="820" y="80">Γ(θ)·ω|ω|</text><text x="820" y="96" fill="var(--muted)">thrust → torque</text>
+    <text x="947" y="62" font-weight="600">arm</text><text x="947" y="80">Mq̈+c+g=Υ</text><text x="947" y="96" fill="var(--muted)">encoders</text>
+  </g>
+  <g stroke="var(--muted)" stroke-width="1.6" fill="none" marker-end="url(#ah)">
+    <path d="M10 72H68"/><path d="M198 72H246"/><path d="M416 72H464"/><path d="M552 72H600"/><path d="M720 72H768"/><path d="M870 72H902"/>
+    <path d="M947 104V140H134V106"/>
+    <path d="M947 140V156H332V106" stroke-dasharray="4 3"/>
+  </g>
+  <g fill="var(--muted)" font-size="12">
+    <text x="8" y="60">q* (ref)</text><text x="208" y="60">v</text><text x="428" y="60">τ (thrust)</text><text x="566" y="60">ω_d</text><text x="730" y="60">V</text><text x="878" y="60">Υ</text>
+    <text x="540" y="134">q = (ψ, θ) and its rate back to the outer loop; θ, θ̇, ψ̇ into the block for g(q), Γ(θ)⁻¹ (and M, c in the old law)</text>
+  </g>
+  <g>
+    <rect x="70" y="178" width="920" height="60" rx="8" fill="var(--del-bg)"/>
+    <text x="84" y="200" fill="var(--fg)" font-weight="600">Old · feedback linearisation</text>
+    <text x="84" y="222" fill="var(--fg)">v = ν is a <tspan font-weight="600">desired acceleration</tspan> [rad/s²]  ·  block: Γ⁻¹( M·ν + c + g )  ·  arm obeys Mq̈ + c + g = Mν + c + g  ⇒  <tspan font-weight="600">q̈ = ν</tspan>  ·  needs M, c, g, Γ</text>
+    <rect x="70" y="252" width="920" height="60" rx="8" fill="var(--add-bg)"/>
+    <text x="84" y="274" fill="var(--fg)" font-weight="600">New · PD + gravity compensation</text>
+    <text x="84" y="296" fill="var(--fg)">v = −Kp e − Kd ė is a <tspan font-weight="600">desired torque</tspan> [N·m]  ·  block: Γ⁻¹( v + g )  ·  arm obeys Mq̈ + c + g = v + g  ⇒  <tspan font-weight="600">Mq̈ + Cq̇ = −Kp e − Kd ė</tspan>  ·  needs g, Γ only</text>
+  </g>
+</svg>
+      </div>
+      <figcaption>Same wiring in both cases; the outer loops, the square roots, the speed loops and the plant are untouched. What changes is the <em>meaning</em> of <code>v</code>, and that is why the block line and the gains change together.</figcaption>
+    </figure>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Symbol in the block</th><th>What it is</th><th>Units</th><th>Old law</th><th>New law</th></tr></thead>
+      <tbody>
+        <tr><td><code>v = [v1; v2]</code></td><td>Output of the two outer loops, \(v=K_p(\mathrm{ref}-q)+K_d\,\tfrac{d}{dt}(\mathrm{ref}-q)+K_i\!\int(\mathrm{ref}-q)\). Not a voltage: the voltage is produced three blocks later by the speed loops.</td><td>rad/s² (old) · N·m (new)</td><td>virtual acceleration \(\nu\)</td><td>torque \(-K_pe-K_d\dot e\)</td></tr>
+        <tr><td><code>Grav</code></td><td>\(g(q)=\begin{bmatrix}0\\ G\sin\theta\end{bmatrix}\): the gravity <em>torque</em> on the pitch axis at the current angle (not a constant; \(G=0.0254\) N·m is its maximum). Equal to \(\nabla U\) with \(U=G(1-\cos\theta)\).</td><td>N·m</td><td>kept</td><td>kept</td></tr>
+        <tr><td><code>Gamma_inv</code></td><td>\(\Gamma(\theta)^{-1}\): the matrix that turns a wanted torque pair \(\Upsilon=(\Upsilon_\psi,\Upsilon_\theta)\) into the thrust pair \(\tau=(\omega_m|\omega_m|,\omega_t|\omega_t|)\). It undoes the rotor cross-coupling (each rotor pushes one axis through \(Lk_f\) and twists the other through \(k_t\)) and the \(\cos\theta\) of the yaw lever arm.</td><td>s²/(rad²·N·m)</td><td>kept</td><td>kept</td></tr>
+        <tr><td><code>M*v</code></td><td>\(M(q)\nu\): inertia times desired acceleration. Only meaningful when \(v\) is an acceleration.</td><td>N·m</td><td>used</td><td><b>removed</b></td></tr>
+        <tr><td><code>C</code></td><td>\(c_q(q,\dot q)=C(q,\dot e)\dot e\): Coriolis/centrifugal torques, quadratic in the rates. The old law cancels them; the new law leaves them in the plant because the energy argument shows they do no work (\(\dot M-2C\) skew).</td><td>N·m</td><td>cancelled</td><td><b>removed</b></td></tr>
+        <tr><td><code>D</code></td><td>\(B_q\dot q\) with <code>Dph = Dth = 0</code>: a joint-friction placeholder that is identically zero (handout: \(B_q=0\)). Removing it changes nothing numerically.</td><td>N·m</td><td>0</td><td><b>removed</b></td></tr>
+        <tr><td><code>tau</code></td><td>Thrust commands; the next subsystem takes \(\omega_{d,i}=\mathrm{sign}(\tau_i)\sqrt{|\tau_i|}\) because thrust is quadratic in rotor speed.</td><td>rad²/s²</td><td>output</td><td>output</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="sub">
+    <h3>2 · The two closed loops side by side, and why the gains cannot stay</h3>
+    <div class="two">
+      <div class="note edit"><b>Old: feedback linearisation.</b>
+        \[\Upsilon=\Gamma\tau=M\nu+c+g,\qquad M\ddot q+c+g=\Upsilon\;\Rightarrow\;\ddot q=\nu=-K_pe-K_d\dot e-K_i\!\!\int\!e .\]
+        Per axis the characteristic polynomial is \(s^3+K_ds^2+K_ps+K_i\): the inertia has been cancelled, so \(K_p\) is in 1/s², \(K_d\) in 1/s. The triple pole at \(-p_{out}=-1.2\) gave \(4.32,\ 3.6,\ 1.728\). The controller needs \(M\), \(c\), \(g\) and \(\Gamma\): the whole model, with the right numbers.</div>
+      <div class="note ok"><b>New: PD + gravity compensation.</b>
+        \[\Upsilon=g-K_pe-K_d\dot e,\qquad M\ddot q+c+g=\Upsilon\;\Rightarrow\;M\ddot q+C\dot q+K_d\dot e+K_pe=0 .\]
+        Near rest \(C\dot q\approx0\) and \(M\approx\mathrm{diag}(J_\varphi,J_\theta)\), so per axis \(Js^2+K_ds+K_p\): the inertia is <em>not</em> cancelled, \(K_p\) is a spring in N·m/rad, \(K_d\) a damper in N·m·s/rad. The controller needs only \(g\) (one number, \(G\)) and \(\Gamma\) (geometry). Not \(M\), not \(c\).</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>If you only…</th><th>What you would actually be running</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>change the block line, keep the old gains</td><td>\(Js^2+3.6s+4.32\) per axis: \(\omega_n=2.5\) rad/s, \(\zeta\approx1.05\), fine on paper, <b>but \(K_i=1.728\) is still active in the outer loop</b> (\(Js^3+3.6s^2+4.32s+1.728\)): no passivity certificate, and not the 4(b) design.</td><td>not the exercise</td></tr>
+        <tr><td>change the gains, keep <code>M*v</code></td><td>Still feedback linearisation: \(\ddot q=\nu\) with \(s^2+2.64s+2.56\), \(\omega_n=1.6\), \(\zeta=0.82\). Works, cancels \(C\), uses \(M\): nothing from Exercise 4 is being tested.</td><td>not the exercise</td></tr>
+        <tr><td>both edits (what the page does)</td><td>\(Js^2+K_ds+K_p\) with \(\zeta\approx1\), \(t_s\approx3\) s, \(K_i=0\), proof of 4(a) applies.</td><td>✓</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Integral action is memory, not prediction.</b> \(\int e\) accumulates the past error (the D term is the look-ahead). It is dropped because with a third state \(z=\int e\) the storage derivative becomes \(\dot S=-\dot e^\top K_d\dot e-\dot e^\top K_i z\), whose second term has no sign: the proof of 4(a) no longer closes. Linearly it still works as long as \(K_dK_p>JK_i\) (Routh), see 5(b); on the rig it would also fight the Coulomb dead-band and hunt.</p>
+  </div>
+
+  <div class="sub">
+    <h3>3 · The gains in four lines</h3>
+    \[ Js^2+K_ds+K_p=0\quad\Longleftrightarrow\quad s^2+2\zeta\omega_ns+\omega_n^2=0,\qquad \omega_n=\sqrt{K_p/J},\quad \zeta=\frac{K_d}{2\sqrt{K_pJ}} .\]
+    \[ \zeta=1,\ t_s=\frac{5.83}{\omega_n}=3\ \mathrm s\ \Rightarrow\ \omega_n=1.943\ \mathrm{rad/s},\qquad K_p=J\omega_n^2,\quad K_d=2J\omega_n,\qquad \bar J=\tfrac12(J_\varphi+J_\theta)=0.6786 .\]
+    <div class="tbl"><table>
+      <thead><tr><th>Axis</th><th>\(J\) [kg·m²]</th><th>\(K_p=2.5626\) gives \(\omega_n=\sqrt{K_p/J}\)</th><th>\(K_d=2.6373\) gives \(\zeta\)</th><th>\(t_s\approx5.83/\omega_n\)</th></tr></thead>
+      <tbody>
+        <tr><td>yaw \(\psi\) (at \(\theta=0\): \(M_{11}=J_\varphi\))</td><td>0.6407</td><td>2.000 rad/s</td><td>1.029</td><td>2.9 s</td></tr>
+        <tr><td>pitch \(\theta\)</td><td>0.7164</td><td>1.891 rad/s</td><td>0.973</td><td>3.1 s</td></tr>
+      </tbody>
+    </table></div>
+    <p>One pair serves both axes because \(J_\varphi/J_\theta=0.89\): the damping ratios land within 3 % of 1 and the settling times within 4 % of 3 s. The yaw inertia used is \(M_{11}(\theta=0)=J_\varphi\); at \(\theta=0.6\) rad it drops to \(0.6407\cos^2 0.6+0.01\sin^2 0.6=0.44\), which makes yaw a little faster and stiffer (\(\omega_n=2.4\) rad/s, \(\zeta\approx1.24\), over-damped) while the arm is pitched up. Nothing to fix, just the reason the yaw response is not identical at every pitch angle.</p>
+  </div>
+
+  <div class="sub">
+    <h3>4 · \(\dot S\) in five lines, and what LaSalle adds</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Line</th><th>Uses</th></tr></thead>
+      <tbody>
+        <tr><td>\(\dot S=\dot e^\top M\ddot e+\tfrac12\dot e^\top\dot M\dot e+\dot e^\top K_pe\)</td><td>chain rule on \(S=\tfrac12\dot e^\top M\dot e+\tfrac12e^\top K_pe\); \(M\) depends on \(\theta(t)\), hence the \(\dot M\) term</td></tr>
+        <tr><td>\(M\ddot e=\Upsilon-C\dot e-g=(g-K_pe+u)-C\dot e-g=u-K_pe-C\dot e\)</td><td>the plant, with the preliminary feedback of 3(b) substituted; <b>gravity cancels here</b> (this is what <code>Grav</code> in the block is for)</td></tr>
+        <tr><td>\(\dot S=\dot e^\top u-\dot e^\top K_pe-\dot e^\top C\dot e+\tfrac12\dot e^\top\dot M\dot e+\dot e^\top K_pe\)</td><td>substitute; the two spring terms cancel</td></tr>
+        <tr><td>\(\dot S=\dot e^\top u+\tfrac12\dot e^\top(\dot M-2C)\dot e=\dot e^\top u\)</td><td><b>skew-symmetry of \(\dot M-2C\)</b> from 3(a): a skew matrix has \(x^\top Ax=0\). The Coriolis terms do no work, which is why the block may drop <code>C</code></td></tr>
+        <tr><td>\(u=-K_d\dot e\ \Rightarrow\ \dot S=-\dot e^\top K_d\dot e\le0\)</td><td>damping injection, 4(a). Energy only leaves, through the damper</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Why that is not yet asymptotic stability.</b> \(\dot S\le0\) is only <em>semi</em>-definite: it is zero whenever \(\dot e=0\), whatever \(e\) is, so Lyapunov alone gives stability, not convergence. LaSalle: trajectories end in the largest invariant set inside \(E=\{\dot e=0\}\). Staying in \(E\) forces \(\ddot e=0\), and the closed loop \(M\ddot e+C\dot e+K_d\dot e+K_pe=0\) then reduces to \(K_pe=0\), i.e. \(e=0\). So the only place the arm can come to rest is the reference. With \(k_{p,\psi}=0\) that last step fails for yaw: every yaw angle is a resting point (stage 1 shows exactly this).</p>
+    <figure>
+      <div class="frame">
+<svg viewBox="0 0 900 220" width="100%" style="min-width:600px;display:block;font-family:var(--font-body);font-size:13px" role="img" aria-label="Storage function S versus yaw error with and without the yaw spring">
+  <g stroke="var(--line)"><line x1="60" y1="170" x2="420" y2="170"/><line x1="60" y1="30" x2="60" y2="170"/><line x1="500" y1="170" x2="860" y2="170"/><line x1="500" y1="30" x2="500" y2="170"/></g>
+  <path d="M80 50 Q240 290 400 50" fill="none" stroke="var(--ok)" stroke-width="2.5"/>
+  <line x1="520" y1="120" x2="840" y2="120" stroke="var(--warn)" stroke-width="2.5"/>
+  <circle cx="240" cy="170" r="5" fill="var(--ok)"/>
+  <g fill="var(--warn)"><circle cx="560" cy="120" r="5"/><circle cx="680" cy="120" r="5"/><circle cx="800" cy="120" r="5"/></g>
+  <g fill="var(--fg)" text-anchor="middle">
+    <text x="240" y="195">e_ψ</text><text x="680" y="195">e_ψ</text>
+    <text x="240" y="22" font-weight="600">k_p,ψ &gt; 0: S is a bowl</text><text x="680" y="22" font-weight="600">k_p,ψ = 0: S is a flat trough</text>
+    <text x="240" y="210" fill="var(--muted)">one minimum, at e = 0 → LaSalle ends there</text><text x="680" y="210" fill="var(--muted)">S = ½ėᵀMė only: minimum everywhere → arm rests anywhere, not radially unbounded in e_ψ</text>
+  </g>
+  <g fill="var(--muted)" font-size="12"><text x="40" y="36">S</text><text x="480" y="36">S</text></g>
+</svg>
+      </div>
+      <figcaption>3(b)'s last question, drawn. Left: with the yaw spring the storage has one minimum and LaSalle can single it out. Right: without it (stage 1, \(K_p=0\)) the storage does not see \(e_\psi\) at all; the damper stops the arm, but wherever it happens to be.</figcaption>
+    </figure>
+  </div>
+
+  <div class="sub">
+    <h3>5 · Stage 1 explained: why \(K_p=0\), half \(K_d\), zero references, and <code>Grav</code> kept</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Setting</th><th>Why</th><th>What it lets you observe</th></tr></thead>
+      <tbody>
+        <tr><td>\(K_p=0\)</td><td>Removes the spring, so the only thing the controller adds is \(-K_d\dot q\). A push then tests one term at a time: its sign and its size.</td><td>Arm slows and stops after a push, no return, no overshoot. If it speeds up, the sign of the damping path is wrong; nothing else can be blamed.</td></tr>
+        <tr><td><code>Grav</code> stays in the block</td><td>"Damping injection alone" means \(u=-K_d\dot e\) on top of the preliminary feedback of 3(b), which already contains \(g(q)\). Without it, pitch is a pendulum (\(G\sin\theta\) pulls it level) and you could not tell damping from gravity. It also checks the sign of \(G\) before the spring is added.</td><td>Pitch feels weightless and floats where released. Sinks back to level ⇒ gravity sign flipped. Creeps away ⇒ \(G\) too large.</td></tr>
+        <tr><td>first \(K_d/2\), then \(K_d\)</td><td>Any sign or noise problem shows up at half the energy. The rate on the rig is a filtered derivative of the encoder angle (section 8), so chatter scales with \(K_d\).</td><td>Half: stops in ~2 s; full: ~1 s. Chatter audible at full but not at half ⇒ noise, see 5(a).</td></tr>
+        <tr><td>references set to zero</td><td>With \(K_p=0\) the reference position is irrelevant, but the outer loop still differentiates the reference: a moving \(q^\star\) would inject \(K_d\dot q^\star\) and drive the arm.</td><td>The arm is driven by your hand only.</td></tr>
+        <tr><td>\(K_i=0\)</td><td>Always, in every run of this lab.</td><td>No slow wind-up drift.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Yaw resting wherever you leave it is the live version of the flat trough above: stable, not asymptotically stable. Pitch floating is the gravity compensation working: the rotors hold the arm's weight at every angle.</p>
+  </div>
+
+  <div class="sub">
+    <h3>6 · Why stages 2 and 3 still show errors, although the proof says \(e\to0\) (4d)</h3>
+    <p>The proof assumed \(q^\star\) constant. With \(q^\star(t)\), \(e=q-q^\star\) and \(\dot e=\dot q-\dot q^\star\); writing the plant in \(e\) adds a forcing term:</p>
+    \[ M\ddot e+C\dot e+K_d\dot e+K_pe=-\big(M\ddot q^\star+C\dot q^\star\big),\qquad \dot S=-\dot e^\top K_d\dot e-\dot e^\top\big(M\ddot q^\star+C\dot q^\star\big). \]
+    <ul>
+      <li><b>The pulse at every ramp start</b> is \(M\ddot q^\star\): the spring must supply the torque that accelerates the arm along the reference, so quasi-statically \(e\approx-M\ddot q^\star/K_p\). It scales with the step amplitude (\(\ddot q^\star\propto A\)): 50 % gives twice the pulse of 20 %, the full profile five times.</li>
+      <li><b>No time lag on the sine</b>: the outer loop already contains \(K_d\dot q^\star\) (it differentiates the reference), so velocity is fed forward. What remains is the acceleration term, in phase: \(|e|\approx\dfrac{J\omega^2A}{K_p}=\dfrac{0.72\cdot0.314^2\cdot0.2}{2.56}\approx0.0055\) rad for the 0.05 Hz, 0.2 rad sine.</li>
+      <li><b>What the proof still guarantees</b>: boundedness, and convergence once \(q^\star\) stops moving (plateaus). What it does not: zero error during motion.</li>
+    </ul>
+  </div>
+
+  <div class="sub">
+    <h3>7 · \(\Gamma(\theta)\) and the safe range</h3>
+    \[ \tau=\Gamma^{-1}\Upsilon=\frac{1}{k_t^2+L^2k_f^2}\begin{bmatrix}-k_t&Lk_f\\ Lk_f&k_t\end{bmatrix}\begin{bmatrix}\Upsilon_\psi/\cos\theta\\ \Upsilon_\theta\end{bmatrix}. \]
+    <p>Singular where \(\cos\theta=0\): arm vertical, \(\theta=\pm90^\circ\). Physically the rotor thrust then has no lever arm about the yaw axis, so any yaw torque demand asks for infinite thrust and the motors saturate at 24 V. The feedback linearising law uses the same \(\Gamma^{-1}\) (and \(M\) is always invertible, \(j_\varphi>0\)), so its validity range is identical: \(|\theta|<\pi/2\). The full profile reaches \(\theta=+0.6\) rad \(=34^\circ\), \(1/\cos\theta=1.21\): comfortably away, and the rig's mechanical stops come first anyway.</p>
+  </div>
+
+  <div class="sub">
+    <h3>8 · Your Lab 2 outer loop: this is where the chatter comes from, rewire it</h3>
+    <div class="two">
+      <figure>
+        <div class="frame"><img src="img/lab2_outer_loop.png" alt="Outer loop of the Lab 2 hardware model: derivative taken on the error after the Sum, dangle input unconnected"></div>
+        <figcaption>Last week's <code>Subsystem2</code>/<code>Subsystem3</code> (and the professor's original, it is the same): the <code>du/dt</code> block is fed from the <em>output</em> of the Sum (ref − angle) and <code>dangle</code> is left unconnected.</figcaption>
+      </figure>
+      <div>
+        <p>On paper that is the same controller as the simulation's:</p>
+        \[ K_d\Big(\tfrac{d}{dt}\mathrm{ref}-\mathrm{dangle}\Big)=K_d\tfrac{d}{dt}(\mathrm{ref}-\mathrm{angle})=-K_d\dot e . \]
+        <p>On the rig it is not. The angle comes from an encoder in steps of \(2\pi/2048=0.0031\) rad (pitch) and \(2\pi/4096=0.0015\) rad (yaw); one step in one sample of 2 ms is a rate jump of \(0.0031/0.002=1.5\) rad/s, and times \(K_d=2.64\) that is a torque jump of 4 N·m. That is the chatter you heard last week. The simulation never showed it because its plant block outputs a rate signal and its outer loops use \(\tfrac{d}{dt}\mathrm{ref}-\mathrm{dangle}\).</p>
+        <p><b>The fix uses only blocks that are already in the lab model.</b> <code>dangle</code> carries the second output of the QUARC "Second-Order Low-Pass Filter" block in <code>System</code> (cut-off frequency 10 rad/s and damping 0.8 as stored in the model; confirm in its dialog): the filtered derivative of the encoder angle, \(H(s)=\dfrac{\omega_f^2 s}{s^2+2\zeta_f\omega_f s+\omega_f^2}\). In each of <code>Subsystem2</code> and <code>Subsystem3</code>:</p>
+        <pre><span class="del">old:  Sum2 (ref − angle) → du/dt → de (+)        de (−) empty      dangle unused</span>
+<span class="add">new:  ref → du/dt → de (+)                      dangle → de (−)</span></pre>
+        <p>Two wires per subsystem, no new block, no new scope. At the closed-loop \(\omega_n=1.94\) rad/s the filter lags \(18^\circ\), so the damping term keeps \(\cos18^\circ=95\,\%\) of its strength; a faster filter (20 or 40 rad/s) lets more noise through and gains almost nothing, so the block stays at its default. <code>experiments/exp6_rate_filter.m</code> reproduces the table below; <code>exp_prepare(…,'mode','hw','rate','lpf2')</code> does the rewiring in memory on the lab PC (then Ctrl+S, Build).</p>
+      </div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Rate used by the \(K_d\) term (full profile, PD + gravity, <code>meas_on = 1</code>)</th><th class="num">yaw RMS</th><th class="num">pitch RMS</th><th class="num">yaw peak</th><th class="num">pitch peak</th><th class="num">peak |V|</th><th class="num">V chatter*</th></tr></thead>
+      <tbody>
+        <tr><td>simulation as it is: rate sensor of the plant block (the figures of 4(c) and 6(a))</td><td class="num">0.0073</td><td class="num">0.0061</td><td class="num">0.0334</td><td class="num">0.0224</td><td class="num">12.2 V</td><td class="num">1.4 / 1.6 V</td></tr>
+        <tr><td><b>lab wiring: du/dt of the quantised error</b> (what the rig does now)</td><td class="num"><b>0.0447</b></td><td class="num"><b>0.0506</b></td><td class="num">0.111</td><td class="num">0.154</td><td class="num">24.0 V</td><td class="num"><b>7.0 / 7.0 V</b></td></tr>
+        <tr><td><b>rewired: \(\tfrac{d}{dt}\mathrm{ref}-\mathrm{dangle}\), QUARC filter 10 rad/s</b> (recommended)</td><td class="num"><b>0.0023</b></td><td class="num"><b>0.0027</b></td><td class="num">0.0174</td><td class="num">0.0143</td><td class="num">12.3 V</td><td class="num"><b>0.7 / 1.0 V</b></td></tr>
+        <tr><td>rewired, filter at 20 rad/s</td><td class="num">0.0045</td><td class="num">0.0041</td><td class="num">0.0215</td><td class="num">0.0171</td><td class="num">16.5 V</td><td class="num">2.1 / 2.5 V</td></tr>
+        <tr><td>rewired, filter at 40 rad/s</td><td class="num">0.0063</td><td class="num">0.0056</td><td class="num">0.0276</td><td class="num">0.0199</td><td class="num">22.1 V</td><td class="num">5.1 / 5.4 V</td></tr>
+      </tbody>
+    </table></div>
+    <p style="font-size:0.9em;color:var(--muted)">* RMS of the voltage minus its 0.1 s moving average (main / tail): the part of the voltage that is only noise through \(K_d\). Errors in rad. The simulated encoder has the rig's resolution plus 0.0005 rad of noise.</p>
+    <figure>
+      <div class="frame"><img src="img/exp6_rate_filter.png" alt="Simulation of the full profile with the lab wiring (du/dt of the quantised error) against the rewired Kd term with the 10 rad/s rate filter: tracking errors, voltages, and a 4 s zoom of the voltages"></div>
+      <figcaption>Lab wiring (blue) against the rewired \(K_d\) term with the 10 rad/s filter (orange): same profile, same gains. Top: tracking errors; middle: voltages; bottom: a 4 s zoom on a plateau, where every voltage movement is noise. Produced by <code>experiments/exp6_rate_filter.m</code>.</figcaption>
+    </figure>
+    <p><b>Exactly what changes, taken from the model files (wire lists compared before and after).</b></p>
+    <div class="two">
+      <div>
+        <pre><span class="del">tau=Gamma_inv*(M*v+C+D+Grav);</span>
+<span class="add">tau=Gamma_inv*(v+Grav);   % PD + gravity</span></pre>
+        <p style="margin:6px 0 14px">MATLAB Function block: one line (Ex. 4(c)). Nothing else in its script differs.</p>
+        <pre>Subsystem2 and Subsystem3, lab-PC model
+<span class="del">- Sum2 (ref - angle) -> du/dt</span>
+<span class="add">+ ref -> du/dt</span>
+<span class="del">- dangle -> (nothing)</span>
+<span class="add">+ dangle -> de, minus input</span></pre>
+        <p style="margin:6px 0 14px">Two wires in each loop. Block list unchanged: the same Derivative, Gain, Sum and Integrator blocks.</p>
+        <pre>simulation model, root level only
+<span class="del">- plant output 2 (rate sensor) -> Goto dpsi</span>
+<span class="add">+ plant output 1 (yaw angle) -> "rate filter yaw" -> Goto dpsi</span>
+<span class="del">- plant output 4 (rate sensor) -> Goto dtheta</span>
+<span class="add">+ plant output 3 (pitch angle) -> "rate filter pitch" -> Goto dtheta</span></pre>
+        <p style="margin:6px 0 0">Needed only in simulation, where the plant block has no QUARC filter. The two blocks are <code>100 s/(s&sup2;+16 s+100)</code>, the same filter as the QUARC block at 10 rad/s and 0.8.</p>
+      </div>
+      <figure>
+        <div class="frame"><img src="img/sub3_rewired.png" alt="Subsystem3 after the change: ref feeds the du/dt block, dangle enters the minus input of the sum de, and the gain Kd follows"></div>
+        <figcaption><code>Subsystem3</code> after the change, as Simulink draws it. <code>ref</code> goes to <code>du/dt</code>, <code>dangle</code> to the minus input of <code>de</code>, then \(K_d\). Printed from the model, not drawn by hand.</figcaption>
+      </figure>
+    </div>
+    <p>Comparing the wire lists of <code>Subsystem3</code> in the simulation file on disk and in the rewired version gives <b>no difference</b>: the simulation model already has the &ldquo;new&rdquo; wiring. So the rewiring is a change to the lab-PC model only, and the &ldquo;lab wiring&rdquo; rows of the table above are the simulation re-wired to match that model.</p>
+
+    <p><b>Does the simulation deserve trust? A check against last week's real scope.</b> Last week's rig ran feedback linearisation with the du/dt-of-error wiring, on the same reference profile. Its yaw trace (section 9) lags the reference visibly on the way down, by one to two tenths of a rad, and has a bump of several tenths on the way back up. Simulating that same controller with the same wiring gives a lag on the way down and wiggles on the way up, peak error 0.156 rad. With the plant's rate sensor the peak is 0.037 rad, which would be invisible at that scale; with the filter 0.023 rad. The rig is worse than the simulation, so there are other error sources as well (friction, model mismatch), but the simulated wiring effect has the right size and shape.</p>
+    <figure>
+      <div class="frame"><img src="img/exp6_calibration_fbl_yaw.png" alt="Simulated yaw of the feedback linearising controller with three rate sources: du/dt of the quantised error shows lag and wiggles like last week's scope, the plant rate sensor and the 10 rad/s filter are almost perfect"></div>
+      <figcaption>Feedback linearisation as run last week, simulated with three rate sources. Top: du/dt of the quantised error, the same shape as last week's scope. Middle: the plant rate sensor (my earlier simulations). Bottom: the 10 rad/s filter on <code>dangle</code>. Yellow = reference, blue = yaw.</figcaption>
+    </figure>
+    <div class="note warn"><b>What is verified and what is not.</b>
+      <ul>
+        <li><b>Verified in the files:</b> in both hardware models in the repo (last week's and the course's empty one) the Kd term is wired as the lab wiring above, the <code>System</code> block contains the QUARC Second-Order Low-Pass Filter with the values 10 and 0.8, and its derivative output already feeds the <code>dpsi</code> and <code>dtheta</code> signals that arrive at <code>dangle</code>. Quanser documents the block as having a cut-off frequency in rad/s, a damping ratio, and an output <code>yd</code> that is the time derivative of the filtered output (<a href="https://docs.quanser.com/quarc/documentation/secondorder_lowpass_filter_block.html">QUARC documentation</a>).</li>
+        <li><b>Not verified:</b> the professor's lab-PC model itself is not in the repo. Open <code>System</code> and double-click the filter block: the cut-off frequency should read 10 and the damping 0.8. In the XML the parameter is called <code>input_width</code>; I take it to be the cut-off frequency because the block has exactly three parameters. The Quanser page does not print the transfer function or the defaults; the simulation assumes \(s\,\omega_f^2/(s^2+2\zeta\omega_f s+\omega_f^2)\) for <code>yd</code>.</li>
+        <li><b>Not measured:</b> the chatter size on the real encoders. The simulation uses the encoder resolution and 0.0005 rad of noise from the model. The direction is robust, the 7 V is not a prediction for the rig. The match with last week's scope is a similar shape and the right order of size, not proof.</li>
+      </ul>
+    </div>
+    <div class="two"><div>
+        <p><b><code>w_tau</code></b> in <code>nlc_setup.m</code>: no block in the simulation model or in last week's hardware model uses it (there is no "LPF tau" block), so it is a dead variable. Leave the line in: deleting it is harmless but is one more edit to explain.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>9 · Reading the scope, and what to record</h3>
+    <figure>
+      <div class="frame"><img class="wide" src="img/lab2_scope_yaw.png" alt="Yaw scope from last week: reference and measured yaw over 60 s"></div>
+      <figcaption>Last week's yaw scope (feedback linearisation). <b>x</b>: time in seconds, 0 to 60, one grid line per 10 s. <b>y</b>: yaw angle in rad; the reference (<code>U_v = 2*yaw_ref</code>) ramps to +1 rad from 5 s, down to \u22121 rad from 25 s, and back to 0 from 40 s; each ramp is a critically damped step with \(T_r=2.5\) s, so it needs \u224815 s to arrive. <b>Yellow</b>: reference (<code>U_v</code>). <b>Blue</b>: measured yaw from the encoder. The pitch scope has the same axes: +0.6 rad from 2 s, −1.0 rad from 15 s (to −0.4), +0.8 rad from 32 s (to +0.4), and the 0.2 rad, 0.05 Hz sine from 45 s.</figcaption>
+    </figure>
+    <div class="tbl"><table>
+      <thead><tr><th>In last week's record</th><th>What it was</th><th>Tomorrow, with PD + gravity</th></tr></thead>
+      <tbody>
+        <tr><td>Blue trails yellow on every ramp by a few tenths of a second</td><td>Tracking lag of the FBL loop with its integrator</td><td>Similar or slightly tighter; the error pulse is \(\approx M\ddot q^\star/K_p\) (section 6)</td></tr>
+        <tr><td>Wobble of ±0.2 rad between 45 and 55 s</td><td>Cross-coupling: the pitch sine starts at 45 s while yaw is still settling; the integrator makes the recovery oscillatory</td><td>Should be much smaller: no integrator, critically damped, and \(C\) does no work. A visible wobble here is the first thing to report in 6(b)</td></tr>
+        <tr><td>Flat plateaus at exactly ±1</td><td>Integral action removes the friction offset</td><td>A constant offset of a few mrad will remain (Coulomb dead-band \(|e|\le f_c/K_p\), \(K_i=0\)). Note its size: it is your 6(b) number</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note ok"><b>What to record, no more than last week.</b> Per run: the yaw scope and the pitch scope (screenshot or saved figure), the voltage scope if the model has one, and one line in a notebook: run name, \(K_p\), \(K_d\), reference scale, what you saw. If <code>logdata</code> exists after a run, also the save snippet in 6(a). That is everything 6(b) and the optional comparison need.</div>
+    <div class="note"><b>What the professor expects to see.</b> (1) The two edits on screen before the first run, with the 4(c) comparison figure as evidence the modified model was simulated. (2) Stage 1: the arm resists a push and stops without overshoot; pitch floats. (3) Stages 2 and 3: the reference followed without overshoot, voltages far from 24 V, offsets on the plateaus. (4) You can say why each of these happens: that is sections 1 to 7. Exercise 5(b) is a simulation question; it is <em>not</em> run on the rig.</div>
+  </div>
+</section>
+
+<!-- ============================================================ 3(a) -->
+<section id="e3a">
+  <h2><span class="ex">Exercise 3(a)</span>Euler–Lagrange form in error coordinates</h2>
+  <p>With \(q^\star\) constant, \(e=q-q^\star\) gives \(\dot e=\dot q=(\dot\psi,\dot\theta)^\top\) and \(\ddot e=\ddot q\), so the model reads, with \(M(q)=M_q(q)\), \(g(q)=g_q(q)\) evaluated at \(q=q^\star+e\),</p>
+  \[ M(q)\,\ddot e + C(q,\dot e)\,\dot e + g(q) = \Upsilon, \qquad
+     M=\begin{bmatrix} J_\varphi\cos^2\theta + j_\varphi\sin^2\theta & 0\\ 0 & J_\theta\end{bmatrix},\quad
+     C=(J_\varphi-j_\varphi)\sin 2\theta\begin{bmatrix}-\tfrac12\dot\theta & -\tfrac12\dot\psi\\ \tfrac12\dot\psi & 0\end{bmatrix}. \]
+  <div class="sub">
+    <h3>Check 1: \(C(q,\dot e)\dot e = c_q(q,\dot q)\)</h3>
+    \[ C\dot e=(J_\varphi-j_\varphi)\sin 2\theta\begin{bmatrix}-\tfrac12\dot\theta\dot\psi-\tfrac12\dot\psi\dot\theta\\ \tfrac12\dot\psi^2\end{bmatrix}
+       =\begin{bmatrix}-(J_\varphi-j_\varphi)\sin(2\theta)\,\dot\theta\dot\psi\\ \tfrac12(J_\varphi-j_\varphi)\sin(2\theta)\,\dot\psi^2\end{bmatrix}=c_q. \]
+    <h3>Check 2: \(\dot M-2C\) is skew-symmetric</h3>
+    <p>Only \(M_{11}(\theta)\) depends on time. With \(\tfrac{d}{dt}\cos^2\theta=-\sin 2\theta\,\dot\theta\) and \(\tfrac{d}{dt}\sin^2\theta=\sin 2\theta\,\dot\theta\),</p>
+    \[ \dot M=(J_\varphi-j_\varphi)\sin 2\theta\begin{bmatrix}-\dot\theta&0\\0&0\end{bmatrix},\qquad
+       \dot M-2C=(J_\varphi-j_\varphi)\sin 2\theta\left(\begin{bmatrix}-\dot\theta&0\\0&0\end{bmatrix}-\begin{bmatrix}-\dot\theta&-\dot\psi\\ \dot\psi&0\end{bmatrix}\right)
+       =(J_\varphi-j_\varphi)\sin 2\theta\begin{bmatrix}0&\dot\psi\\-\dot\psi&0\end{bmatrix}, \]
+    <p>whose transpose is its negative. Hence \(z^\top(\dot M-2C)z=0\) for every \(z\) (a scalar equals its transpose: \(z^\top A z=z^\top A^\top z=-z^\top A z\)).</p>
+    <h3>Check 3: \(g=\nabla U\)</h3>
+    \[ U(\theta)=G(1-\cos\theta)\ \Rightarrow\ \nabla_q U=\begin{bmatrix}\partial U/\partial\psi\\ \partial U/\partial\theta\end{bmatrix}=\begin{bmatrix}0\\ G\sin\theta\end{bmatrix}=g_q(q). \]
+  </div>
+  <div class="intu"><div class="k">Intuition</div>
+    <p><b>Where \(M_{11}\) comes from.</b> \(J_\varphi\) is the yaw inertia with the beam horizontal (thrusters at full radius \(L\)); \(j_\varphi\) the yaw inertia with the beam vertical (spinning a pencil about its own axis). A yaw rate \(\dot\psi\) projects onto the body axes as \(\dot\psi\cos\theta\) (sees \(J_\varphi\)) and \(\dot\psi\sin\theta\) (sees \(j_\varphi\)), so \(T=\tfrac12(J_\varphi\cos^2\theta+j_\varphi\sin^2\theta)\dot\psi^2+\tfrac12 J_\theta\dot\theta^2=\tfrac12\dot q^\top M\dot q\). Everything in \(c_q\) is generated by the \(\theta\)-dependence of \(M_{11}\) through the Euler–Lagrange equations.</p>
+    <p><b>Why this particular \(C\).</b> Many matrices give the same product \(C\dot e=c_q\); the Christoffel (symmetric) split is chosen because it is the one that makes \(\dot M-2C\) skew-symmetric. Physically: the Coriolis and centrifugal torques do no net work, they only redistribute kinetic energy as the yaw inertia changes with pitch. That is the property that later lets the controller ignore \(M\) and \(C\) altogether. Yaw never changes the height of the centre of mass, so gravity has no yaw component.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 3(b) -->
+<section id="e3b">
+  <h2><span class="ex">Exercise 3(b)</span>Energy shaping and passivity of \(u\mapsto\dot e\)</h2>
+  <p>Substituting \(\Upsilon=g(q)-K_pe+u\) cancels gravity and leaves a virtual spring:</p>
+  \[ M\ddot e + C\dot e + K_p e = u \qquad\Longrightarrow\qquad M\ddot e = u - C\dot e - K_p e. \]
+  <p>Differentiate \(S(x)=\tfrac12\dot e^\top M(q)\dot e+\tfrac12 e^\top K_p e\) along trajectories (\(M\), \(K_p\) symmetric):</p>
+  \[ \dot S=\dot e^\top M\ddot e+\tfrac12\dot e^\top\dot M\dot e+\dot e^\top K_p e
+          =\dot e^\top\big(u-C\dot e-K_pe\big)+\tfrac12\dot e^\top\dot M\dot e+\dot e^\top K_pe
+          =\dot e^\top u+\tfrac12\dot e^\top(\dot M-2C)\dot e=\dot e^\top u. \]
+  <ul>
+    <li><b>Passive.</b> \(S\ge0\), \(S(0)=0\) because \(M(q)\ge\min(j_\varphi,J_\theta)I=0.01\,I\succ0\) for all \(\theta\) and \(K_p\succ0\); and \(\dot S=u^\top y\) with output \(y=\dot e\). The supply rate is exactly met, so the map \(u\mapsto\dot e\) is passive.</li>
+    <li><b>Lossless</b> because the balance holds with equality: no dissipation term appears. \(B_q=0\) (no friction), the Coriolis/centrifugal terms drop out by skew-symmetry, and the spring and gravity compensation are conservative. With \(u=0\) the arm would oscillate about \(q^\star\) forever.</li>
+    <li><b>Minimum of \(S\).</b> \(S=\tfrac12 M_{11}(\theta)\dot e_\psi^2+\tfrac12 J_\theta\dot e_\theta^2+\tfrac12 k_{p,\psi}e_\psi^2+\tfrac12 k_{p,\theta}e_\theta^2\) is a sum of positive terms, zero only at \(x=(e,\dot e)=0\): the unique, strict, global minimum is rest at the target, \((q,\dot q)=(q^\star,0)\).</li>
+    <li><b>If \(k_{p,\psi}=0\):</b> the term in \(e_\psi\) disappears, \(S\) is only positive semidefinite (\(S=0\) on the whole line \((e_\psi,0,0,0)\)), the "bowl" becomes a flat valley along yaw, and \(x=0\) is no longer an isolated minimum. Yaw has neither spring nor gravity torque, so even with damping added later it comes to rest wherever it drifts: no zero-state detectability of \(e_\psi\) from \(y=\dot e\). You will see exactly this in stage 1 of the experiment.</li>
+  </ul>
+  <div class="intu"><div class="k">Intuition</div>
+    <p>The feedback \(g(q)-K_pe\) rewrites the potential energy from \(U=G(1-\cos\theta)\) (minimum at hanging level, \(\theta=0\)) to \(\tfrac12 e^\top K_pe\) (minimum at the target). Kinetic energy is left alone. \(S\) is then the total energy of a conservative mass-spring system whose only way to gain or lose energy is the port \(u\): power in equals \(\dot e^\top u\).</p>
+  </div>
+</section>
+
+<!-- ============================================================ 4(a) -->
+<section id="e4a">
+  <h2><span class="ex">Exercise 4(a)</span>Damping injection, singularity of \(\Gamma\), LaSalle, which terms are needed</h2>
+  <div class="sub">
+    <h3>Singularity of \(\Gamma(\theta)\)</h3>
+    \[ \det\Gamma(\theta)=\det\begin{bmatrix}\cos\theta&0\\0&1\end{bmatrix}\det\begin{bmatrix}-k_t&Lk_f\\Lk_f&k_t\end{bmatrix}=-\cos\theta\,(k_t^2+L^2k_f^2), \]
+    <p>so \(\Gamma\) is singular exactly where \(\cos\theta=0\), i.e. \(\theta=\pm\pi/2\) (beam vertical). Then the propellers have no lever arm about the yaw axis and \(\Upsilon_\psi/\cos\theta\) blows up. The feedback-linearising law inverts the same \(\Gamma\), so both laws have the same validity range \(|\theta|\lt\pi/2\); the feedback-linearising one additionally relies on \(M\) and \(c_q\) being exact, the PD law does not.</p>
+    \[ \tau=\Gamma^{-1}\Upsilon=\frac{1}{k_t^2+L^2k_f^2}\begin{bmatrix}-k_t&Lk_f\\Lk_f&k_t\end{bmatrix}\begin{bmatrix}\Upsilon_\psi/\cos\theta\\ \Upsilon_\theta\end{bmatrix},\qquad \omega_{d,i}=\operatorname{sign}(\tau_i)\sqrt{|\tau_i|}. \]
+    <h3>Asymptotic stability of \(x=0\)</h3>
+    <p>With \(u=-K_d\dot e\) the closed loop is \(M\ddot e+C\dot e+K_pe+K_d\dot e=0\) and, from 3(b),</p>
+    \[ \dot S=\dot e^\top u=-\dot e^\top K_d\dot e\le0. \]
+    <ol>
+      <li>\(S\) is \(C^1\), positive definite and radially unbounded (\(M\succeq0.01I\), \(K_p\succ0\)); every sublevel set \(\Omega_c=\{S\le c\}\) inside the strip \(|\theta|\lt\pi/2\) is compact and positively invariant because \(\dot S\le0\). This already gives Lyapunov stability.</li>
+      <li>\(\dot S\) is only negative <em>semi</em>definite (it does not see \(e\)), so use LaSalle. \(\dot S=0\iff\dot e=0\) since \(K_d\succ0\).</li>
+      <li>A trajectory that stays in \(\{\dot e\equiv0\}\) has \(\ddot e\equiv0\); the closed-loop equation then reduces to \(K_pe=0\), hence \(e=0\). The largest invariant set in \(\{\dot S=0\}\) is \(\{x=0\}\).</li>
+      <li>By LaSalle every trajectory starting in \(\Omega_c\) converges to \(x=0\): asymptotically stable, for <em>any</em> diagonal \(K_p,K_d\succ0\). For the abstract mechanical equations the result is global; with the actuator inversion included it holds on every sublevel set that keeps \(|\theta|\lt\pi/2\).</li>
+    </ol>
+    <h3>Terms the controller needs</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Term</th><th>Parameters</th><th>Needed by the PD + gravity law?</th></tr></thead>
+      <tbody>
+        <tr><td>Gravity \(g(q)=(0,G\sin\theta)^\top\)</td><td>\(G\)</td><td><span class="badge edit">yes</span> compensated</td></tr>
+        <tr><td>Actuator map \(\Gamma(\theta)\)</td><td>\(L,\ k_f,\ k_t\)</td><td><span class="badge edit">yes</span> inverted</td></tr>
+        <tr><td>Inertia \(M(q)\)</td><td>\(J_\varphi,\ j_\varphi,\ J_\theta\)</td><td><span class="badge keep">no</span> only in the proof (through \(S\)) and in the tuning of 4(b)</td></tr>
+        <tr><td>Coriolis / centrifugal \(c_q\)</td><td>\(J_\varphi-j_\varphi\)</td><td><span class="badge keep">no</span> cancelled by skew-symmetry</td></tr>
+        <tr><td>Friction \(B_q\)</td><td>–</td><td><span class="badge keep">no</span> zero in the model; on the rig it only adds dissipation (6b)</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="intu"><div class="k">Intuition</div>
+    <p>Damping injection drains the energy that the spring and the mass trade back and forth; LaSalle says the only place where draining stops (\(\dot e=0\)) and the system can stay is the bottom of the bowl. Because the proof never used the values of \(M\) or \(C\), errors in the inertias change the transient but not the conclusion. The feedback-linearising law, in contrast, computes \(M\nu+c_q\) with the nominal numbers, so an inertia error becomes an imperfect cancellation.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 4(b) -->
+<section id="e4b">
+  <h2><span class="ex">Exercise 4(b)</span>Gains from the linearisation at \(x=0\)</h2>
+  <p>Linearising \(M(q^\star+e)\ddot e+C(q^\star+e,\dot e)\dot e+K_d\dot e+K_pe=0\) at \((e,\dot e)=0\): \(M(q^\star+e)\ddot e\to M(q^\star)\ddot e\) (products of small terms drop) and \(C\dot e\) is quadratic in the velocities, so it vanishes to first order. All matrices being diagonal, the axes decouple:</p>
+  \[ M_{11}(\theta^\star)\,\ddot e_\psi+k_{d,\psi}\dot e_\psi+k_{p,\psi}e_\psi=0,\qquad J_\theta\,\ddot e_\theta+k_{d,\theta}\dot e_\theta+k_{p,\theta}e_\theta=0, \]
+  \[ \ddot e_i+2\zeta\omega_n\dot e_i+\omega_n^2e_i=0\ \Rightarrow\ k_{p,i}=J_i\omega_n^2,\quad k_{d,i}=2\zeta J_i\omega_n,\qquad
+     \zeta=1,\ t_s\approx\frac{5.83}{\omega_n}=3\ \text{s}\ \Rightarrow\ \omega_n=1.943\ \text{rad/s}. \]
+  <div class="tbl"><table>
+    <thead><tr><th>Axis</th><th class="num">\(J_i\) [kg·m²]</th><th class="num">\(k_p=J_i\omega_n^2\) [N·m/rad]</th><th class="num">\(k_d=2J_i\omega_n\) [N·m·s/rad]</th></tr></thead>
+    <tbody>
+      <tr><td>yaw at \(\theta^\star=0\) (\(M_{11}=J_\varphi\))</td><td class="num">0.6407</td><td class="num">2.4196</td><td class="num">2.4902</td></tr>
+      <tr><td>pitch (\(J_\theta\))</td><td class="num">0.7164</td><td class="num">2.7055</td><td class="num">2.7844</td></tr>
+      <tr class="hl"><td><b>one pair, \(\bar J=\tfrac12(J_\varphi+J_\theta)\)</b></td><td class="num">0.6786</td><td class="num"><b>2.5626</b></td><td class="num"><b>2.6373</b></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Can one pair serve both axes?</b> Yes. With \((K_p,K_d)=(2.5626,\,2.6373)\): yaw \(\omega_n=\sqrt{K_p/J_\varphi}=2.00\) rad/s, \(\zeta=K_d/(2\sqrt{K_pJ_\varphi})=1.029\), \(t_s\approx2.9\) s; pitch \(\omega_n=1.89\) rad/s, \(\zeta=0.973\), \(t_s\approx3.1\) s. Both within a few percent of the specification, and the model uses one scalar \(K_p\), \(K_d\) for both loops anyway. Caveat: \(M_{11}(\theta^\star)=J_\varphi\cos^2\theta^\star+j_\varphi\sin^2\theta^\star\) shrinks at large pitch, so yaw becomes faster and more damped away from level; still stable by 4(a), just not exactly \(\zeta=1\).</p>
+</section>
+
+<!-- ============================================================ 4(c) -->
+<section id="e4c">
+  <h2><span class="ex">Exercise 4(c)</span>Simulation: the modified model and the comparison with feedback linearisation</h2>
+
+  <div class="note edit"><b>Do we have to change more than the one line? Only the gains, and here is why.</b> The outer loops output \(v=K_p(\mathrm{ref}-q)+K_d\,\tfrac{d}{dt}(\mathrm{ref}-q)+K_i\!\int(\mathrm{ref}-q)\). In the feedback-linearising model \(v\) is an <em>acceleration</em> \(\nu\) (units rad/s²) and the block multiplies it by \(M\); after the change \(v\) is fed to \(\Gamma^{-1}\) directly, so it is a <em>torque</em> (N·m). The old gains \(K_p=3p^2=4.32\), \(K_d=3p=3.6\), \(K_i=p^3=1.73\) with \(p=1.2\) were designed for a double integrator; used as torque gains they would give \(\omega_n=\sqrt{4.32/0.68}=2.5\) rad/s, \(\zeta=1.05\) and, through \(K_i\neq0\), an integrator the handout excludes and the proof of 4(a) does not cover (see 5b). Stable, but not the controller of 4(a) with the gains of 4(b). So: three gain values change, nothing else. The outer-loop wiring already produces \(-K_pe-K_d\dot e\) (it forms \(\mathrm{ref}-q=-e\)); the signed square roots, the I-P speed loops, the saturations, \(T_s\), the references and <code>meas_on = 1</code> stay; and there is no "LPF tau" block in the model to keep, \(\tau\) goes from the block through a Demux straight into the square roots.</div>
+
+  <div class="sub">
+    <h3>The model as it is</h3>
+    <figure>
+      <div class="frame"><img class="wide" src="img/sim_root.png" alt="Root diagram of lin_feedback_simplified.slx"></div>
+      <figcaption>Root of <code>lin_feedback_simplified.slx</code> (SHA-256 identical to the course copy). Top-left <code>Subsystem3</code> = yaw loop (<code>U_v</code>, <code>[psi]</code>, <code>[dpsi]</code>), below it <code>Subsystem2</code> = pitch; the <code>MATLAB Function</code> (theta, dtheta, dpsi, v1, v2 → tau); Demux; two <code>tau → w</code> signed-square-root subsystems; <code>IP_m</code>/<code>IP_t</code> with ±24 V; plant; <code>Position (rad)</code> scope and the <code>logdata</code>/<code>logtime</code> To Workspace blocks.</figcaption>
+    </figure>
+    <div class="two">
+      <figure>
+        <div class="frame"><img src="img/sim_outer_yaw.png" alt="Yaw outer loop Subsystem3"></div>
+        <figcaption><code>Subsystem3</code>: \(v=K_p(\mathrm{ref}-\mathrm{angle})+K_d(\tfrac{d}{dt}\mathrm{ref}-\mathrm{dangle})+K_i\!\int(\mathrm{ref}-\mathrm{angle})\). Gains come from the workspace; nothing is edited here.</figcaption>
+      </figure>
+      <figure>
+        <div class="frame"><img src="img/sim_plant.png" alt="Plant subsystem with quantiser and sensor noise"></div>
+        <figcaption>Inside the plant subsystem: dynamics, ADC delay, sensor noise and quantiser switched by <code>meas_on</code>. Untouched; on the lab computer the hardware interface sits here.</figcaption>
+      </figure>
+    </div>
+
+    <h3>nlc_setup.m: old vs new (the gains of 4b)</h3>
+    <div class="cmp">
+      <div class="panel old">
+        <div class="cap"><b>Old</b> lines 22–25</div>
+<pre><code>% simplified-model parameters (aero2_model.pdf); not used by the blocks of the model
+Jph = 0.6407;
+jph = 0.01;
+Jth = 0.7164;
+...
+kT  = 4.2487e-06;
+
+<span class="del">% outer loop (after FL each axis is a double integrator):</span>
+<span class="del">% v = Kp e + Kd (dref/dt - dq_meas) + Ki int(e), triple pole at -p_out</span>
+<span class="del">p_out = 1.2;</span>
+<span class="del">Kd = 3*p_out;  Kp = 3*p_out^2;  Ki = p_out^3;</span>
+
+% low-pass filter between the FL law and the signed square roots (block "LPF tau")
+w_tau = 5;       % cutoff [rad/s]
+...</code></pre>
+      </div>
+      <div class="panel new">
+        <div class="cap"><b>New</b> replaces lines 22–25, rest of the file identical <button class="copy" data-target="new-setup-block">Copy the six lines</button></div>
+<pre><code>% simplified-model parameters (aero2_model.pdf); not used by the blocks of the model
+Jph = 0.6407;
+jph = 0.01;
+Jth = 0.7164;
+...
+kT  = 4.2487e-06;
+
+<span id="new-setup-block" class="add">% outer loop, PD + gravity compensation (Part II, Ex. 4): v is now a torque
+% v = Kp e + Kd (dref/dt - dq_meas) = -Kp (q-q*) - Kd (dq-dq*), zeta = 1, ts ~ 3 s
+wn = 5.83/3;                 % 1.943 rad/s  (ts = 5.83/wn for zeta = 1)
+Kp = 0.5*(Jph+Jth)*wn^2;     % 2.5626 N*m/rad, one pair for both axes (Jph ~ Jth)
+Kd = 2*0.5*(Jph+Jth)*wn;     % 2.6373 N*m*s/rad
+Ki = 0;                      % no integral action</span>
+
+% low-pass filter between the FL law and the signed square roots (block "LPF tau")
+w_tau = 5;       % cutoff [rad/s]
+...</code></pre>
+      </div>
+    </div>
+    <div class="codebox">
+      <div class="cap"><span>Complete new <code>nlc_setup.m</code>, if you prefer to replace the whole file</span><button class="copy" data-target="new-setup">Copy whole file</button></div>
+<pre id="new-setup"><code>%NLC_SETUP  Workspace variables of lin_feedback_simplified.slx (run before simulating).
+
+Ts   = 0.002;    % sampling period [s]
+tmax = 60;       % simulation length [s]
+meas_on = 1;     % 0: ideal sampled measurements, 1: encoder quantization + sensor noise
+
+% simplified-model parameters (aero2_model.pdf); not used by the blocks of the model
+Jph = 0.6407;
+jph = 0.01;
+Jth = 0.7164;
+Dph = 0;               % B_q = 0
+Dth = 0;
+Cor = Jph - jph;
+L   = 0.167;
+G   = 0.0254;
+kF  = 2.5526e-05;
+kT  = 4.2487e-06;
+
+% outer loop, PD + gravity compensation (Part II, Ex. 4): v is now a torque
+% v = Kp e + Kd (dref/dt - dq_meas) = -Kp (q-q*) - Kd (dq-dq*), zeta = 1, ts ~ 3 s
+wn = 5.83/3;                 % 1.943 rad/s  (ts = 5.83/wn for zeta = 1)
+Kp = 0.5*(Jph+Jth)*wn^2;     % 2.5626 N*m/rad, one pair for both axes (Jph ~ Jth)
+Kd = 2*0.5*(Jph+Jth)*wn;     % 2.6373 N*m*s/rad
+Ki = 0;                      % no integral action
+
+% low-pass filter between the FL law and the signed square roots (block "LPF tau")
+w_tau = 5;       % cutoff [rad/s]
+
+% rotor-speed I-P loops with anti-windup (design: wn = 30 rad/s, zeta = 0.9 on dw = -5.78 w + 96.532 v)
+kp_PI_motor = 0.499523;
+ki_PI_motor = 9.32333;
+kw_PI_motor = 2;
+
+% references: critically damped steps (time constant Tr) + a slow sine
+% sampled at Ts (the PID differentiates the reference)
+t_ref = (0:Ts:tmax)';
+sstep = @(t,t0,A,T) A*(1 - (1 + (t-t0)/T).*exp(-(t-t0)/T)).*(t>=t0);
+Tr = 2.5;
+yaw_ref   = sstep(t_ref,5,0.5,Tr) + sstep(t_ref,25,-1.0,Tr) + sstep(t_ref,40,0.5,Tr);
+pitch_ref = sstep(t_ref,2,0.3,Tr) + sstep(t_ref,15,-0.5,Tr) + sstep(t_ref,32,0.4,Tr) ...
+          + 0.1*sin(2*pi*0.05*(t_ref-45)).*sstep(t_ref,45,1,Tr);
+U_v = timeseries(2*yaw_ref,   t_ref);   % yaw   reference psi   [rad]
+U_h = timeseries(2*pitch_ref, t_ref);   % pitch reference theta [rad]
+clear t_ref sstep Tr yaw_ref pitch_ref</code></pre>
+    </div>
+
+    <div class="note"><b><code>w_tau</code> stays.</b> No block in the simulation model or in last week's hardware model uses it (there is no "LPF tau" block), so the line is dead and harmless. Leaving it is one edit fewer to explain.</div>
+    <h3>MATLAB Function block: old vs new (the one line)</h3>
+    <div class="cmp">
+      <div class="panel old">
+        <div class="cap"><b>Old</b> (feedback linearisation)</div>
+<pre><code>function tau = fcn(theta,dtheta,dpsi,v1,v2)
+
+Jph = 0.6407;
+jph = 0.01;
+Jth = 0.7164;
+Dph = 0;          % B_q = 0 (aero2_model.pdf)
+Dth = 0;
+Cor = Jph - jph;
+
+L = 0.167;
+G = 0.0254;
+kF=2.5526e-5;
+kT=4.2487e-6;
+
+M=[Jph*cos(theta)^2+jph*sin(theta)^2,0;
+    0, Jth    ];
+C=[-Cor*sin(2*theta)*dtheta*dpsi;
+    (1/2)*Cor*sin(2*theta)*dpsi^2
+  %  (1/2)*Cor*(2*theta)*dpsi^2
+    ];
+
+D=[Dph*dpsi;Dth*dtheta];
+
+Grav=[0;
+    G*sin(theta)];
+Gamma=[cos(theta),0;0,1]*[-kT,L*kF;L*kF,kT];
+
+den=L*L*kF*kF+kT*kT;
+Gamma_inv=(1/den)*[-kT,L*kF;L*kF,kT]*[1/cos(theta),0;0,1];
+
+v=[v1(1,1);v2(1,1)];
+
+%tau=inv(Gamma)*(M*v+C+Grav);
+<span class="del">tau=Gamma_inv*(M*v+C+D+Grav);</span></code></pre>
+      </div>
+      <div class="panel new">
+        <div class="cap"><b>New</b> (PD + gravity) <button class="copy" data-target="new-block">Copy whole block</button> <button class="copy" data-target="new-line">Copy last line only</button></div>
+<pre id="new-block"><code>function tau = fcn(theta,dtheta,dpsi,v1,v2)
+
+Jph = 0.6407;
+jph = 0.01;
+Jth = 0.7164;
+Dph = 0;          % B_q = 0 (aero2_model.pdf)
+Dth = 0;
+Cor = Jph - jph;
+
+L = 0.167;
+G = 0.0254;
+kF=2.5526e-5;
+kT=4.2487e-6;
+
+M=[Jph*cos(theta)^2+jph*sin(theta)^2,0;
+    0, Jth    ];
+C=[-Cor*sin(2*theta)*dtheta*dpsi;
+    (1/2)*Cor*sin(2*theta)*dpsi^2
+  %  (1/2)*Cor*(2*theta)*dpsi^2
+    ];
+
+D=[Dph*dpsi;Dth*dtheta];
+
+Grav=[0;
+    G*sin(theta)];
+Gamma=[cos(theta),0;0,1]*[-kT,L*kF;L*kF,kT];
+
+den=L*L*kF*kF+kT*kT;
+Gamma_inv=(1/den)*[-kT,L*kF;L*kF,kT]*[1/cos(theta),0;0,1];
+
+v=[v1(1,1);v2(1,1)];
+
+%tau=inv(Gamma)*(M*v+C+Grav);
+<span id="new-line" class="add">tau=Gamma_inv*(v+Grav);   % PD + gravity (Ex. 4): M*v and C removed</span></code></pre>
+      </div>
+    </div>
+    <p><b>Which terms disappear:</b> the inertia term \(M_q(q)\nu\) and the Coriolis/centrifugal vector \(c_q(q,\dot q)\) (and the friction vector \(D\), which was already zero). The block no longer uses <code>dtheta</code> and <code>dpsi</code>; the ports stay so the wiring is unchanged. MATLAB flags <code>M</code>, <code>C</code>, <code>D</code> as unused, which is harmless. If you want the FBL comparison later, keep an untouched copy of the model and the old gain lines.</p>
+
+    <h3>Results with <code>meas_on = 1</code>, 60 s profile</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Controller</th><th class="num">yaw RMS [rad]</th><th class="num">pitch RMS [rad]</th><th class="num">yaw peak</th><th class="num">pitch peak</th><th class="num">peak |V|</th><th class="num">samples at 24 V</th></tr></thead>
+      <tbody>
+        <tr><td>Feedback linearisation, PID \(p_{out}=1.2\) (old files)</td><td class="num">0.00841</td><td class="num">0.00547</td><td class="num">0.0368</td><td class="num">0.0204</td><td class="num">11.3 V</td><td class="num">0 %</td></tr>
+        <tr class="hl"><td><b>PD + gravity, \(K_p=2.5626,\ K_d=2.6373,\ K_i=0\)</b></td><td class="num"><b>0.00734</b></td><td class="num"><b>0.00615</b></td><td class="num">0.0334</td><td class="num">0.0224</td><td class="num">12.2 V</td><td class="num">0 %</td></tr>
+      </tbody>
+    </table></div>
+    <figure>
+      <div class="frame"><img src="img/fig_4c.png" alt="Tracking errors and motor voltages, feedback linearisation versus PD plus gravity"></div>
+      <figcaption>Errors (measured − reference) and motor voltages for both controllers on the same run. The PD law shows a larger error pulse at the start of every ramp and a small in-phase error on the slow pitch sine (from 45 s; no time lag, because the loop feeds the reference velocity forward); the FBL law overshoots the plateaus more because its triple pole at −1.2 (\(t_s\approx7.5/1.2\approx6\) s) is slower than the 3 s PD design and its integrator winds during the ramps. Voltages are practically the same; the ±3 V band is measurement noise passed through \(K_d\).</figcaption>
+    </figure>
+    <div class="intu"><div class="k">Reading the comparison</div>
+      <p>Yaw RMS is 13 % <em>lower</em> with PD (faster design, no integrator wind-up), pitch RMS 12 % <em>higher</em> (no feedforward of \(M\ddot q^\star\), no cancellation of \(c_q\), and the sine keeps demanding acceleration, so its ≈0.006 rad error never settles). Peak errors are within 10 % of each other. Neither saturates. In this friction-free simulation the integrator of the FBL law buys nothing on the plateaus, which is why the simpler controller holds its own; 4(d) explains the lag.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 4(d) -->
+<section id="e4d">
+  <h2><span class="ex">Exercise 4(d)</span>Moving reference: what the proof still guarantees</h2>
+  <p>With \(q^\star(t)\) smooth, \(\dot q=\dot e+\dot q^\star\) and \(\ddot q=\ddot e+\ddot q^\star\). The outer loops implement \(-K_d\dot e=K_d(\dot q^\star-\dot q)\) (the Derivative block acts on the reference, <code>dangle</code> is subtracted), so the closed loop in \(e\) becomes</p>
+  \[ M(q)\ddot e + C(q,\dot q)\dot e + K_pe + K_d\dot e = -\underbrace{\big(M(q)\ddot q^\star + C(q,\dot q)\dot q^\star\big)}_{d(t)} , \]
+  \[ \dot S=-\dot e^\top K_d\dot e-\dot e^\top d(t)+\tfrac12\dot e^\top\big(\dot M-2C(q,\dot q)\big)\dot e=-\dot e^\top K_d\dot e-\dot e^\top d(t), \]
+  <p>since skew-symmetry holds for \(C(q,\dot q)\) with the actual velocity. The forcing term \(\dot e^\top d\) has no sign.</p>
+  <ul>
+    <li><b>Still guaranteed:</b> on every plateau (\(\dot q^\star=\ddot q^\star=0\)) \(d\equiv0\) and the 4(a) proof applies verbatim, the error converges to zero. During the smooth ramps and the 0.05 Hz sine, \(d(t)\) is bounded and small (\(|\ddot q^\star|\le\) a few tenths of rad/s², \(C\dot q^\star\) quadratic in small rates); the nominal loop is locally exponentially stable, so the error stays bounded, of the order of \(\|d\|/K_p\) (the lag you see in the figure above). No instability, no drift.</li>
+    <li><b>Not guaranteed:</b> \(e\to0\) while the reference moves. \(x=0\) is not an equilibrium when \(\ddot q^\star\ne0\); the controller has no model-based feedforward of \(M\ddot q^\star+C\dot q^\star\), which is precisely what the feedback-linearising law provides through \(M\nu\) and \(c_q\). Adding that feedforward would restore asymptotic tracking at the price of needing \(M\) and \(C\) again.</li>
+  </ul>
+  <div class="intu"><div class="k">Intuition</div>
+    <p>The spring is pulled by a moving anchor. Pulling at constant speed costs nothing once the damper is overcome (the velocity feedforward in the loop takes care of \(\dot q^\star\)); accelerating the anchor requires a force \(M\ddot q^\star\) that only a stretched spring can supply, so the error during accelerations is \(\approx M\ddot q^\star/K_p\): about 0.68 × 0.3 / 2.56 ≈ 0.08 rad per rad/s² of reference acceleration.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 5(a) -->
+<section id="e5a">
+  <h2><span class="ex">Exercise 5(a), optional</span>\(K_d\) × 4, 16, 64: what limits the damping gain</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>\(K_d\)</th><th class="num">value</th><th class="num">yaw RMS</th><th class="num">pitch RMS</th><th class="num">yaw peak</th><th class="num">pitch peak</th><th class="num">peak |V|</th><th class="num">at 24 V</th><th class="num">V chatter*</th></tr></thead>
+    <tbody>
+      <tr><td>×1 (design)</td><td class="num">2.64</td><td class="num">0.00734</td><td class="num">0.00615</td><td class="num">0.0334</td><td class="num">0.0224</td><td class="num">12.2</td><td class="num">0 %</td><td class="num">0.62 V</td></tr>
+      <tr><td>×4</td><td class="num">10.55</td><td class="num">0.00567</td><td class="num">0.00460</td><td class="num">0.0172</td><td class="num">0.0109</td><td class="num">23.7</td><td class="num">0 %</td><td class="num">1.53 V</td></tr>
+      <tr><td>×16</td><td class="num">42.2</td><td class="num">0.00324</td><td class="num">0.00360</td><td class="num">0.0109</td><td class="num">0.0086</td><td class="num">24.0</td><td class="num">15.6 %</td><td class="num">3.10 V</td></tr>
+      <tr><td>×64</td><td class="num">168.8</td><td class="num">0.00583</td><td class="num">0.00581</td><td class="num">0.0207</td><td class="num">0.0157</td><td class="num">24.0</td><td class="num">99.1 %</td><td class="num">2.51 V (bang-bang)</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:13px;color:var(--muted)">* standard deviation of the sample-to-sample change of the main-motor voltage: how hard the motors are being rattled.</p>
+  <figure>
+    <div class="frame"><img src="img/fig_5a.png" alt="Damping gain sweep: errors and main motor voltage for Kd, 4Kd, 16Kd, 64Kd"></div>
+    <figcaption>Errors shrink up to ×16, then grow again at ×64 while the voltage spends 99 % of the time at ±24 V: the loop has turned into a relay oscillator at about 2 Hz (bottom panel, 1 s zoom). Note how the voltage noise band grows with \(K_d\) long before saturation.</figcaption>
+  </figure>
+  <p><b>What limits \(K_d\) in practice.</b> The passivity argument assumes the port \(u\mapsto\dot e\) is ideal: \(u\) is applied instantly as a torque and \(\dot e\) is known exactly. Three things break as \(K_d\) grows:</p>
+  <ol>
+    <li><b>Measurement noise and quantisation.</b> \(K_d\) multiplies the rate measurement; its noise (and, on the rig, encoder quantisation differentiated at 2 ms) becomes torque chatter. The voltage noise band grows from ±2 V to ±10 V between ×1 and ×16 before the error improves any further.</li>
+    <li><b>Actuator saturation.</b> \(|v|\le24\) V bounds \(\omega\le401\) rad/s and so \(|\Upsilon|\lesssim1.4\) N·m per axis. At ×16 the limit is hit 16 % of the time; at ×64 the controller is a relay. While saturated the damping term is not \(-K_d\dot e\) any more, the passivity argument no longer describes the loop, and a limit cycle appears.</li>
+    <li><b>Dynamics between the command and \(\Upsilon\) that the ideal-port assumption ignores:</b> the signed square root and the <em>speed loop</em> (I-P with anti-windup on a motor with pole at −5.78 s⁻¹, bandwidth of order 30 rad/s), the 180 rad/s tachometer filter, the 2 ms sampling and ADC delay, the rotor's thrust dead-zone at zero speed and the sign reversal of the thrust, and the \(\pm24\) V limit itself. Each adds phase lag between \(u\) and the torque actually applied; a damping term through a lag is no longer dissipative at frequencies where the lag approaches 90°, so a large \(K_d\) pushes the loop to oscillate at the frequency where the speed loop and the filters lose phase (≈2 Hz here).</li>
+  </ol>
+  <div class="intu"><div class="k">Intuition</div>
+    <p>"\(K_d\) arbitrarily large" is true for an ideal damper. A real damper made of a propeller through a speed loop reacts late and is limited in force; past a point you are no longer injecting damping, you are driving a delayed relay. The sweet spot with the plant's rate signal is around ×4 (24 V just reached, error halved). With the realistic rate of section 8 (encoder angle through the 10 rad/s filter, 18° of lag at \(\omega_n\) and far more at the chatter frequencies) ×4 already limit-cycles at ±24 V and ×2 is the most the loop takes (<code>experiments/exp4_kd_x4.m</code>); on the rig expect the same or lower.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 5(b) -->
+<section id="e5b">
+  <h2><span class="ex">Exercise 5(b), optional</span>Integral action: does the proof of 4(a) still apply?</h2>
+  <p>With \(\dot z=e\) and \(\Upsilon=g(q)-K_pe-K_d\dot e-K_iz\) the closed loop becomes \(M\ddot e+C\dot e+K_pe+K_d\dot e+K_iz=0\). The same \(S\) now gives</p>
+  \[ \dot S=-\dot e^\top K_d\dot e-\dot e^\top K_iz, \]
+  <p>and the last term has no sign: \(z\) is not part of the state \(S\) measures, and the integral feedback is not a function of the passive output \(\dot e\) (it is driven by \(e\)), so the interconnection is not a feedback of passive systems. Adding \(\tfrac12z^\top K_iz\) to \(S\) does not help either: its derivative is \(z^\top K_ie\), which does not cancel \(-\dot e^\top K_iz\). <b>The proof of 4(a) does not apply.</b> Stability of the PID + gravity law has to come from somewhere else: locally, from the linearisation; globally, from a different (cross-term) storage function with conditions on the gains, which is the known PID result for robot manipulators and is outside the handout.</p>
+  <p>Per axis the linearised characteristic polynomial is \(J s^3+K_d s^2+K_p s+K_i\); Routh–Hurwitz with positive gains requires</p>
+  \[ K_dK_p \gt J K_i \qquad(\text{here } K_dK_p=6.76 \Rightarrow K_i\lt 9.96/J_\varphi\text{-axis},\ 9.43\text{ on pitch}). \]
+  <div class="tbl"><table>
+    <thead><tr><th>Run</th><th class="num">\(K_p\)</th><th class="num">\(K_d\)</th><th class="num">\(K_i\)</th><th>Routh–Hurwitz \(K_dK_p\) vs \(JK_i\) (yaw / pitch)</th><th class="num">slowest pole yaw / pitch</th><th class="num">yaw RMS</th><th class="num">pitch RMS</th></tr></thead>
+    <tbody>
+      <tr><td>PD (\(K_i=0\))</td><td class="num">2.56</td><td class="num">2.64</td><td class="num">0</td><td>–</td><td class="num">−1.94 (double)</td><td class="num">0.00734</td><td class="num">0.00615</td></tr>
+      <tr><td>PD + \(K_i=1\)</td><td class="num">2.56</td><td class="num">2.64</td><td class="num">1</td><td>6.76 vs 0.64 / 0.72: stable</td><td class="num">−0.59 / −0.61</td><td class="num">0.00773</td><td class="num">0.00685</td></tr>
+      <tr><td>PD + \(K_i=12\)</td><td class="num">2.56</td><td class="num">2.64</td><td class="num">12</td><td>6.76 vs 7.69 / 8.60: <span class="badge bad">violated</span></td><td class="num">+0.05 / +0.10</td><td class="num">diverges</td><td class="num">diverges</td></tr>
+      <tr><td>PID, triple pole at \(-7.52/3\)</td><td class="num">12.79</td><td class="num">5.10</td><td class="num">10.69</td><td>65.3 vs 6.85 / 7.66: stable</td><td class="num">−1.95 / −1.81</td><td class="num">0.00172</td><td class="num">0.00172</td></tr>
+    </tbody>
+  </table></div>
+  <figure>
+    <div class="frame"><img src="img/fig_5b.png" alt="Integral action: errors and voltage for Ki = 0, 1, 12 and a triple-pole PID"></div>
+    <figcaption>\(K_i=1\) is indistinguishable from PD (the plateaus are already at zero error in simulation, so the integrator has nothing to remove; it only adds a slow pole at −0.6 and a slightly larger ramp error). \(K_i=12\) violates Routh–Hurwitz and the loop winds up and tumbles after 30 s, exactly as the linear roots predict. A properly designed PID (triple pole, gains re-tuned together) tracks four times better than PD because the integrator now provides the missing feedforward during ramps, but it uses 17 V peaks and inherits wind-up and the loss of the passivity certificate.</figcaption>
+  </figure>
+  <div class="intu"><div class="k">Intuition</div>
+    <p>An integrator keeps pushing while an error persists, so at low frequency it adds 90° of lag in the loop. A little of it is absorbed by the damping (\(K_dK_p\gt JK_i\) says the damper times the spring must beat the inertia times the integral); too much and the push arrives after the mass has already passed the target. On the real rig the integrator would remove the friction dead-band offset of 6(b), which is the practical argument for using a small one, with the Routh–Hurwitz margin and an anti-windup in mind.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 6(a) -->
+<section id="e6a">
+  <h2><span class="ex">Exercise 6(a)</span>Experimental validation, step by step</h2>
+  <div class="note bad"><b>Before anything spins:</b> the professor validates the two changes and the 4(c) results. Have the modified block open, the gain lines visible, the comparison table and figure above at hand. Lab PCs run R2021a: if you edited the model in a newer MATLAB, Save → Export Model to → Previous Version (R2021a).</div>
+
+  <div class="sub">
+    <h3>6(a) at a glance: what is set, what law runs, which scope to watch</h3>
+    <figure>
+      <div class="frame">
+<svg viewBox="0 0 1000 488" width="100%" style="min-width:860px;display:block;font-family:var(--font-body);font-size:12.5px" role="img" aria-label="Stage map of the hardware day: for each stage the typed lines, the resulting control law, the scope to watch and the pass criterion">
+  <g fill="var(--fg)">
+    <text x="12" y="22" font-weight="600" font-size="13.5">Model and script never change between stages. Each stage = run <tspan font-family="var(--font-mono)">nlc_setup</tspan>, then type one or two lines, then Build → Connect → Start.</text>
+    <text x="12" y="42" fill="var(--muted)">After <tspan font-family="var(--font-mono)">nlc_setup</tspan> the workspace holds: Kp 2.5626 · Kd 2.6373 · Ki 0 · U_v, U_h = full 60 s profile · Ts 0.002 · meas_on 1. The typed lines overwrite only what the stage needs.</text>
+  </g>
+  <g>
+    <rect x="12" y="58" width="976" height="84" rx="8" fill="var(--edit-soft)"/>
+    <text x="24" y="78" fill="var(--fg)" font-weight="600">Before the day · the two edits plus the rewiring, validated in simulation and shown to the professor</text>
+    <text x="24" y="97" fill="var(--fg)" font-family="var(--font-mono)" font-size="12">nlc_setup.m lines 19–22  →  wn = 5.83/3; Kp = 0.5*(Jph+Jth)*wn^2; Kd = 2*0.5*(Jph+Jth)*wn; Ki = 0;</text>
+    <text x="24" y="115" fill="var(--fg)" font-family="var(--font-mono)" font-size="12">MATLAB Function, last line  →  tau=Gamma_inv*(v+Grav);          nothing else: scopes, speed loops, references, Ts untouched</text>
+    <text x="24" y="133" fill="var(--fg)" font-family="var(--font-mono)" font-size="12">Subsystem2 and 3, Kd term  →  du/dt fed from ref, dangle on the − input of de     (section 8: chatter 7 V → 0.7 V; no new block, no new scope)</text>
+  </g>
+  <g>
+    <rect x="12" y="152" width="976" height="78" rx="8" fill="var(--accent-soft)"/>
+    <text x="24" y="172" fill="var(--fg)" font-weight="600">Stage 1 · damping only · twice: first Kd/2, then Kd</text>
+    <text x="24" y="190" fill="var(--fg)" font-family="var(--font-mono)" font-size="12">nlc_setup; Kp = 0; Ki = 0; Kd = 0.5*Kd; U_v.Data(:) = 0; U_h.Data(:) = 0;        (second run: drop the 0.5)</text>
+    <text x="24" y="208" fill="var(--fg)">Law running: Υ = g(q) − Kd q̇   ·   Watch <tspan font-weight="600">Position (rad)</tspan>: both yellow traces flat at 0; after each push the blue trace stops within 1–2 s and stays.</text>
+    <text x="24" y="224" fill="var(--fg)">Watch <tspan font-weight="600">Motor Speeds</tspan>: a short spike per push, then idle.   Pass: arm resists, never speeds up, no sustained oscillation, no steady chatter.</text>
+  </g>
+  <g>
+    <rect x="12" y="240" width="976" height="78" rx="8" fill="var(--accent-soft)"/>
+    <text x="24" y="260" fill="var(--fg)" font-weight="600">Stage 2 · PD + gravity, small steps · twice: 20 %, then 50 %</text>
+    <text x="24" y="278" fill="var(--fg)" font-family="var(--font-mono)" font-size="12">nlc_setup; U_v.Data = 0.2*U_v.Data; U_h.Data = 0.2*U_h.Data;        (second run: 0.5 instead of 0.2)</text>
+    <text x="24" y="296" fill="var(--fg)">Law running: Υ = g(q) − Kp e − Kd ė with a scaled q*(t)   ·   Watch <tspan font-weight="600">Position (rad)</tspan>: blue sits on yellow, a pulse ≤ 0.02 rad at each ramp start, no overshoot.</text>
+    <text x="24" y="312" fill="var(--fg)">Watch <tspan font-weight="600">Motor Speeds</tspan>: blue follows yellow, nothing capped near 400 rad/s.   Pass: no slow wobble, plateaus reached, offset of a few mrad noted.</text>
+  </g>
+  <g>
+    <rect x="12" y="328" width="976" height="78" rx="8" fill="var(--add-bg)"/>
+    <text x="24" y="348" fill="var(--fg)" font-weight="600">Stage 3 · full reference profile · once (repeat if you want a cleaner record)</text>
+    <text x="24" y="366" fill="var(--fg)" font-family="var(--font-mono)" font-size="12">nlc_setup                                                               (nothing else: yaw ±1 rad, pitch +0.6/−0.4/+0.4 rad, sine from 45 s)</text>
+    <text x="24" y="384" fill="var(--fg)">Same law, full q*(t)   ·   Watch <tspan font-weight="600">Position (rad)</tspan>: last week's picture with tighter ramps and no wobble after 45 s; peaks ≈ 0.03 rad.</text>
+    <text x="24" y="400" fill="var(--fg)">Watch <tspan font-weight="600">Motor Speeds</tspan>: largest excursions at 15 s and 25 s, far from 400 rad/s.   Then save: scope screenshots + <tspan font-family="var(--font-mono)">logdata</tspan> if it exists.</text>
+  </g>
+  <g>
+    <rect x="12" y="416" width="976" height="60" rx="8" fill="var(--surface-2)"/>
+    <text x="24" y="436" fill="var(--fg)" font-weight="600">Optional, only with the professor's agreement</text>
+    <text x="24" y="454" fill="var(--fg)" font-family="var(--font-mono)" font-size="12">nlc_setup; Kd = 2*Kd; U_v.Data = 0.2*U_v.Data; U_h.Data = 0.2*U_h.Data;     → ×2 only: with the filtered encoder rate, ×4 is a ±24 V relay oscillation in simulation (exp4)</text>
+    <text x="24" y="470" fill="var(--fg)">FBL comparison: copy the backup folder back (old script, old block line), run the full profile once, same two scopes.</text>
+  </g>
+</svg>
+      </div>
+      <figcaption>The whole of 6(a) on one strip. Blue bands are the two validation stages the handout asks for before the full profile; green is the run that produces the 6(b) comparison. Every line is typed in the MATLAB command window after the model is open; nothing is edited in the model between stages.</figcaption>
+    </figure>
+
+    <h3>The two scopes that are already in the model (add none)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Scope block</th><th>Upper axes</th><th>Lower axes</th><th>Stage 1</th><th>Stages 2 and 3</th></tr></thead>
+      <tbody>
+        <tr><td><b>Position (rad)</b></td><td>yaw: yellow = reference <code>U_v</code>, blue = measured \(\psi\)</td><td>pitch: yellow = <code>U_h</code>, blue = \(\theta\)</td><td>Yellow flat at 0. Blue = your pushes: should decay to a standstill in 1–2 s and stay (yaw anywhere, pitch where released).</td><td>Blue on yellow. Error pulse at each ramp start (≤ 0.02 rad at 50 %, ≈ 0.03 rad full), no overshoot, plateau offset of a few mrad. This is the picture you took last week; take it again.</td></tr>
+        <tr><td><b>Motor Speeds (rad/s)</b></td><td>tail rotor: yellow = commanded \(\omega_{d,t}\), blue = measured \(\omega_t\)</td><td>main rotor: yellow = \(\omega_{d,m}\), blue = \(\omega_m\)</td><td>Short spike per push, then near zero. A jagged yellow trace at rest = rate noise × \(K_d\) (chatter).</td><td>Blue follows yellow with a small lag. <b>Voltage is not on any scope</b>: 24 V corresponds to a steady 401 rad/s (\(96.532\cdot24/5.78\)), so "saturated" shows as blue flattening near 400 rad/s while yellow runs higher. More than 2 s of that = stop.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Logging on the rig.</b> The simulation model writes <code>logdata</code>/<code>logtime</code> through two To Workspace blocks; last week's hardware model had none. If <code>whos logdata</code> after the first stage-1 run shows nothing, open the <b>Position (rad)</b> scope → Configuration Properties → Logging → "Log data to workspace" (structure with time), and the <b>Motor Speeds</b> scope likewise. That adds no block. Scope screenshots alone are enough for 6(b) if logging fails.</div>
+
+    <h3>The full <code>nlc_setup.m</code> as the professor has it, with the only change marked</h3>
+    <p>This is the complete 42-line file. Red lines go out, green lines come in; every other line stays byte for byte. The stage lines of the strip above are typed <em>after</em> this file runs; they are never written into it.</p>
+    <div class="codebox"><div class="cap"><span>whole file, change in place</span><button class="copy" data-target="full-setup">Copy the whole new file</button></div>
+<pre id="full-setup"><code>%NLC_SETUP  Workspace variables of lin_feedback_simplified.slx (run before simulating).
+
+Ts   = 0.002;    % sampling period [s]
+tmax = 60;       % simulation length [s]
+meas_on = 1;     % 0: ideal sampled measurements, 1: encoder quantization + sensor noise
+
+% simplified-model parameters (aero2_model.pdf); not used by the blocks of the model
+Jph = 0.6407;
+jph = 0.01;
+Jth = 0.7164;
+Dph = 0;               % B_q = 0
+Dth = 0;
+Cor = Jph - jph;
+L   = 0.167;
+G   = 0.0254;
+kF  = 2.5526e-05;
+kT  = 4.2487e-06;
+
+<span class="del">% outer loop (after FL each axis is a double integrator):</span>
+<span class="del">% v = Kp e + Kd (dref/dt - dq_meas) + Ki int(e), triple pole at -p_out</span>
+<span class="del">p_out = 1.2;</span>
+<span class="del">Kd = 3*p_out;  Kp = 3*p_out^2;  Ki = p_out^3;</span>
+<span class="add">% outer loop, PD + gravity compensation (Part II, Ex. 4): v is now a torque</span>
+<span class="add">% v = Kp e + Kd (dref/dt - dq_meas) = -Kp (q-q*) - Kd (dq-dq*), zeta = 1, ts ~ 3 s</span>
+<span class="add">wn = 5.83/3;                 % 1.943 rad/s  (ts = 5.83/wn for zeta = 1)</span>
+<span class="add">Kp = 0.5*(Jph+Jth)*wn^2;     % 2.5626 N*m/rad, one pair for both axes (Jph ~ Jth)</span>
+<span class="add">Kd = 2*0.5*(Jph+Jth)*wn;     % 2.6373 N*m*s/rad</span>
+<span class="add">Ki = 0;                      % no integral action</span>
+
+% low-pass filter between the FL law and the signed square roots (block "LPF tau")
+w_tau = 5;       % cutoff [rad/s]
+
+% rotor-speed I-P loops with anti-windup (design: wn = 30 rad/s, zeta = 0.9 on dw = -5.78 w + 96.532 v)
+kp_PI_motor = 0.499523;
+ki_PI_motor = 9.32333;
+kw_PI_motor = 2;
+
+% references: critically damped steps (time constant Tr) + a slow sine
+% sampled at Ts (the PID differentiates the reference)
+t_ref = (0:Ts:tmax)';
+sstep = @(t,t0,A,T) A*(1 - (1 + (t-t0)/T).*exp(-(t-t0)/T)).*(t>=t0);
+Tr = 2.5;
+yaw_ref   = sstep(t_ref,5,0.5,Tr) + sstep(t_ref,25,-1.0,Tr) + sstep(t_ref,40,0.5,Tr);
+pitch_ref = sstep(t_ref,2,0.3,Tr) + sstep(t_ref,15,-0.5,Tr) + sstep(t_ref,32,0.4,Tr) ...
+          + 0.1*sin(2*pi*0.05*(t_ref-45)).*sstep(t_ref,45,1,Tr);
+U_v = timeseries(2*yaw_ref,   t_ref);   % yaw   reference psi   [rad]
+U_h = timeseries(2*pitch_ref, t_ref);   % pitch reference theta [rad]
+clear t_ref sstep Tr yaw_ref pitch_ref</code></pre></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Line(s), old numbering</th><th>Role on the day</th><th>Changed?</th></tr></thead>
+      <tbody>
+        <tr><td>3–5</td><td><code>Ts</code> is the controller sample time; <code>tmax</code> the run length; <code>meas_on</code> only matters in simulation (the rig is the real sensor).</td><td>no</td></tr>
+        <tr><td>7–17</td><td>Model parameters. The block has its own copies hard-coded; these feed the gain formula (<code>Jph</code>, <code>Jth</code>) and nothing else.</td><td>no</td></tr>
+        <tr><td>19–22 → 19–24</td><td>Outer-loop gains read by <code>Subsystem2</code>/<code>Subsystem3</code>. The only edit: spring and damper in N·m instead of a triple pole in rad/s², and \(K_i=0\).</td><td><b>yes</b></td></tr>
+        <tr><td>24–25</td><td><code>w_tau</code>: dead variable, no block uses it.</td><td>no</td></tr>
+        <tr><td>27–30</td><td>Rotor speed loops; handout says keep as they are.</td><td>no</td></tr>
+        <tr><td>32–42</td><td>Reference profile <code>U_v</code>, <code>U_h</code> as timeseries. Stage 1 zeroes them and stage 2 scales them from the command window, after the file has run.</td><td>no</td></tr>
+      </tbody>
+    </table></div>
+    <p>The signal-path change is the one line in the <code>MATLAB Function</code> block (old vs new in <a href="#e4c">4(c)</a>); the second is two wires in each of <code>Subsystem2</code>/<code>Subsystem3</code>: <code>du/dt</code> fed from <code>ref</code> instead of the Sum, <code>dangle</code> on the minus input of <code>de</code> (<a href="#why">section 8</a>). Nothing else in the diagram is touched, and no scope is added.</p>
+  </div>
+
+
+  <div class="note ok"><b>One file per experiment</b> in <code>experiments/</code>: <code>exp1_damping_only.m</code>, <code>exp2_pd_small_steps.m</code>, <code>exp3_full_profile.m</code>, <code>exp4_kd_x4.m</code> (the stages below), <code>exp5_fbl_vs_pd.m</code> (the 4(c) comparison) and <code>exp6_rate_filter.m</code> (section 8). Each starts with <code>nlc_setup</code>, sets its own gains and references, applies the block line and the rewiring in memory, and in simulation runs, plots and saves to <code>experiments/results/&lt;name&gt;/</code>. On the lab PC set <code>MODE = 'hw'</code> at the top: the script prepares the workspace and the model, prints what it changed and the checklist, and <code>exp_save(S)</code> after the run saves the logs. The typed one-liners in the strip above do the same thing by hand.</div>
+
+  <h3>Pre-flight (each time the model is rebuilt)</h3>
+  <ul class="check">
+    <li><input type="checkbox" id="p1"><label for="p1">MATLAB Current Folder = the folder with the model. Run <code>nlc_setup</code>; <code>[Kp Kd Ki]</code> prints <code>2.5626  2.6373  0</code>.</label></li>
+    <li><input type="checkbox" id="p2"><label for="p2">The <code>MATLAB Function</code> block's last line is <code>tau=Gamma_inv*(v+Grav);</code>. Nothing else changed (<code>meas_on</code>, <code>Ts</code>, speed loops, references).</label></li>
+    <li><input type="checkbox" id="p2b"><label for="p2b">Open <code>Subsystem2</code> and <code>Subsystem3</code>: <code>du/dt</code> is fed from <code>ref</code> (not from the Sum) and <code>dangle</code> goes to the minus input of <code>de</code>. If it is still last week's wiring (du/dt of the error, <code>dangle</code> loose), move the two wires now (<a href="#why">section 8</a>), or run <code>experiments/exp1_damping_only.m</code> with <code>MODE = 'hw'</code>, which does it in memory; then Ctrl+S.</label></li>
+    <li><input type="checkbox" id="p3"><label for="p3">Arm at its zero (pitch level, yaw at the mark): the encoders are zeroed when the model starts, so the position at Start becomes (0, 0).</label></li>
+    <li><input type="checkbox" id="p4"><label for="p4">Propeller area clear, cables free, both scopes open, Stop button located. Alone today: stand where you can reach both the arm and the keyboard before you push.</label></li>
+    <li><input type="checkbox" id="p5"><label for="p5">Build → Connect → Start; outputs are 0 V until Start and return to 0 V on Stop.</label></li>
+  </ul>
+
+  <div class="steps">
+    <div class="step">
+      <div class="k"><div class="t">Step 1</div><div class="s">damping injection alone<br>\(\Upsilon=g(q)-K_d\dot q\)</div></div>
+      <div class="b">
+        <div class="codebox"><div class="cap"><span>after <code>nlc_setup</code>: no spring, zero references; first at half \(K_d\), then full</span><button class="copy" data-target="s1">Copy</button></div>
+<pre id="s1"><code>nlc_setup
+Kp = 0;  Ki = 0;  Kd = 0.5*Kd;              % second run: without the 0.5 (Kd = 2.6373)
+U_v.Data(:) = 0;  U_h.Data(:) = 0;          % references stay at zero</code></pre></div>
+        <div class="cols">
+          <div><h4>What to do</h4><p>Hands off for 5 s, then push the arm gently in yaw, then pitch, both directions, two or three times. Say the times aloud or note them.</p></div>
+          <div><h4>What to expect</h4><p>The propellers push <b>against</b> your hand (viscous feel), the motion decays without overshoot, rotors idle near zero at rest. Yaw stays where you leave it (no spring: the \(k_{p,\psi}=0\) case of 3b). Pitch feels weightless, perhaps a slow drift.</p></div>
+          <div><h4>Stop if</h4><p>The arm accelerates away from a push or builds up an oscillation on its own: a sign is wrong somewhere (block line, or a swapped feedback). Run the untouched model once to prove the rig is fine before touching anything.</p></div>
+          <div><h4>Record</h4><p>Scope screenshot; whether each axis resists; audible chatter yes/no; a short phone video is worth it. After this first run type <code>whos logdata logtime</code> in the command window: if they exist, the save snippet below works; if not, enable "Log data to workspace" in the scope before stage 2.</p></div>
+        </div>
+        <figure>
+          <div class="frame"><img src="img/fig_stage1.png" alt="Expected stage 1 traces: yaw and pitch after a push with half and full Kd, voltages, and the wrong-sign cases"></div>
+          <figcaption>Expected stage 1 (simulation of the modified model; a push is emulated as an initial angular velocity, \(t=0\) is the moment you let go). Dotted: what the arm would do with no controller. Dashed: what a sign error looks like.</figcaption>
+        </figure>
+        <div class="tbl"><table>
+          <thead><tr><th>Look for</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>After a nudge of ≈0.5 rad/s the arm decelerates and <b>stops within ~1 s</b> (full \(K_d\)) or ~2 s (half), after travelling ≈0.2 rad (full) or ≈0.3 rad (half). No overshoot, no return.</td><td>Pure damping: \(J\ddot q=-K_d\dot q\), so the rate decays with \(\tau=J/K_d=0.26\) s and the travel is \(\dot q_0J/K_d\) (0.12 rad) plus a little more because the rotors cannot deliver the full 1.3 N·m instantly.</td></tr>
+            <tr><td>A <b>brief burst to full voltage</b> on both motors right after the push, then only the ±3 V noise band.</td><td>\(K_d\times0.5\) rad/s ≈ 1.3 N·m is about all the rotors can produce; once the arm is still only rate noise × \(K_d\) drives them. A burst is normal; a <em>sustained</em> 24 V is not.</td></tr>
+            <tr><td><b>Yaw stays wherever it stopped.</b></td><td>No spring (\(K_p=0\)) and no gravity about the yaw axis: the \(k_{p,\psi}=0\) case of 3(b), live.</td></tr>
+            <tr><td><b>Pitch floats where it stopped</b>, drifting only over tens of seconds.</td><td>Gravity is compensated and there is no spring. \(G\) is tiny (0.025 N·m), so any residual gives a slow creep, not a fall.</td></tr>
+            <tr><td><span class="badge bad">stop</span> A push makes the arm <b>speed up</b> (purple dashed; the rate doubles every ≈0.2 s), or it starts oscillating on its own.</td><td>Anti-damping: the sign between \(v\) and \(\Upsilon\) is inverted somewhere (block line, a swapped feedback). Nothing to tune, find the sign.</td></tr>
+            <tr><td>Pitch <b>sinks back to level</b> within ~20 s when released above level: the gravity term is subtracted instead of added (arm feels twice as heavy). Pitch <b>creeps away</b> from level: \(G\) over-compensated.</td><td>With a flipped sign the plant sees \(J\ddot\theta=-2G\sin\theta\) (a stable, doubly heavy pendulum); with \(G\) too large it sees \(+G\sin\theta\) (inverted pendulum). Both slow because \(G\) is small; both are tolerable for stage 2 but worth noting.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="k"><div class="t">Step 2</div><div class="s">PD + gravity,<br>small steps</div></div>
+      <div class="b">
+        <div class="codebox"><div class="cap"><span>same profile shape scaled to 20 % (yaw ±0.2 rad, pitch +0.12 / −0.08 rad); then 50 %</span><button class="copy" data-target="s2">Copy</button></div>
+<pre id="s2"><code>nlc_setup
+U_v.Data = 0.2*U_v.Data;  U_h.Data = 0.2*U_h.Data;   % second run: 0.5 instead of 0.2</code></pre></div>
+        <div class="cols">
+          <div><h4>What to expect</h4><p>About 3 s to settle after each ramp, no visible overshoot, voltages well below 24 V (simulation: 0.1 rad step peaks at 0.015 rad error and ≈12 V including noise). A small constant offset on each plateau from friction, which the simulation does not have.</p></div>
+          <div><h4>Watch</h4><p>Cross-coupling: how much pitch moves during a yaw ramp and vice versa. Chatter at rest. Smell or sound of the motors.</p></div>
+          <div><h4>Stop if</h4><p>Slow oscillation (period 2–4 s) that does not decay, or, on the <b>Motor Speeds</b> scope, blue flat near 400 rad/s (that is 24 V) for more than 2 s while yellow runs higher. Go back to step 1 and check \(K_d\) in the workspace.</p></div>
+          <div><h4>Record</h4><p>Plateau offsets (yaw, pitch) in rad, decay time of one yaw and one pitch error pulse read off the scope, peak voltage. These are the 6(b) numbers.</p></div>
+        </div>
+        <figure>
+          <div class="frame"><img src="img/fig_stage2.png" alt="Expected stage 2 traces at 20 and 50 percent of the profile: angles, errors and main-motor voltage"></div>
+          <figcaption>Expected stage 2 (simulation, <code>meas_on = 1</code>): the profile at 20 % (blue) and 50 % (orange). The reference itself is slow (critically damped steps with \(T_r=2.5\) s, 98 % after ≈15 s), so what you judge is the <em>error</em> pulse at each ramp start, not a classic step response.</figcaption>
+        </figure>
+        <div class="tbl"><table>
+          <thead><tr><th>Look for</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Measured angle sits on the reference; the only visible deviation is a <b>short pulse at the start of every ramp</b>: peak ≈0.010 rad (20 %) / 0.019 rad (50 %) in yaw, 0.008 / 0.013 rad in pitch.</td><td>The spring has to supply \(M\ddot q^\star\) while the reference accelerates (4d); the pulse scales with the amplitude, so 50 % gives twice the 20 % pulse.</td></tr>
+            <tr><td>The pulse falls back to 20 % of its peak in <b>≈2 s</b> and into the noise floor in 3–4 s, <b>without overshoot</b>.</td><td>That decay is the \(\zeta=1\), \(t_s\approx3\) s design seen through a moving reference. Slower decay = too little damping; a decaying wobble = ζ well below 1; a growing wobble = lag in the rate path.</td></tr>
+            <tr><td>On the plateaus the error is zero in simulation; on the rig expect a <b>constant offset of a few mrad</b> that does not go away.</td><td>Coulomb friction dead-band \(|e|\le f_c/K_p\) with \(K_i=0\) (6b). Note the value; it is your estimate of \(f_c\).</td></tr>
+            <tr><td><b>Cross-coupling</b>: pitch moves ≤0.005 rad during a yaw ramp and vice versa.</td><td>The Coriolis term \(\propto\sin2\theta\,\dot\psi\dot\theta\) is tiny at these rates. Noticeably more on the rig points to rotor reaction torque and wake, not to the controller.</td></tr>
+            <tr><td>Voltages: pulses of ≈8.5 V (20 %) / 9.5 V (50 %) at the ramp starts, a ±3 V noise band at rest.</td><td>\(V\propto\sqrt{\tau}\): doubling the torque adds only 40 % voltage. The band at rest is rate noise × \(K_d\) through the speed loop; audible chatter on the rig comes from the same place, through encoder quantisation.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="k"><div class="t">Step 3</div><div class="s">full reference profile</div></div>
+      <div class="b">
+        <div class="codebox"><div class="cap"><span>nothing to add: yaw to +1 / −1 rad, pitch +0.6 / −0.4 / +0.4 rad plus the 0.05 Hz sine, 60 s</span><button class="copy" data-target="s3">Copy</button></div>
+<pre id="s3"><code>nlc_setup</code></pre></div>
+        <div class="cols">
+          <div><h4>What to expect</h4><p>Error pulses at the ramp starts and a small in-phase error on the sine (4d), convergence on the plateaus minus the friction offset. Simulation reference values: yaw / pitch RMS 0.0073 / 0.0061 rad, peaks 0.033 / 0.022 rad, 12 V peak.</p></div>
+          <div><h4>Record</h4><p>Both scopes (yaw and pitch screenshots, exactly as last week, are sufficient); if the lab model logs <code>logdata</code>/<code>logtime</code> as this one does (last week's hardware model did not; then use the scopes' "Log data to workspace", see above), save them (snippet below) so RMS and peaks can be computed and overlaid on the simulation.</p></div>
+          <div><h4>Optional runs</h4><p>\(K_d\) ×4 on the 20 % profile (<code>Kd = 4*Kd;</code> after <code>nlc_setup</code>), only with the professor's agreement; ×16 and ×64 saturate already in simulation. Then the FBL comparison with the untouched model and old gain lines.</p></div>
+        </div>
+        <figure>
+          <div class="frame"><img src="img/fig_stage3.png" alt="Expected stage 3 traces: full profile angles, errors with the two largest peaks marked, and voltages"></div>
+          <figcaption>Expected stage 3 (simulation, <code>meas_on = 1</code>). Circles mark the two largest errors. The FBL trace for the same run is in the 4(c) figure above.</figcaption>
+        </figure>
+        <div class="tbl"><table>
+          <thead><tr><th>Look for</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Largest errors at the <b>ramp starts</b>: yaw ≈0.033 rad just after 25 s (the −2 rad ramp), pitch ≈0.022 rad after 15 s (the −1 rad ramp). RMS ≈0.007 / 0.006 rad.</td><td>Same mechanism as stage 2 at full amplitude: \(e\approx M\ddot q^\star/K_p\) (4d). The biggest ramp gives the biggest pulse.</td></tr>
+            <tr><td>Sine from 45 s: measured pitch is <b>in phase</b> with the reference, with a small error (≈0.006–0.009 rad) that peaks where the reference curves most.</td><td>The outer loop feeds the reference velocity forward (\(K_d\dot q^\star\)), which removes the time lag; what remains is the acceleration term \(M\omega^2A/K_p=0.72\cdot0.314^2\cdot0.2/2.56\approx0.0055\) rad.</td></tr>
+            <tr><td>Voltages peak ≈12 V at the ramp starts and <b>never approach 24 V</b>; the ±3 V band at rest is noise.</td><td>The full-size ramps need torque pulses of ≈0.1 N·m, an order of magnitude below the actuator limit; there is margin for friction and for \(K_d\)×4.</td></tr>
+            <tr><td>On the rig: same shape, RMS roughly 1.5–3× the simulation, offsets on the plateaus, more chatter; the yaw lag during ramps should look like last week's scope record, slightly tighter.</td><td>Friction, encoder-derived rates and the non-ideal speed loop (6b). If the shape differs (overshoot, wobble), look at 5(a)'s list of lags.</td></tr>
+          </tbody>
+        </table></div>
+        <figure>
+          <div class="frame"><img src="img/fig_kd4.png" alt="Optional Kd times four on the 20 percent profile: yaw error and main-motor voltage compared with the design gain"></div>
+          <figcaption>Optional \(K_d\)×4 on the 20 % profile <b>with the plant's rate signal</b>: the yaw error pulse shrinks from 0.010 to 0.008 rad while the voltage noise band roughly doubles. <b>With the realistic rate</b> (filtered encoder angle, section 8) the picture changes: <code>experiments/exp4_kd_x4.m</code> gives ×2 still clean (peak error 0.004 rad, 16.6 V, no saturation) but ×4 a <b>relay oscillation</b>, both voltages a ±24 V square wave at about 0.8 Hz and yaw wobbling ±0.05 rad, 89 % of the samples at the limit. On the rig go to ×2 at most, and only with the professor's agreement; if the rotors start a steady buzz-buzz, Stop and return to ×1. That is 5(a)'s answer heard.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="codebox">
+    <div class="cap"><span>After each run, if <code>logdata</code> exists (columns psi_ref psi theta_ref theta w_main w_tail V1 V2):</span><button class="copy" data-target="sv">Copy</button></div>
+<pre id="sv"><code>save(['run_' datestr(now,'HHMMSS') '.mat'], 'logdata', 'logtime', 'Kp', 'Kd', 'Ki', 'U_v', 'U_h');
+e = logdata(:,[2 4]) - logdata(:,[1 3]);
+disp([sqrt(mean(e.^2)); max(abs(e)); max(abs(logdata(:,7:8)))])   % RMS, peak error, peak V</code></pre>
+  </div>
+
+  <h3>If something is off</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Symptom</th><th>Most likely cause</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>Build error: undefined <code>Ts</code>, <code>Kp</code>, …</td><td>Workspace cleared, script not run</td><td><code>nlc_setup</code>, build again.</td></tr>
+      <tr><td>"Model saved in a newer release"</td><td>Edited in R2025b, lab has R2021a</td><td>Export to R2021a from the newer MATLAB (Save → Export Model to → Previous Version).</td></tr>
+      <tr><td>Step 1: arm runs away from a push</td><td>Sign error</td><td>Stop. Check the block's last line and that the yaw loop receives <code>U_v</code> and <code>[psi]</code>. Run the untouched model once.</td></tr>
+      <tr><td>Step 1: pitch drifts steadily in one direction</td><td>Gravity term sign / \(G\) mismatch (slow drift is normal)</td><td>Fast one-directional drift: check <code>Grav = [0; G*sin(theta)]</code> enters with a plus sign.</td></tr>
+      <tr><td>Step 1: yaw wanders</td><td>No spring in yaw plus rotor reaction torque</td><td>Expected; it is the \(k_{p,\psi}=0\) question made visible.</td></tr>
+      <tr><td>Propellers chatter or buzz at rest</td><td>Rate noise (quantised encoder) × \(K_d\)</td><td>First check the wiring of section 8 (<code>dangle</code> connected, <code>du/dt</code> on <code>ref</code>): that alone divides the chatter by ten. Then <code>Kd = 0.5*Kd</code> to confirm; note it for 6(b) and 5(a).</td></tr>
+      <tr><td>Slow oscillation that does not decay</td><td>Too little effective damping: lag in the rate path or wrong \(K_d\)</td><td>Stop; back to step 1; check <code>Kd</code> in the workspace.</td></tr>
+      <tr><td>Steady error that never closes</td><td>Stiction / Coulomb friction with \(K_i=0\)</td><td>Expected (dead-band \(|e|\le f_c/K_p\)); measure it on the plateaus, report it. Do not add \(K_i\) without asking.</td></tr>
+      <tr><td>Voltage pinned at ±24 V</td><td>Step too large or \(K_d\) scaled up</td><td>Smaller scale factor on the references; \(K_d\) back to design.</td></tr>
+      <tr><td>Reference jumps to zero mid-run</td><td><code>tmax</code> longer than the timeseries</td><td>Re-run <code>nlc_setup</code>; do not edit <code>tmax</code> by hand afterwards.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 6(b) -->
+<section id="e6b">
+  <h2><span class="ex">Exercise 6(b)</span>Simulation versus experiment, and friction in the energy balance</h2>
+  <p>Fill the table after the runs; the expectations are what the model omits.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Difference</th><th>Mechanism (what the model omits)</th><th>Signature to look for</th><th>Measured</th></tr></thead>
+    <tbody>
+      <tr><td>Joint friction, cable and slip-ring drag (\(B_q=0\) in the model)</td><td>Viscous drag adds damping; Coulomb friction and stiction hold the arm when the spring torque is below breakaway</td><td>More damped than \(\zeta=1\); plateaus that stop short by a constant offset; "sticking"</td><td>offset yaw ___ rad, pitch ___ rad</td></tr>
+      <tr><td>Rate measurement</td><td>No velocity sensor: the encoder angle (\(2\pi/4096\) yaw, \(2\pi/2048\) pitch) through the QUARC second-order filter at 10 rad/s once <code>dangle</code> is connected (section 8), or its raw du/dt otherwise (ten times the chatter in simulation); the simulation figures of 6(a) use the plant's rate signal</td><td>Audible chatter at rest, grainy voltages, slightly less effective damping</td><td>chatter yes / no</td></tr>
+      <tr><td>Speed loop not ideal</td><td>\(\omega\ne\omega_d\): ≈30 rad/s bandwidth, motor lag, ±24 V, thrust dead-zone near zero speed and at thrust reversal</td><td>Extra lag at torque reversals, flat spots when \(\tau\) changes sign</td><td>peak V ___</td></tr>
+      <tr><td>Parameter mismatch (\(G\), \(k_f\), \(k_t\), \(L\))</td><td>The only four numbers the controller uses; errors scale the effective gains and leave a \(\theta\)-dependent pitch offset</td><td>Pitch offset that grows with \(|\theta|\); loop faster or slower than designed</td><td>settling yaw ___ s, pitch ___ s</td></tr>
+      <tr><td>Aerodynamics and coupling</td><td>Rotor wake on the body, thrust depending on airflow, rotor reaction torque on yaw</td><td>Yaw disturbed by pitch ramps beyond the Coriolis coupling</td><td>cross-coupling ___ rad</td></tr>
+    </tbody>
+  </table></div>
+  <figure>
+    <div class="frame"><img src="img/lab2_scope.png" alt="Scope record from last week's hardware run: reference in yellow, measured in blue, with hand disturbances"></div>
+    <figcaption>Last week's scope record on the real AERO 2 with the feedback-linearising files (yellow reference, blue measurement, hand pushes). The yaw lag during the ramps and the clean recovery after pushes are the behaviours to compare against this week, now with the PD + gravity law.</figcaption>
+  </figure>
+
+  <h3>Friction in the energy balance of 3(b)</h3>
+  <p>Add a joint friction torque \(\tau_f(\dot e)\) opposing motion: \(M\ddot e+C\dot e+g+\tau_f(\dot e)=\Upsilon\). Repeating the derivation of 3(b) with \(\Upsilon=g-K_pe+u\):</p>
+  \[ \dot S=\dot e^\top u-\dot e^\top\tau_f(\dot e). \]
+  <div class="two">
+    <div class="note ok"><b>Viscous, \(\tau_f=B_q\dot e\), \(B_q=\mathrm{diag}(b_\psi,b_\theta)\succ0\).</b>
+      \[ \dot S=\dot e^\top u-\dot e^\top B_q\dot e\le\dot e^\top u-\lambda_{\min}(B_q)\|\dot e\|^2 \]
+      <p>No longer lossless: the map \(u\mapsto\dot e\) is <em>output strictly passive</em>. Friction dissipates on top of \(K_d\), so the real arm is more damped than designed; the LaSalle argument of 4(a) goes through unchanged (\(\dot S=0\) still forces \(\dot e=0\), then \(e=0\)). Stability is only helped.</p></div>
+    <div class="note warn"><b>Coulomb, \(\tau_{f,i}=f_{c,i}\,\mathrm{sign}(\dot e_i)\), \(f_{c,i}\gt0\).</b>
+      \[ \dot S=\dot e^\top u-\textstyle\sum_i f_{c,i}|\dot e_i|\le\dot e^\top u \]
+      <p>Still passive and strictly dissipative while moving. But at rest static friction can balance any torque up to \(f_{c,i}\), so the set where the arm can stay grows from the point \(e=0\) to the band \(|e_i|\le f_{c,i}/k_{p,i}\): the arm stops cleanly but short. With \(K_p=2.56\) N·m/rad, every 0.01 N·m of stiction is a 0.004 rad (0.22°) dead-band. Measuring the plateau offsets in step 2 gives an estimate of \(f_c\); an integrator (5b) would remove it, at the cost of the certificate.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ optional -->
+<section id="opt">
+  <h2><span class="ex">Optional</span>Passivity-based versus feedback-linearising controller on the device</h2>
+  <p>Same session, same profile, same speed loops: the untouched files for FBL (gains \(p_{out}=1.2\)), the modified files for PBC. Compare RMS and peak error, plateau offsets, peak voltage and chatter, and add a hand push on a plateau for disturbance rejection. Expected outcome, and when each is better:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Condition</th><th>Better</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Fast or continuously moving reference (ramps, the 0.05 Hz sine)</td><td>FBL</td><td>It feeds forward \(M\ddot q^\star\) and cancels \(c_q\); PBC has only \(K_d\dot q^\star\) and lags by \(\approx M\ddot q^\star/K_p\) (4d).</td></tr>
+      <tr><td>Constant offsets: friction dead-band, \(G\) mismatch</td><td>FBL (has \(K_i\))</td><td>PBC with \(K_i=0\) leaves \(|e|\le f_c/K_p\); the FBL loop integrates it away, slowly (pole at −1.2).</td></tr>
+      <tr><td>Model mismatch in \(M\), \(c_q\) (inertia errors, payload, large pitch where \(M_{11}\) changes by \(J_\varphi/j_\varphi=64\times\))</td><td>PBC</td><td>Its stability proof uses none of these; FBL's cancellation becomes imperfect and its "double integrator" assumption fails.</td></tr>
+      <tr><td>Noisy rates, high rates \(\dot\psi\)</td><td>PBC</td><td>FBL multiplies \(\dot\theta\dot\psi\) and \(\dot\psi^2\) in \(c_q\): noise enters quadratically; PBC uses rates only linearly through \(K_d\).</td></tr>
+      <tr><td>Step-like set-point changes on a plateau, hand disturbances</td><td>similar; PBC settles faster here</td><td>3 s design versus the 6 s triple pole; both reject a push with the same damping; FBL's integrator can overshoot after a long push.</td></tr>
+      <tr><td>Actuator saturation, large errors</td><td>PBC</td><td>Passivity survives saturation of a <em>static</em> damper better than an integrator survives wind-up; FBL also requests \(M\nu\) with the full PID output.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="intu"><div class="k">One sentence</div><p>FBL wins when the model is right and the reference moves; PBC wins when the model is wrong, the measurements are noisy, or the actuators are at their limits. On this rig, with the slow references and a nearly exact model, expect them close, with FBL slightly ahead on the sine and PBC slightly ahead on the steps and in noise.</p></div>
+</section>
+
+<!-- ============================================================ checklist -->
+<section id="missed">
+  <h2><span class="ex">Handout checklist</span>Items that are easy to leave out</h2>
+  <ul class="check">
+    <li><input type="checkbox" id="m1"><label for="m1"><b>3(a)</b> all three checks, not only \(C\dot e=c_q\): skew-symmetry with the explicit \(\dot M\), and \(g=\nabla U\).</label></li>
+    <li><input type="checkbox" id="m2"><label for="m2"><b>3(b)</b> four answers: passive (with \(S\ge0\) justified by \(M\succ0\)), lossless (why), location of the minimum, the \(k_{p,\psi}=0\) failure. Write \(S\) in terms of \(x=(e,\dot e)\).</label></li>
+    <li><input type="checkbox" id="m3"><label for="m3"><b>4(a)</b> compare the validity range with the FBL law (same \(|\theta|\lt\pi/2\)); list which terms are needed and which are not; the LaSalle step that goes from \(\dot e\equiv0\) to \(K_pe=0\).</label></li>
+    <li><input type="checkbox" id="m4"><label for="m4"><b>4(b)</b> the single-pair question answered with the resulting \(\zeta\) and \(t_s\) per axis.</label></li>
+    <li><input type="checkbox" id="m5"><label for="m5"><b>4(c)</b> name the terms that disappear (\(M\nu\), \(c_q\)); simulate with <code>meas_on = 1</code>; compare tracking errors with FBL in numbers (RMS, peak) and a figure.</label></li>
+    <li><input type="checkbox" id="m6"><label for="m6"><b>4(d)</b> both halves: what is guaranteed (plateaus, boundedness) and what is not (asymptotic tracking while moving).</label></li>
+    <li><input type="checkbox" id="m7"><label for="m7"><b>5(a)</b> two questions: what limits \(K_d\), and which elements between command and \(\Upsilon\) the ideal-port assumption ignores (square root, speed loop, saturation, sampling, filters, dead-zone).</label></li>
+    <li><input type="checkbox" id="m8"><label for="m8"><b>5(b)</b> a yes/no with a reason (the \(-\dot e^\top K_iz\) term), plus the linear condition \(K_dK_p\gt JK_i\).</label></li>
+    <li><input type="checkbox" id="m9"><label for="m9"><b>R2021a</b> export if the model was edited in a newer release; <b>professor validation</b> before the first hardware run.</label></li>
+    <li><input type="checkbox" id="m10"><label for="m10"><b>6(a)</b> the three stages in order: damping alone, PD + gravity with small steps, full profile; evidence from each (screenshots or data).</label></li>
+    <li><input type="checkbox" id="m11"><label for="m11"><b>6(b)</b> differences <em>and</em> their attribution, <em>and</em> the friction energy balance for both viscous and Coulomb friction, including the dead-band consequence.</label></li>
+    <li><input type="checkbox" id="m12"><label for="m12"><b>Optional</b> the comparison needs the FBL run on the same day with the untouched files; answer "under which conditions" explicitly.</label></li>
+  </ul>
+  <div class="footer">Model and script read from the files in the Lab 3 folder (root copies, byte-identical to <code>course/</code>). Simulation numbers: 60 s profile, <code>meas_on = 1</code>, the modified block and the gains above; FBL with the unmodified files. Formulas follow the handout's notation.</div>
+</section>
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll('button.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = document.getElementById(b.getAttribute('data-target'));
+      if (!el) return;
+      var c = el.cloneNode(true);
+      c.querySelectorAll('.del').forEach(function (d) { var n = d.nextSibling; if (n && n.nodeType === 3 && n.nodeValue.charAt(0) === '\n') { n.nodeValue = n.nodeValue.slice(1); } d.parentNode.removeChild(d); });
+      var txt = c.textContent.replace(/\n$/, '');
+      var done = function () { var o = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = o; }, 1200); };
+      var fallback = function () { var r = document.createRange(); r.selectNodeContents(el); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, fallback); } else { fallback(); }
+    });
+  });
+  document.querySelectorAll('.check input').forEach(function (c) {
+    try { c.checked = localStorage.getItem('hwday:' + c.id) === '1'; } catch (e) {}
+    c.addEventListener('change', function () { try { localStorage.setItem('hwday:' + c.id, c.checked ? '1' : '0'); } catch (e) {} });
+  });
+})();
+</script>
+
+</body>
+</html>
