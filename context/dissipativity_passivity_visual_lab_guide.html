@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dissipativity & Passivity — Visual Lab Guide (Control Automàtic III)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0d1421',
+              950: '#090e17',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090e17;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* Custom sleek range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #7dd3fc;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .tab-btn.active {
+      background-color: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .kd-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400 font-mono font-bold text-sm">
+          S(x)
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+            Dissipativity &amp; Passivity — Visual Lab Companion
+          </h1>
+          <p class="text-xs text-slate-400">
+            Control Automàtic III · Interactive Intuition for DC Motor &amp; Quanser AERO 2
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-1.5" aria-label="Lab Sections">
+        <button data-tab="tab1" class="tab-btn active px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-slate-800 text-slate-300 hover:bg-slate-800/70 transition">
+          1. Ex 1(b): L₂-Gain
+        </button>
+        <button data-tab="tab2" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-slate-800 text-slate-300 hover:bg-slate-800/70 transition">
+          2. Ex 1(c)–(d): Damping &amp; Rel. Deg.
+        </button>
+        <button data-tab="tab3" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-slate-800 text-slate-300 hover:bg-slate-800/70 transition">
+          3. Ex 3 &amp; 4: AERO 2 Energy
+        </button>
+        <button data-tab="tab4" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-slate-800 text-slate-300 hover:bg-slate-800/70 transition">
+          4. Ex 2, 5 &amp; 6: PBC vs FBL
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: EX 1(b) L2-GAIN & PASSIVITY                                  -->
+    <!-- =================================================================== -->
+    <section id="tab1" class="tab-panel space-y-5">
+      <!-- Intro & Parameters Strip -->
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 text-xs font-mono text-sky-400 uppercase tracking-wider">
+            <span>Part I · Exercise 1(b)</span>
+            <span class="text-slate-600">•</span>
+            <span>Output Strictly Passive Map u ↦ iₐ</span>
+          </div>
+          <h2 class="text-lg font-semibold text-slate-100">Sinusoidal Excitation, L₂-Gain Bound &amp; Power Balance</h2>
+          <p class="text-sm text-slate-400 max-w-3xl">
+            Sweep the input frequency <span class="font-mono text-slate-200">ω</span> and voltage amplitude <span class="font-mono text-slate-200">A</span> for <span class="font-mono text-sky-300">u(t) = A sin(ωt)</span>. Compare the nonlinear RK4 steady-state gain against the linearized impedance curve and the passivity upper bound <span class="font-mono text-rose-400">1/Rₐ = 0.5 A/V</span>.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono bg-slate-950/70 border border-slate-800/90 rounded-xl p-3 shrink-0">
+          <div><span class="text-slate-500">J</span> <span class="text-slate-200">0.01</span></div>
+          <div><span class="text-slate-500">Lₐ</span> <span class="text-slate-200">0.05 H</span></div>
+          <div><span class="text-slate-500">Rₐ</span> <span class="text-slate-200">2.0 Ω</span></div>
+          <div><span class="text-slate-500">Kₜ=Kₑ</span> <span class="text-slate-200">0.2</span></div>
+          <div><span class="text-slate-500">d₁</span> <span class="text-slate-200">0.01</span></div>
+          <div><span class="text-slate-500">d₂</span> <span class="text-slate-200">0.005</span></div>
+          <div class="col-span-2 text-rose-400">1/Rₐ = 0.500 A/V</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-2">
+          <div class="flex justify-between items-center text-sm">
+            <label for="t1-omega" class="font-medium text-slate-200">Frequency <span class="font-mono text-sky-400">ω</span></label>
+            <span id="t1-omega-val" class="font-mono text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded-md">8.9 rad/s</span>
+          </div>
+          <input id="t1-omega" type="range" min="0.1" max="50" step="0.1" value="8.9" class="w-full" />
+          <div class="flex justify-between text-[11px] font-mono text-slate-500">
+            <span>0.1 rad/s (DC)</span>
+            <button id="t1-snap-res" class="text-sky-400 hover:underline">Snap to ~8.9</button>
+            <span>50 rad/s</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-2">
+          <div class="flex justify-between items-center text-sm">
+            <label for="t1-amp" class="font-medium text-slate-200">Amplitude <span class="font-mono text-amber-400">A</span></label>
+            <span id="t1-amp-val" class="font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md">0.10 V</span>
+          </div>
+          <input id="t1-amp" type="range" min="0.05" max="5.0" step="0.05" value="0.10" class="w-full" />
+          <div class="flex justify-between text-[11px] font-mono text-slate-500">
+            <span>0.05 V (Linear regime)</span>
+            <span>5.0 V (Strong drag)</span>
+          </div>
+        </div>
+
+        <!-- Live Metrics -->
+        <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 grid grid-cols-2 gap-3 items-center">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">RK4 ||iₐ||₂ / ||u||₂</div>
+            <div id="t1-gain-rk4" class="text-xl font-mono font-semibold text-emerald-400">0.487</div>
+            <div id="t1-gain-pct" class="text-[11px] font-mono text-slate-400">97.4% of 1/Rₐ</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Linearized |G(jω)|</div>
+            <div id="t1-gain-lin" class="text-xl font-mono font-semibold text-sky-400">0.488</div>
+            <div id="t1-phase-lin" class="text-[11px] font-mono text-slate-400">∠G ≈ 0.0°</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plots Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 rounded-2xl bg-slate-900/70 border border-slate-800 p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-slate-200">Steady-State L₂-Gain vs. Frequency (Log-ω)</h3>
+            <span class="text-xs font-mono text-slate-400">y = x₃ = iₐ</span>
+          </div>
+          <div class="relative w-full h-72 sm:h-80">
+            <canvas id="canvas-t1-bode"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-2xl bg-slate-900/70 border border-slate-800 p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-slate-200">Steady-State Power Dissipation Breakdown</h3>
+            <span class="text-xs font-mono text-slate-400">Avg. over cycle (mW)</span>
+          </div>
+          <div class="relative w-full h-72 sm:h-80">
+            <canvas id="canvas-t1-power"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guiding Questions -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-slate-900/50 border border-slate-800/90 p-4 space-y-1.5">
+          <div class="text-xs font-mono text-sky-400 uppercase">Guiding Prompt 1</div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Look at <span class="font-mono text-slate-100">Ṡ = u x₃ − Rₐ x₃² − d₁ x₂² − d₂|x₂|x₂²</span>. Since the mechanical drag terms are always ≤ 0, what inequality links <span class="font-mono">u x₃</span> and <span class="font-mono">Rₐ x₃²</span>, and how does Cauchy–Schwarz turn that into an upper bound on <span class="font-mono">||x₃||₂ / ||u||₂</span>?
+          </p>
+        </div>
+        <div class="rounded-xl bg-slate-900/50 border border-slate-800/90 p-4 space-y-1.5">
+          <div class="text-xs font-mono text-amber-400 uppercase">Guiding Prompt 2</div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Sweep <span class="font-mono">ω</span> from 0.1 to 50 rad/s. Where does the gain peak, and what happens to the phase <span class="font-mono">∠G(jω)</span> right at that peak? Think about electrical inductance vs. mechanical inertia reflected through back-EMF.
+          </p>
+        </div>
+        <div class="rounded-xl bg-slate-900/50 border border-slate-800/90 p-4 space-y-1.5">
+          <div class="text-xs font-mono text-emerald-400 uppercase">Guiding Prompt 3</div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Even at the peak frequency, the bar chart shows why <span class="font-mono">1/Rₐ</span> is never reached exactly. Now crank <span class="font-mono">A</span> up to 5 V: which dissipation bar grows disproportionately, and how does that pull the RK4 dot away from the linearized curve?
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: EX 1(c)-(d) DAMPING & RELATIVE DEGREE                        -->
+    <!-- =================================================================== -->
+    <section id="tab2" class="tab-panel hidden space-y-5">
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 text-xs font-mono text-sky-400 uppercase tracking-wider">
+            <span>Part I · Exercises 1(c) &amp; 1(d)</span>
+            <span class="text-slate-600">•</span>
+            <span>Zero-State Detectability &amp; Relative Degree</span>
+          </div>
+          <h2 class="text-lg font-semibold text-slate-100">Damping Injection <span class="font-mono text-sky-300">u = −k·x₃</span> &amp; Passivity Obstruction</h2>
+          <p class="text-sm text-slate-400 max-w-3xl">
+            Simulate the closed-loop motor from <span class="font-mono text-slate-200">x(0) = (0, 20, 0)</span> for 10 s. Observe how the storage ellipses shrink while the rotor angle <span class="font-mono text-amber-300">x₁ = θ</span> coasts to a non-zero rest angle <span class="font-mono text-amber-300">θ∞</span>.
+          </p>
+        </div>
+        <div class="flex items-center gap-4 bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 shrink-0">
+          <div class="w-44 space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <label for="t2-k" class="font-medium text-slate-300">Feedback Gain <span class="font-mono text-sky-400">k</span></label>
+              <span id="t2-k-val" class="font-mono text-sky-300">2.0</span>
+            </div>
+            <input id="t2-k" type="range" min="0" max="20" step="0.2" value="2.0" class="w-full" />
+          </div>
+          <div class="border-l border-slate-800 pl-4 text-right">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Final Angle θ∞</div>
+            <div id="t2-theta-inf" class="text-lg font-mono font-semibold text-amber-400">6.15 rad</div>
+            <div id="t2-theta-deg" class="text-[11px] font-mono text-slate-400">352.4°</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Plots: Phase Plane & Time Series -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 rounded-2xl bg-slate-900/70 border border-slate-800 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-slate-200">Phase Plane (x₂ vs. x₃) &amp; Storage Ellipses</h3>
+            <span class="text-xs font-mono text-slate-400">S = ½Jx₂² + ½Lₐx₃²</span>
+          </div>
+          <div class="relative w-full h-72">
+            <canvas id="canvas-t2-phase"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-2xl bg-slate-900/70 border border-slate-800 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-slate-200">Closed-Loop Trajectories from x(0) = (0, 20, 0)</h3>
+            <span class="text-xs font-mono text-slate-400">t ∈ [0, 10] s</span>
+          </div>
+          <div class="relative w-full h-72">
+            <canvas id="canvas-t2-time"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Visual Panel: Ex 1(d) Relative Degree & Nyquist -->
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <div class="text-xs font-mono text-purple-400 uppercase tracking-wider">Exercise 1(d) · Positive Realness &amp; Relative Degree</div>
+            <h3 class="text-base font-semibold text-slate-100">Comparing <span class="font-mono text-emerald-400">u ↦ iₐ</span> (Relative Degree 1) vs. <span class="font-mono text-rose-400">u ↦ θ̇</span> (Relative Degree 2)</h3>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2">
+            <label for="t2-nyq-w" class="text-xs text-slate-300 whitespace-nowrap">Probe <span class="font-mono text-sky-400">ω</span>:</label>
+            <input id="t2-nyq-w" type="range" min="0.2" max="80" step="0.2" value="10" class="w-32 sm:w-44" />
+            <span id="t2-nyq-w-val" class="text-xs font-mono text-sky-300 w-16 text-right">10.0 rad/s</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-slate-950/50 rounded-xl border border-slate-800/80 p-3">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-300">Nyquist Plots (Normalized for Visibility)</span>
+              <span class="font-mono text-slate-400">Re &lt; 0 ⇒ Non-Passive</span>
+            </div>
+            <div class="relative w-full h-60">
+              <canvas id="canvas-t2-nyquist"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/50 rounded-xl border border-slate-800/80 p-3">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-300">Phase Response ∠G(jω) vs. Frequency</span>
+              <span class="font-mono text-slate-400">Passive requires |∠G| ≤ 90°</span>
+            </div>
+            <div class="relative w-full h-60">
+              <canvas id="canvas-t2-phasebode"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5 text-sm text-slate-300">
+            <span class="text-xs font-mono text-sky-400 uppercase block mb-1">Guiding Prompt · Ex 1(c)</span>
+            Try setting <span class="font-mono">k = 0</span> vs. <span class="font-mono">k = 20</span>. Why does <span class="font-mono">θ∞</span> actually <em>increase</em> when <span class="font-mono">k</span> gets very large? (Hint: Think about what happens to the braking current <span class="font-mono">iₐ</span> when the effective armature resistance <span class="font-mono">Rₐ + k</span> becomes huge!)
+          </div>
+          <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5 text-sm text-slate-300">
+            <span class="text-xs font-mono text-purple-400 uppercase block mb-1">Guiding Prompt · Ex 1(d)</span>
+            How many times must you differentiate <span class="font-mono">y = x₂ = θ̇</span> before the input <span class="font-mono">u</span> explicitly appears? How does that relative degree explain the high-frequency phase lag crossing −90° into the Left Half-Plane?
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: EX 3 & 4 AERO 2 ENERGY SHAPING                               -->
+    <!-- =================================================================== -->
+    <section id="tab3" class="tab-panel hidden space-y-5">
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 text-xs font-mono text-sky-400 uppercase tracking-wider">
+            <span>Part II · Exercises 3 &amp; 4</span>
+            <span class="text-slate-600">•</span>
+            <span>Quanser AERO 2 · Energy Shaping &amp; Damping Injection</span>
+          </div>
+          <h2 class="text-lg font-semibold text-slate-100">Potential Energy Bowl, LaSalle Invariance, Singularity &amp; Tuning</h2>
+          <p class="text-sm text-slate-400 max-w-3xl">
+            Explore how <span class="font-mono text-sky-300">Υ = g(q) − Kₚe − K_d ė</span> shapes a quadratic potential bowl <span class="font-mono text-slate-200">V(e) = ½eᵀKₚe</span>, why <span class="font-mono text-rose-400">θ = ±90°</span> causes actuator singularity, and how to tune <span class="font-mono text-emerald-300">(Kₚ, K_d)</span> for a 3 s critically damped settling time.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-xs font-mono bg-slate-950/70 border border-slate-800 rounded-xl p-3 shrink-0">
+          <div><span class="text-slate-500">J_ψ</span> <span class="text-slate-200">0.6407</span></div>
+          <div><span class="text-slate-500">j_ψ</span> <span class="text-slate-200">0.0100</span></div>
+          <div><span class="text-slate-500">J_θ</span> <span class="text-slate-200">0.7164</span></div>
+          <div><span class="text-slate-500">G</span> <span class="text-slate-200">0.0254</span></div>
+          <div><span class="text-slate-500">L</span> <span class="text-slate-200">0.167 m</span></div>
+          <div class="text-sky-400">J_ψ ≈ J_θ</div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL A: Energy Bowl & LaSalle -->
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono text-emerald-400 uppercase tracking-wider">Sub-Panel A · Ex 3(b) &amp; 4(a)</span>
+            <h3 class="text-base font-semibold text-slate-100">Shaped Potential Energy Bowl <span class="font-mono text-slate-300">V(e_ψ, e_θ)</span> &amp; Live Trajectory</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="t3-reset-ball" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30 transition">
+              Drop Ball at e(0) = (0.9, 0.7)
+            </button>
+            <button id="t3-flat-preset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition">
+              Test k_p,ψ = 0
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Controls + Energy Readout -->
+          <div class="lg:col-span-4 flex flex-col justify-between space-y-4">
+            <div class="space-y-3.5 bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <label for="t3-kp-psi" class="font-medium text-slate-200">Yaw Stiffness <span class="font-mono text-sky-400">k_p,ψ</span></label>
+                  <span id="t3-kp-psi-val" class="font-mono text-sky-300">2.5</span>
+                </div>
+                <input id="t3-kp-psi" type="range" min="0" max="5" step="0.1" value="2.5" class="w-full" />
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <label for="t3-kp-theta" class="font-medium text-slate-200">Pitch Stiffness <span class="font-mono text-sky-400">k_p,θ</span></label>
+                  <span id="t3-kp-theta-val" class="font-mono text-sky-300">2.5</span>
+                </div>
+                <input id="t3-kp-theta" type="range" min="0.5" max="5" step="0.1" value="2.5" class="w-full" />
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <label for="t3-kd" class="font-medium text-slate-200">Damping Injection <span class="font-mono text-emerald-400">k_d</span></label>
+                  <span id="t3-kd-val" class="font-mono text-emerald-300">0.00 (Lossless)</span>
+                </div>
+                <input id="t3-kd" type="range" min="0" max="4" step="0.05" value="0" class="w-full" />
+              </div>
+            </div>
+
+            <!-- Live Energy Readout -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2.5">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-slate-400 uppercase tracking-wider">Storage Function S(x)</span>
+                <span id="t3-energy-total" class="font-mono text-sm font-semibold text-amber-300">0.000 J</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex">
+                <div id="t3-bar-ke" class="bg-sky-400 h-full transition-all duration-75" style="width: 30%"></div>
+                <div id="t3-bar-pe" class="bg-amber-400 h-full transition-all duration-75" style="width: 70%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-mono">
+                <span class="text-sky-400">Kinetic ½ėᵀMė: <span id="t3-ke-val">0.00</span></span>
+                <span class="text-amber-400">Potential ½eᵀKₚe: <span id="t3-pe-val">0.00</span></span>
+              </div>
+              <p class="text-xs text-slate-400 pt-1 border-t border-slate-800/80">
+                Click anywhere on the contour map to drop the state from a new initial error <span class="font-mono text-slate-200">(e_ψ, e_θ)</span>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Contour Canvas -->
+          <div class="lg:col-span-8 bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col">
+            <div class="flex justify-between items-center text-xs mb-1.5">
+              <span class="text-slate-300 font-medium">2D Potential Contours V(e_ψ, e_θ) &amp; Nonlinear AERO 2 Trajectory</span>
+              <span class="font-mono text-slate-400">Ṡ = −ėᵀK_d ė ≤ 0</span>
+            </div>
+            <div class="relative w-full h-72 sm:h-80 cursor-crosshair">
+              <canvas id="canvas-t3-bowl"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-slate-950/50 border border-slate-800 p-3.5 text-sm text-slate-300">
+            <span class="text-xs font-mono text-amber-400 uppercase block mb-1">Guiding Prompt · Ex 3(b)</span>
+            With <span class="font-mono">k_d = 0</span>, watch the total energy bar <span class="font-mono">S(x)</span> stay perfectly constant while kinetic and potential energy trade back and forth. Now set <span class="font-mono">k_p,ψ = 0</span>: why does the minimum of <span class="font-mono">S</span> cease to be an isolated point?
+          </div>
+          <div class="rounded-xl bg-slate-950/50 border border-slate-800 p-3.5 text-sm text-slate-300">
+            <span class="text-xs font-mono text-emerald-400 uppercase block mb-1">Guiding Prompt · Ex 4(a)</span>
+            Increase <span class="font-mono">k_d &gt; 0</span>. Because <span class="font-mono">Ṡ = −ėᵀK_d ė</span> only depends on velocity <span class="font-mono">ė</span> (not <span class="font-mono">e</span>), why do we need LaSalle's Invariance Principle to conclude that <span class="font-mono">e → 0</span>?
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL B: Ex 4(a) Singularity & Ex 4(b) Linearized Tuning -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Singularity Gauge -->
+        <div class="lg:col-span-5 rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-mono text-rose-400 uppercase tracking-wider">Sub-Panel B1 · Ex 4(a) Singularity</span>
+            <h3 class="text-base font-semibold text-slate-100 mt-0.5">Actuator Matrix <span class="font-mono">Γ(θ)</span> Conditioning</h3>
+          </div>
+
+          <div class="relative w-full h-48 bg-slate-950/60 border border-slate-800 rounded-xl p-2">
+            <canvas id="canvas-t3-singularity"></canvas>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs">
+              <label for="t3-theta-deg" class="font-medium text-slate-200">Pitch Angle <span class="font-mono text-rose-400">θ</span></label>
+              <span id="t3-theta-deg-val" class="font-mono text-rose-300">0° (0.00 rad)</span>
+            </div>
+            <input id="t3-theta-deg" type="range" min="-89" max="89" step="1" value="0" class="w-full" />
+            <div class="grid grid-cols-2 gap-2 pt-1 text-xs font-mono">
+              <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2.5">
+                <div class="text-slate-500 text-[10px] uppercase">det(Γ(θ)) / det(Γ(0))</div>
+                <div id="t3-det-val" class="text-sm text-sky-300 mt-0.5">cos(θ) = 1.000</div>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2.5">
+                <div class="text-slate-500 text-[10px] uppercase">Yaw Torque Scaling</div>
+                <div id="t3-inv-val" class="text-sm text-rose-300 mt-0.5">1/cos(θ) = 1.00×</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ex 4(b) Linearized Tuning -->
+        <div class="lg:col-span-7 rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-sky-400 uppercase tracking-wider">Sub-Panel B2 · Ex 4(b) Linearized Tuning</span>
+              <h3 class="text-base font-semibold text-slate-100 mt-0.5">Critically Damped Step Response (Target: tₛ ≈ 3 s, ζ = 1)</h3>
+            </div>
+            <span class="text-[11px] font-mono text-slate-400 bg-slate-950/80 border border-slate-800 px-2.5 py-1 rounded-lg">
+              tₛ ≈ 5.83 / ωₙ (2% band)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="t3-tune-kp" class="font-medium text-slate-200">Proportional Gain <span class="font-mono text-sky-400">Kₚ</span></label>
+                <span id="t3-tune-kp-val" class="font-mono text-sky-300">2.55</span>
+              </div>
+              <input id="t3-tune-kp" type="range" min="0.2" max="6.0" step="0.05" value="2.55" class="w-full" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="t3-tune-kd" class="font-medium text-slate-200">Derivative Gain <span class="font-mono text-emerald-400">K_d</span></label>
+                <span id="t3-tune-kd-val" class="font-mono text-emerald-300">2.65</span>
+              </div>
+              <input id="t3-tune-kd" type="range" min="0.2" max="6.0" step="0.05" value="2.65" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Dual Axis Live Stats -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+            <div class="bg-slate-950/70 border border-sky-500/30 rounded-xl p-3 flex justify-between items-center">
+              <div>
+                <div class="text-sky-400 font-semibold">Yaw (J_ψ = 0.6407)</div>
+                <div id="t3-yaw-stats" class="text-slate-300 mt-0.5">ωₙ=1.99 · ζ=1.04</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-500 uppercase">2% Settling</div>
+                <div id="t3-yaw-ts" class="text-sm font-semibold text-sky-300">3.12 s</div>
+              </div>
+            </div>
+            <div class="bg-slate-950/70 border border-amber-500/30 rounded-xl p-3 flex justify-between items-center">
+              <div>
+                <div class="text-amber-400 font-semibold">Pitch (J_θ = 0.7164)</div>
+                <div id="t3-pitch-stats" class="text-slate-300 mt-0.5">ωₙ=1.89 · ζ=0.98</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-500 uppercase">2% Settling</div>
+                <div id="t3-pitch-ts" class="text-sm font-semibold text-amber-300">2.98 s</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full h-56 bg-slate-950/60 border border-slate-800 rounded-xl p-2">
+            <canvas id="canvas-t3-step"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: EX 2, 5 & 6 PBC VS FBL & REALITY                             -->
+    <!-- =================================================================== -->
+    <section id="tab4" class="tab-panel hidden space-y-5">
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5">
+        <div class="inline-flex items-center gap-2 text-xs font-mono text-sky-400 uppercase tracking-wider">
+          <span>Exercises 2, 5 &amp; 6</span>
+          <span class="text-slate-600">•</span>
+          <span>Model Dependency &amp; Ideal-Port Breakdown</span>
+        </div>
+        <h2 class="text-lg font-semibold text-slate-100 mt-0.5">Passivity-Based Control (PBC) vs. Feedback Linearization (FBL) &amp; Hardware Limits</h2>
+        <p class="text-sm text-slate-400 mt-1 max-w-4xl">
+          Compare the structural robustness of Passivity-Based Control against exact cancellation (FBL), then stress-test the ideal-port assumption by scaling <span class="font-mono text-sky-300">K_d</span> up to <span class="font-mono text-rose-400">64×</span> with real AERO 2 motor lag, ±24 V saturation, and velocity noise.
+        </p>
+      </div>
+
+      <!-- Comparison Matrix -->
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-base font-semibold text-slate-100">Model Parameter Dependency Matrix</h3>
+          <div class="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-1 text-xs">
+            <button id="t4-mat-aero" class="px-3 py-1 rounded-md font-medium bg-sky-500/20 text-sky-300 transition">Quanser AERO 2 (Ex 4)</button>
+            <button id="t4-mat-dc" class="px-3 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">DC Motor (Ex 2)</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 font-mono text-xs">
+                <th class="py-2.5 px-3">Plant Term / Parameter</th>
+                <th class="py-2.5 px-3">Passivity-Based (PBC / PD+G)</th>
+                <th class="py-2.5 px-3">Feedback Linearization (FBL)</th>
+                <th class="py-2.5 px-3">Physical / Robustness Implication</th>
+              </tr>
+            </thead>
+            <tbody id="t4-matrix-body" class="divide-y divide-slate-800/70">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Ideal Port vs Real AERO 2 Simulator (Ex 5a) -->
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono text-rose-400 uppercase tracking-wider">Exercise 5(a) · Ideal Port vs. Real Hardware</span>
+            <h3 class="text-base font-semibold text-slate-100 mt-0.5">High-Gain Damping Injection Stress Test (Pitch Axis)</h3>
+          </div>
+
+          <!-- Controls Bar -->
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1">
+              <span class="text-xs text-slate-400 px-2 font-mono">K_d ×</span>
+              <button data-mult="1" class="kd-btn active px-2.5 py-1 rounded-lg text-xs font-mono border border-transparent transition">1×</button>
+              <button data-mult="4" class="kd-btn px-2.5 py-1 rounded-lg text-xs font-mono border border-transparent text-slate-300 hover:bg-slate-800 transition">4×</button>
+              <button data-mult="16" class="kd-btn px-2.5 py-1 rounded-lg text-xs font-mono border border-transparent text-slate-300 hover:bg-slate-800 transition">16×</button>
+              <button data-mult="64" class="kd-btn px-2.5 py-1 rounded-lg text-xs font-mono border border-transparent text-slate-300 hover:bg-slate-800 transition">64×</button>
+            </div>
+
+            <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 select-none">
+              <input id="t4-real-toggle" type="checkbox" checked class="w-4 h-4 accent-rose-500 rounded cursor-pointer" />
+              <span class="text-xs font-medium text-slate-200">
+                Real Plant: <span class="font-mono text-rose-400">ω̇=−5.78ω+96.53v</span> + ±24V Sat + Noise
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Two Plots -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-200">Pitch Angle Tracking θ(t) vs. Reference θ*(t)</span>
+              <span id="t4-mode-badge" class="font-mono text-rose-400">Real AERO 2 Mode</span>
+            </div>
+            <div class="relative w-full h-64">
+              <canvas id="canvas-t4-pitch"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-200">Motor Armature Voltage v(t)</span>
+              <span class="font-mono text-rose-400">Saturation Rails: ±24 V</span>
+            </div>
+            <div class="relative w-full h-64">
+              <canvas id="canvas-t4-volt"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guiding Questions for Ex 5 & 6 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-slate-950/50 border border-slate-800 p-3.5 text-sm text-slate-300">
+            <span class="text-xs font-mono text-rose-400 uppercase block mb-1">Guiding Prompt · Ex 5(a)</span>
+            Uncheck "Real Plant" and click <span class="font-mono">64×</span>: the response stays completely smooth and passive. Now re-enable the real plant. Which unmodeled elements between the command and torque <span class="font-mono">Υ</span> destroy passivity at high frequency?
+          </div>
+          <div class="rounded-xl bg-slate-950/50 border border-slate-800 p-3.5 text-sm text-slate-300">
+            <span class="text-xs font-mono text-amber-400 uppercase block mb-1">Guiding Prompt · Ex 5(b)</span>
+            If you add an integral term <span class="font-mono">−Kᵢ ∫e dt</span> to the PD law, can you still write <span class="font-mono">Ṡ ≤ 0</span> using the same storage function <span class="font-mono">S(e, ė)</span>? Think about the phase lag of an integrator and whether the controller itself remains passive from <span class="font-mono">ė</span> to <span class="font-mono">−u</span>.
+          </div>
+          <div class="rounded-xl bg-slate-950/50 border border-slate-800 p-3.5 text-sm text-slate-300">
+            <span class="text-xs font-mono text-emerald-400 uppercase block mb-1">Guiding Prompt · Ex 6(b)</span>
+            On the real lab rig, joint friction (viscous <span class="font-mono">B_q q̇</span> and Coulomb <span class="font-mono">f_c sign(q̇)</span>) always opposes motion. How does adding friction modify the energy balance <span class="font-mono">Ṡ = ėᵀu</span>—does it help or hurt passivity, and why can Coulomb friction still cause steady-state error?
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 border-t border-slate-800/60 mt-8">
+    Built as an interactive intuition companion for Control Automàtic III · All dynamics integrated client-side via 4th-order Runge–Kutta (RK4).
+  </footer>
+
+  <script>
+    // =========================================================================
+    // PHYSICAL CONSTANTS (MATCHING LAB SPECIFICATION)
+    // =========================================================================
+    const DC = {
+      J: 0.01,
+      KT: 0.2,
+      Ke: 0.2,
+      Ra: 2.0,
+      La: 0.05,
+      d1: 0.01,
+      d2: 0.005
+    };
+
+    const AERO = {
+      J_psi: 0.6407,
+      j_psi: 0.01,
+      J_theta: 0.7164,
+      G: 0.0254,
+      L: 0.167,
+      kf: 2.5526e-5,
+      kt: 4.2487e-6,
+      motorA: 5.78,
+      motorB: 96.532,
+      vMax: 24.0
+    };
+
+    // =========================================================================
+    // CANVAS HIGH-DPI HELPER
+    // =========================================================================
+    function setupCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(10, Math.floor(rect.width));
+      const h = Math.max(10, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // Generic RK4 stepper for vector state y
+    function rk4Step(f, t, y, dt) {
+      const n = y.length;
+      const k1 = f(t, y);
+      const y2 = new Array(n);
+      for (let i = 0; i < n; i++) y2[i] = y[i] + 0.5 * dt * k1[i];
+      const k2 = f(t + 0.5 * dt, y2);
+      const y3 = new Array(n);
+      for (let i = 0; i < n; i++) y3[i] = y[i] + 0.5 * dt * k2[i];
+      const k3 = f(t + 0.5 * dt, y3);
+      const y4 = new Array(n);
+      for (let i = 0; i < n; i++) y4[i] = y[i] + dt * k3[i];
+      const k4 = f(t + dt, y4);
+      const out = new Array(n);
+      for (let i = 0; i < n; i++) {
+        out[i] = y[i] + (dt / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // TAB 1: EX 1(b) L2-GAIN & PASSIVITY
+    // =========================================================================
+    function dcLinearGainIa(w) {
+      // G(jw) = (J*jw + d1) / ((La*jw + Ra)*(J*jw + d1) + Ke*KT)
+      const numRe = DC.d1;
+      const numIm = DC.J * w;
+      const denRe = (DC.Ra * DC.d1 - DC.La * DC.J * w * w) + DC.Ke * DC.KT;
+      const denIm = w * (DC.La * DC.d1 + DC.Ra * DC.J);
+      const denMag2 = denRe * denRe + denIm * denIm;
+      const re = (numRe * denRe + numIm * denIm) / denMag2;
+      const im = (numIm * denRe - numRe * denIm) / denMag2;
+      return {
+        re, im,
+        mag: Math.hypot(re, im),
+        phaseDeg: Math.atan2(im, re) * (180 / Math.PI)
+      };
+    }
+
+    function simulateTab1(omega, amp) {
+      // Period T = 2*pi/omega. Run transient cycles then measure over steady-state cycles.
+      const T = (2 * Math.PI) / omega;
+      const minTransient = Math.max(2.5, 3 * T);
+      const nCyclesMeasure = Math.max(2, Math.min(12, Math.ceil(1.5 / T)));
+      const tTrans = Math.ceil(minTransient / T) * T;
+      const tMeasure = nCyclesMeasure * T;
+      const tTotal = tTrans + tMeasure;
+
+      // Adaptive step size: small enough for both motor electrical time constant (La/Ra=0.025s) and period
+      const dt = Math.min(0.002, T / 60);
+      const steps = Math.ceil(tTotal / dt);
+      const actualDt = tTotal / steps;
+
+      let state = [0, 0]; // [x2, x3] (x1 doesn't affect dynamics)
+      const dyn = (t, s) => {
+        const u = amp * Math.sin(omega * t);
+        const x2 = s[0], x3 = s[1];
+        const dx2 = (DC.KT * x3 - DC.d1 * x2 - DC.d2 * x2 * Math.abs(x2)) / DC.J;
+        const dx3 = (-DC.Ra * x3 - DC.Ke * x2 + u) / DC.La;
+        return [dx2, dx3];
+      };
+
+      let sumU2 = 0, sumY2 = 0;
+      let sumPin = 0, sumPohmic = 0, sumPvisc = 0, sumPquad = 0;
+      let count = 0;
+
+      for (let i = 0; i < steps; i++) {
+        const t = i * actualDt;
+        if (t >= tTrans) {
+          const u = amp * Math.sin(omega * t);
+          const x2 = state[0], x3 = state[1];
+          sumU2 += u * u;
+          sumY2 += x3 * x3;
+          sumPin += u * x3;
+          sumPohmic += DC.Ra * x3 * x3;
+          sumPvisc += DC.d1 * x2 * x2;
+          sumPquad += DC.d2 * Math.abs(x2) * x2 * x2;
+          count++;
+        }
+        state = rk4Step(dyn, t, state, actualDt);
+      }
+
+      const l2Gain = Math.sqrt(sumY2 / Math.max(1e-18, sumU2));
+      return {
+        l2Gain,
+        pIn: (sumPin / count) * 1000,       // mW
+        pOhmic: (sumPohmic / count) * 1000, // mW
+        pVisc: (sumPvisc / count) * 1000,   // mW
+        pQuad: (sumPquad / count) * 1000    // mW
+      };
+    }
+
+    function drawTab1() {
+      const omega = parseFloat(document.getElementById('t1-omega').value);
+      const amp = parseFloat(document.getElementById('t1-amp').value);
+      document.getElementById('t1-omega-val').textContent = `${omega.toFixed(1)} rad/s`;
+      document.getElementById('t1-amp-val').textContent = `${amp.toFixed(2)} V`;
+
+      const sim = simulateTab1(omega, amp);
+      const lin = dcLinearGainIa(omega);
+      const bound = 1 / DC.Ra;
+
+      document.getElementById('t1-gain-rk4').textContent = sim.l2Gain.toFixed(4);
+      document.getElementById('t1-gain-pct').textContent = `${((sim.l2Gain / bound) * 100).toFixed(1)}% of 1/Rₐ`;
+      document.getElementById('t1-gain-lin').textContent = lin.mag.toFixed(4);
+      document.getElementById('t1-phase-lin').textContent = `∠G ≈ ${lin.phaseDeg.toFixed(1)}°`;
+
+      // --- Plot 1: Log-frequency L2 Gain ---
+      const c1 = document.getElementById('canvas-t1-bode');
+      const { ctx, w, h } = setupCanvas(c1);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 52, r: 20, t: 20, b: 42 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const wMin = 0.1, wMax = 50;
+      const logMin = Math.log10(wMin), logMax = Math.log10(wMax);
+      const yMin = 0, yMax = 0.56;
+
+      const xOf = (om) => pad.l + ((Math.log10(om) - logMin) / (logMax - logMin)) * pw;
+      const yOf = (val) => pad.t + ph - ((val - yMin) / (yMax - yMin)) * ph;
+
+      // Grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      [0.1, 0.2, 0.3, 0.4, 0.5].forEach(yv => {
+        const y = yOf(yv);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px JetBrains Mono';
+        ctx.textAlign = 'right';
+        ctx.fillText(yv.toFixed(1), pad.l - 8, y + 4);
+      });
+
+      [0.1, 1, 10, 50].forEach(wv => {
+        const x = xOf(wv);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(wv.toString(), x, h - pad.b + 16);
+      });
+
+      // Axes labels
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '11px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('Frequency ω (rad/s, log scale)', pad.l + pw / 2, h - 6);
+      ctx.save();
+      ctx.translate(14, pad.t + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('||iₐ||₂ / ||u||₂  (A/V)', 0, 0);
+      ctx.restore();
+
+      // Dashed red passivity bound at 1/Ra = 0.5
+      const yBound = yOf(bound);
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yBound);
+      ctx.lineTo(w - pad.r, yBound);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#fb7185';
+      ctx.font = '11px JetBrains Mono';
+      ctx.textAlign = 'left';
+      ctx.fillText('Passivity Bound 1/Rₐ = 0.50', pad.l + 8, yBound - 6);
+
+      // Linearized curve
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      const N = 220;
+      for (let i = 0; i <= N; i++) {
+        const om = Math.pow(10, logMin + (i / N) * (logMax - logMin));
+        const g = dcLinearGainIa(om).mag;
+        const x = xOf(om), y = yOf(g);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Highlighted vertical guide & RK4 dot
+      const xSel = xOf(omega);
+      const ySel = yOf(sim.l2Gain);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+      ctx.beginPath(); ctx.moveTo(xSel, ySel); ctx.lineTo(xSel, h - pad.b); ctx.stroke();
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(xSel, ySel, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#34d399';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#090e17';
+      ctx.stroke();
+
+      // Legend
+      ctx.font = '11px Inter';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('— Linearized |G(jω)|', w - pad.r - 4, pad.t + 30);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('● Nonlinear RK4 (selected ω, A)', w - pad.r - 4, pad.t + 46);
+
+      // --- Plot 2: Power Dissipation Breakdown Bar Chart ---
+      const c2 = document.getElementById('canvas-t1-power');
+      const g2 = setupCanvas(c2);
+      const ctx2 = g2.ctx, w2 = g2.w, h2 = g2.h;
+      ctx2.clearRect(0, 0, w2, h2);
+
+      const p2 = { l: 56, r: 16, t: 28, b: 46 };
+      const pw2 = w2 - p2.l - p2.r;
+      const ph2 = h2 - p2.t - p2.b;
+
+      const bars = [
+        { label: 'Input', sub: 'u·x₃', val: sim.pIn, color: '#38bdf8' },
+        { label: 'Ohmic', sub: 'Rₐx₃²', val: sim.pOhmic, color: '#fb7185' },
+        { label: 'Viscous', sub: 'd₁x₂²', val: sim.pVisc, color: '#fbbf24' },
+        { label: 'Quad Drag', sub: 'd₂|x₂|x₂²', val: sim.pQuad, color: '#a78bfa' }
+      ];
+      const maxVal = Math.max(0.01, sim.pIn * 1.18);
+
+      // Horizontal gridlines
+      ctx2.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx2.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxVal * i) / 4;
+        const y = p2.t + ph2 - (i / 4) * ph2;
+        ctx2.beginPath(); ctx2.moveTo(p2.l, y); ctx2.lineTo(w2 - p2.r, y); ctx2.stroke();
+        ctx2.fillStyle = '#94a3b8';
+        ctx2.font = '10.5px JetBrains Mono';
+        ctx2.textAlign = 'right';
+        ctx2.fillText(v >= 100 ? v.toFixed(0) : v.toFixed(2), p2.l - 7, y + 3.5);
+      }
+
+      const slotW = pw2 / bars.length;
+      const barW = Math.min(54, slotW * 0.56);
+
+      bars.forEach((b, idx) => {
+        const cx = p2.l + slotW * (idx + 0.5);
+        const bh = Math.max(2, (b.val / maxVal) * ph2);
+        const y = p2.t + ph2 - bh;
+
+        // Rounded bar top
+        ctx2.fillStyle = b.color;
+        ctx2.beginPath();
+        ctx2.roundRect(cx - barW / 2, y, barW, bh, [6, 6, 0, 0]);
+        ctx2.fill();
+
+        // Percentage / value above bar
+        const pct = sim.pIn > 1e-9 ? (b.val / sim.pIn) * 100 : 0;
+        ctx2.fillStyle = '#e2e8f0';
+        ctx2.font = '10.5px JetBrains Mono';
+        ctx2.textAlign = 'center';
+        const valStr = b.val >= 100 ? `${b.val.toFixed(0)}` : `${b.val.toFixed(2)}`;
+        ctx2.fillText(idx === 0 ? `${valStr} mW` : `${pct.toFixed(1)}%`, cx, y - 6);
+
+        // Labels below
+        ctx2.fillStyle = '#cbd5e1';
+        ctx2.font = '11px Inter';
+        ctx2.fillText(b.label, cx, h2 - p2.b + 16);
+        ctx2.fillStyle = '#64748b';
+        ctx2.font = '10px JetBrains Mono';
+        ctx2.fillText(b.sub, cx, h2 - p2.b + 30);
+      });
+    }
+
+    // =========================================================================
+    // TAB 2: EX 1(c)-(d) DAMPING & RELATIVE DEGREE
+    // =========================================================================
+    function simulateTab2(k) {
+      const tEnd = 10.0;
+      const dt = 0.004;
+      const steps = Math.floor(tEnd / dt);
+      let s = [0, 20, 0]; // [x1, x2, x3]
+
+      const dyn = (t, st) => {
+        const x2 = st[1], x3 = st[2];
+        const u = -k * x3;
+        const dx1 = x2;
+        const dx2 = (DC.KT * x3 - DC.d1 * x2 - DC.d2 * x2 * Math.abs(x2)) / DC.J;
+        const dx3 = (-DC.Ra * x3 - DC.Ke * x2 + u) / DC.La;
+        return [dx1, dx2, dx3];
+      };
+
+      const ts = [], x1s = [], x2s = [], x3s = [];
+      for (let i = 0; i <= steps; i++) {
+        if (i % 5 === 0) {
+          ts.push(i * dt);
+          x1s.push(s[0]);
+          x2s.push(s[1]);
+          x3s.push(s[2]);
+        }
+        s = rk4Step(dyn, i * dt, s, dt);
+      }
+      return { ts, x1s, x2s, x3s, thetaInf: s[0] };
+    }
+
+    function dcLinearGainW(w) {
+      // G2(jw) = KT / ((La*jw + Ra)*(J*jw + d1) + Ke*KT)
+      const denRe = (DC.Ra * DC.d1 - DC.La * DC.J * w * w) + DC.Ke * DC.KT;
+      const denIm = w * (DC.La * DC.d1 + DC.Ra * DC.J);
+      const denMag2 = denRe * denRe + denIm * denIm;
+      const re = (DC.KT * denRe) / denMag2;
+      const im = (-DC.KT * denIm) / denMag2;
+      return {
+        re, im,
+        mag: Math.hypot(re, im),
+        phaseDeg: Math.atan2(im, re) * (180 / Math.PI)
+      };
+    }
+
+    function drawTab2() {
+      const k = parseFloat(document.getElementById('t2-k').value);
+      document.getElementById('t2-k-val').textContent = k.toFixed(1);
+
+      const sim = simulateTab2(k);
+      document.getElementById('t2-theta-inf').textContent = `${sim.thetaInf.toFixed(2)} rad`;
+      document.getElementById('t2-theta-deg').textContent = `${(sim.thetaInf * 180 / Math.PI).toFixed(1)}°`;
+
+      // --- Plot 1: Phase Plane (x2 vs x3) with Storage Ellipses ---
+      const c1 = document.getElementById('canvas-t2-phase');
+      const { ctx, w, h } = setupCanvas(c1);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 48, r: 18, t: 18, b: 38 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const x2Min = -2, x2Max = 22;
+      const x3Min = -3.0, x3Max = 1.0;
+      const xOf = (v) => pad.l + ((v - x2Min) / (x2Max - x2Min)) * pw;
+      const yOf = (v) => pad.t + ph - ((v - x3Min) / (x3Max - x3Min)) * ph;
+
+      // Grid & zero axes
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      [0, 5, 10, 15, 20].forEach(v => {
+        const x = xOf(v);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText(v.toString(), x, h - pad.b + 15);
+      });
+      [-2, -1, 0, 1].forEach(v => {
+        const y = yOf(v);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText(v.toString(), pad.l - 7, y + 3.5);
+      });
+
+      // Zero axes highlight
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.beginPath(); ctx.moveTo(xOf(0), pad.t); ctx.lineTo(xOf(0), h - pad.b); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+
+      // Concentric dashed storage ellipses: 0.5*J*x2^2 + 0.5*La*x3^2 = S_level
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.l, pad.t, pw, ph);
+      ctx.clip();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+      ctx.lineWidth = 1.2;
+      [0.1, 0.4, 1.0, 2.0].forEach(Sval => {
+        const rx = Math.sqrt((2 * Sval) / DC.J);
+        const ry = Math.sqrt((2 * Sval) / DC.La);
+        ctx.beginPath();
+        for (let a = 0; a <= 120; a++) {
+          const ang = (a / 120) * Math.PI * 2;
+          const px = xOf(rx * Math.cos(ang));
+          const py = yOf(ry * Math.sin(ang));
+          if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Simulated trajectory
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i < sim.x2s.length; i++) {
+        const px = xOf(sim.x2s[i]), py = yOf(sim.x3s[i]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Start & End dots
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(xOf(20), yOf(0), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath(); ctx.arc(xOf(0), yOf(0), 5, 0, Math.PI * 2); ctx.fill();
+
+      // Labels
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText('Angular Velocity x₂ = θ̇ (rad/s)', pad.l + pw / 2, h - 6);
+      ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Current x₃ = iₐ (A)', 0, 0); ctx.restore();
+
+      // --- Plot 2: Time Series ---
+      const c2 = document.getElementById('canvas-t2-time');
+      const g2 = setupCanvas(c2);
+      const ctx2 = g2.ctx, w2 = g2.w, h2 = g2.h;
+      ctx2.clearRect(0, 0, w2, h2);
+
+      const p2 = { l: 48, r: 18, t: 22, b: 38 };
+      const pw2 = w2 - p2.l - p2.r;
+      const ph2 = h2 - p2.t - p2.b;
+
+      const yMin2 = -3, yMax2 = 21;
+      const txOf = (t) => p2.l + (t / 10) * pw2;
+      const tyOf = (v) => p2.t + ph2 - ((v - yMin2) / (yMax2 - yMin2)) * ph2;
+
+      ctx2.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx2.lineWidth = 1;
+      [0, 5, 10, 15, 20].forEach(v => {
+        const y = tyOf(v);
+        ctx2.beginPath(); ctx2.moveTo(p2.l, y); ctx2.lineTo(w2 - p2.r, y); ctx2.stroke();
+        ctx2.fillStyle = '#94a3b8'; ctx2.font = '10.5px JetBrains Mono'; ctx2.textAlign = 'right';
+        ctx2.fillText(v.toString(), p2.l - 7, y + 3.5);
+      });
+      [0, 2, 4, 6, 8, 10].forEach(tv => {
+        const x = txOf(tv);
+        ctx2.beginPath(); ctx2.moveTo(x, p2.t); ctx2.lineTo(x, h2 - p2.b); ctx2.stroke();
+        ctx2.fillStyle = '#94a3b8'; ctx2.font = '10.5px JetBrains Mono'; ctx2.textAlign = 'center';
+        ctx2.fillText(`${tv}s`, x, h2 - p2.b + 15);
+      });
+
+      // Zero line
+      ctx2.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx2.beginPath(); ctx2.moveTo(p2.l, tyOf(0)); ctx2.lineTo(w2 - p2.r, tyOf(0)); ctx2.stroke();
+
+      // Dashed line at theta_inf
+      ctx2.save();
+      ctx2.setLineDash([5, 4]);
+      ctx2.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx2.beginPath(); ctx2.moveTo(p2.l, tyOf(sim.thetaInf)); ctx2.lineTo(w2 - p2.r, tyOf(sim.thetaInf)); ctx2.stroke();
+      ctx2.restore();
+
+      const drawSeries = (arr, color) => {
+        ctx2.strokeStyle = color;
+        ctx2.lineWidth = 2.2;
+        ctx2.beginPath();
+        for (let i = 0; i < sim.ts.length; i++) {
+          const x = txOf(sim.ts[i]), y = tyOf(arr[i]);
+          if (i === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+        }
+        ctx2.stroke();
+      };
+      drawSeries(sim.x1s, '#fbbf24'); // x1 = theta
+      drawSeries(sim.x2s, '#38bdf8'); // x2 = theta_dot
+      drawSeries(sim.x3s, '#fb7185'); // x3 = ia
+
+      // Legend
+      ctx2.font = '11px Inter'; ctx2.textAlign = 'right';
+      ctx2.fillStyle = '#fbbf24'; ctx2.fillText('— x₁ = θ(t) → θ∞', w2 - p2.r - 4, p2.t + 14);
+      ctx2.fillStyle = '#38bdf8'; ctx2.fillText('— x₂ = θ̇(t) → 0', w2 - p2.r - 4, p2.t + 30);
+      ctx2.fillStyle = '#fb7185'; ctx2.fillText('— x₃ = iₐ(t) → 0', w2 - p2.r - 4, p2.t + 46);
+
+      ctx2.fillStyle = '#cbd5e1'; ctx2.textAlign = 'center';
+      ctx2.fillText('Time t (s)', p2.l + pw2 / 2, h2 - 6);
+
+      drawTab2Nyquist();
+    }
+
+    function drawTab2Nyquist() {
+      const wProbe = parseFloat(document.getElementById('t2-nyq-w').value);
+      document.getElementById('t2-nyq-w-val').textContent = `${wProbe.toFixed(1)} rad/s`;
+
+      // --- Nyquist Plot (normalized by max mag so both curves fit cleanly) ---
+      const cN = document.getElementById('canvas-t2-nyquist');
+      const { ctx, w, h } = setupCanvas(cN);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 44, r: 16, t: 16, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const reMin = -0.35, reMax = 1.15;
+      const imMin = -0.65, imMax = 0.45;
+      const xOf = (r) => pad.l + ((r - reMin) / (reMax - reMin)) * pw;
+      const yOf = (im) => pad.t + ph - ((im - imMin) / (imMax - imMin)) * ph;
+
+      // Shade Left Half-Plane (Forbidden for Passive systems!)
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.08)';
+      ctx.fillRect(pad.l, pad.t, xOf(0) - pad.l, ph);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.7)';
+      ctx.font = '10px JetBrains Mono';
+      ctx.textAlign = 'left';
+      ctx.fillText('LHP (Non-Passive)', pad.l + 6, pad.t + 14);
+
+      // Axes
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xOf(0), pad.t); ctx.lineTo(xOf(0), h - pad.b); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+
+      // Normalize factors
+      const scale1 = 1 / 0.5;          // u -> ia max ~0.5
+      const scale2 = 1 / (DC.KT / (DC.Ra * DC.d1 + DC.Ke * DC.KT)); // u -> theta_dot DC gain = 3.333
+
+      const drawCurve = (fn, scale, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const om = Math.pow(10, -1 + (i / 200) * 3.1); // 0.1 to ~125 rad/s
+          const g = fn(om);
+          const x = xOf(g.re * scale), y = yOf(g.im * scale);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      };
+
+      drawCurve(dcLinearGainIa, scale1, '#34d399');
+      drawCurve(dcLinearGainW, scale2, '#fb7185');
+
+      // Probe dots
+      const g1p = dcLinearGainIa(wProbe);
+      const g2p = dcLinearGainW(wProbe);
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath(); ctx.arc(xOf(g1p.re * scale1), yOf(g1p.im * scale1), 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath(); ctx.arc(xOf(g2p.re * scale2), yOf(g2p.im * scale2), 5.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '10.5px Inter'; ctx.textAlign = 'center';
+      ctx.fillText('Re{G(jω)} (normalized)', pad.l + pw / 2, h - 6);
+      ctx.fillStyle = '#34d399'; ctx.textAlign = 'right';
+      ctx.fillText('— u ↦ iₐ (Rel. Deg. 1)', w - pad.r - 4, pad.t + 14);
+      ctx.fillStyle = '#fb7185';
+      ctx.fillText('— u ↦ θ̇ (Rel. Deg. 2)', w - pad.r - 4, pad.t + 28);
+
+      // --- Phase Plot ---
+      const cP = document.getElementById('canvas-t2-phasebode');
+      const gP = setupCanvas(cP);
+      const ctxP = gP.ctx, wP = gP.w, hP = gP.h;
+      ctxP.clearRect(0, 0, wP, hP);
+
+      const pP = { l: 46, r: 16, t: 16, b: 32 };
+      const pwP = wP - pP.l - pP.r;
+      const phP = hP - pP.t - pP.b;
+      const logMin = Math.log10(0.2), logMax = Math.log10(100);
+      const pxOf = (om) => pP.l + ((Math.log10(om) - logMin) / (logMax - logMin)) * pwP;
+      const pyOf = (deg) => pP.t + phP - ((deg - (-185)) / (95 - (-185))) * phP;
+
+      // Passive band [-90, +90]
+      ctxP.fillStyle = 'rgba(52, 211, 153, 0.07)';
+      ctxP.fillRect(pP.l, pyOf(90), pwP, pyOf(-90) - pyOf(90));
+
+      // -90 deg dashed line
+      ctxP.save();
+      ctxP.setLineDash([5, 4]);
+      ctxP.strokeStyle = '#fb7185';
+      ctxP.beginPath(); ctxP.moveTo(pP.l, pyOf(-90)); ctxP.lineTo(wP - pP.r, pyOf(-90)); ctxP.stroke();
+      ctxP.restore();
+
+      // Grid
+      ctxP.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      [-180, -90, 0, 90].forEach(d => {
+        const y = pyOf(d);
+        ctxP.beginPath(); ctxP.moveTo(pP.l, y); ctxP.lineTo(wP - pP.r, y); ctxP.stroke();
+        ctxP.fillStyle = '#94a3b8'; ctxP.font = '10.5px JetBrains Mono'; ctxP.textAlign = 'right';
+        ctxP.fillText(`${d}°`, pP.l - 6, y + 3.5);
+      });
+      [0.2, 1, 10, 100].forEach(om => {
+        const x = pxOf(om);
+        ctxP.beginPath(); ctxP.moveTo(x, pP.t); ctxP.lineTo(x, hP - pP.b); ctxP.stroke();
+        ctxP.fillStyle = '#94a3b8'; ctxP.font = '10.5px JetBrains Mono'; ctxP.textAlign = 'center';
+        ctxP.fillText(om.toString(), x, hP - pP.b + 14);
+      });
+
+      const drawPhase = (fn, color) => {
+        ctxP.strokeStyle = color;
+        ctxP.lineWidth = 2.2;
+        ctxP.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const om = Math.pow(10, logMin + (i / 180) * (logMax - logMin));
+          const x = pxOf(om), y = pyOf(fn(om).phaseDeg);
+          if (i === 0) ctxP.moveTo(x, y); else ctxP.lineTo(x, y);
+        }
+        ctxP.stroke();
+      };
+      drawPhase(dcLinearGainIa, '#34d399');
+      drawPhase(dcLinearGainW, '#fb7185');
+
+      // Probe dots
+      ctxP.fillStyle = '#34d399';
+      ctxP.beginPath(); ctxP.arc(pxOf(wProbe), pyOf(g1p.phaseDeg), 5, 0, Math.PI * 2); ctxP.fill();
+      ctxP.fillStyle = '#fb7185';
+      ctxP.beginPath(); ctxP.arc(pxOf(wProbe), pyOf(g2p.phaseDeg), 5, 0, Math.PI * 2); ctxP.fill();
+
+      ctxP.fillStyle = '#cbd5e1'; ctxP.font = '10.5px Inter'; ctxP.textAlign = 'center';
+      ctxP.fillText('Frequency ω (rad/s, log)', pP.l + pwP / 2, hP - 6);
+    }
+
+    // =========================================================================
+    // TAB 3: EX 3 & 4 AERO 2 ENERGY SHAPING
+    // =========================================================================
+    const bowlState = {
+      ePsi: 0.9,
+      eTheta: 0.7,
+      dPsi: 0.0,
+      dTheta: 0.0,
+      trail: [],
+      animId: null
+    };
+
+    function resetBowl(ePsi = 0.9, eTheta = 0.7) {
+      bowlState.ePsi = ePsi;
+      bowlState.eTheta = eTheta;
+      bowlState.dPsi = 0.0;
+      bowlState.dTheta = 0.0;
+      bowlState.trail = [[ePsi, eTheta]];
+    }
+
+    function stepAeroBowl(dt) {
+      const kpPsi = parseFloat(document.getElementById('t3-kp-psi').value);
+      const kpTheta = parseFloat(document.getElementById('t3-kp-theta').value);
+      const kd = parseFloat(document.getElementById('t3-kd').value);
+
+      // Full nonlinear Euler-Lagrange dynamics around q* = (0, 0), with Upsilon = g(q) - Kp*e - Kd*edot
+      const dyn = (t, s) => {
+        const ePsi = s[0], eTh = s[1], dPsi = s[2], dTh = s[3];
+        const cTh = Math.cos(eTh), sTh = Math.sin(eTh);
+        const s2Th = Math.sin(2 * eTh);
+        const dJ = AERO.J_psi - AERO.j_psi;
+        const M11 = AERO.J_psi * cTh * cTh + AERO.j_psi * sTh * sTh;
+        const M22 = AERO.J_theta;
+
+        const c1 = -s2Th * dJ * dTh * dPsi;
+        const c2 = 0.5 * dJ * s2Th * dPsi * dPsi;
+
+        // Gravity g(q) is canceled by controller; residual torques are -Kp*e - Kd*edot
+        const tau1 = -kpPsi * ePsi - kd * dPsi;
+        const tau2 = -kpTheta * eTh - kd * dTh;
+
+        const ddPsi = (tau1 - c1) / M11;
+        const ddTh = (tau2 - c2) / M22;
+        return [dPsi, dTh, ddPsi, ddTh];
+      };
+
+      let s = [bowlState.ePsi, bowlState.eTheta, bowlState.dPsi, bowlState.dTheta];
+      // Sub-step for numerical energy conservation
+      const sub = 4;
+      for (let i = 0; i < sub; i++) {
+        s = rk4Step(dyn, 0, s, dt / sub);
+      }
+      // Keep ePsi wrapped softly if kpPsi==0 so ball stays visible
+      if (Math.abs(s[0]) > 1.35) { s[0] = Math.sign(s[0]) * 1.35; s[2] *= -0.5; }
+      if (Math.abs(s[1]) > 1.35) { s[1] = Math.sign(s[1]) * 1.35; s[3] *= -0.5; }
+
+      bowlState.ePsi = s[0];
+      bowlState.eTheta = s[1];
+      bowlState.dPsi = s[2];
+      bowlState.dTheta = s[3];
+      bowlState.trail.push([s[0], s[1]]);
+      if (bowlState.trail.length > 260) bowlState.trail.shift();
+    }
+
+    function drawTab3Bowl() {
+      const kpPsi = parseFloat(document.getElementById('t3-kp-psi').value);
+      const kpTheta = parseFloat(document.getElementById('t3-kp-theta').value);
+      const kd = parseFloat(document.getElementById('t3-kd').value);
+
+      document.getElementById('t3-kp-psi-val').textContent = kpPsi.toFixed(1) + (kpPsi === 0 ? ' (Flat Valley!)' : '');
+      document.getElementById('t3-kp-theta-val').textContent = kpTheta.toFixed(1);
+      document.getElementById('t3-kd-val').textContent = kd === 0 ? '0.00 (Lossless)' : kd.toFixed(2);
+
+      // Compute live energies
+      const cTh = Math.cos(bowlState.eTheta), sTh = Math.sin(bowlState.eTheta);
+      const M11 = AERO.J_psi * cTh * cTh + AERO.j_psi * sTh * sTh;
+      const KE = 0.5 * M11 * bowlState.dPsi * bowlState.dPsi + 0.5 * AERO.J_theta * bowlState.dTheta * bowlState.dTheta;
+      const PE = 0.5 * kpPsi * bowlState.ePsi * bowlState.ePsi + 0.5 * kpTheta * bowlState.eTheta * bowlState.eTheta;
+      const S = KE + PE;
+
+      document.getElementById('t3-energy-total').textContent = `${S.toFixed(3)} J`;
+      document.getElementById('t3-ke-val').textContent = KE.toFixed(3);
+      document.getElementById('t3-pe-val').textContent = PE.toFixed(3);
+      const kePct = S > 1e-6 ? (KE / S) * 100 : 0;
+      const pePct = S > 1e-6 ? (PE / S) * 100 : 0;
+      document.getElementById('t3-bar-ke').style.width = `${kePct.toFixed(1)}%`;
+      document.getElementById('t3-bar-pe').style.width = `${pePct.toFixed(1)}%`;
+
+      const canvas = document.getElementById('canvas-t3-bowl');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 46, r: 16, t: 16, b: 36 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const lim = 1.3;
+      const xOf = (ep) => pad.l + ((ep + lim) / (2 * lim)) * pw;
+      const yOf = (et) => pad.t + ph - ((et + lim) / (2 * lim)) * ph;
+
+      // Heatmap background of V(e_psi, e_theta)
+      const cols = 48, rows = 36;
+      const cw = pw / cols, ch = ph / rows;
+      const vMaxRef = 4.5;
+      for (let i = 0; i < cols; i++) {
+        const ep = -lim + ((i + 0.5) / cols) * 2 * lim;
+        for (let j = 0; j < rows; j++) {
+          const et = lim - ((j + 0.5) / rows) * 2 * lim;
+          const v = 0.5 * kpPsi * ep * ep + 0.5 * kpTheta * et * et;
+          const norm = Math.min(1, v / vMaxRef);
+          // Deep slate -> indigo -> sky -> amber glow
+          const r = Math.floor(15 + norm * 165);
+          const g = Math.floor(23 + norm * 85 - norm * norm * 30);
+          const b = Math.floor(42 + (1 - norm) * 65 + norm * 30);
+          ctx.fillStyle = `rgba(${r},${g},${b},0.65)`;
+          ctx.fillRect(pad.l + i * cw, pad.t + j * ch, cw + 0.6, ch + 0.6);
+        }
+      }
+
+      // Contour lines
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
+      ctx.lineWidth = 1;
+      [0.15, 0.4, 0.8, 1.4, 2.2, 3.2].forEach(level => {
+        if (kpPsi === 0) {
+          // Horizontal parallel lines (flat valley along e_psi!)
+          const et = Math.sqrt((2 * level) / kpTheta);
+          if (et <= lim) {
+            ctx.beginPath(); ctx.moveTo(pad.l, yOf(et)); ctx.lineTo(w - pad.r, yOf(et)); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(pad.l, yOf(-et)); ctx.lineTo(w - pad.r, yOf(-et)); ctx.stroke();
+          }
+        } else {
+          const rx = Math.sqrt((2 * level) / kpPsi);
+          const ry = Math.sqrt((2 * level) / kpTheta);
+          ctx.beginPath();
+          for (let a = 0; a <= 90; a++) {
+            const ang = (a / 90) * Math.PI * 2;
+            const px = xOf(rx * Math.cos(ang));
+            const py = yOf(ry * Math.sin(ang));
+            if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      });
+
+      // If kpPsi == 0 highlight the flat valley line e_theta = 0
+      if (kpPsi === 0) {
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+
+      // Origin crosshair
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xOf(0), pad.t); ctx.lineTo(xOf(0), h - pad.b); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+
+      // Trajectory trail
+      if (bowlState.trail.length > 1) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        bowlState.trail.forEach((pt, idx) => {
+          const px = xOf(pt[0]), py = yOf(pt[1]);
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      // Animated ball
+      const bx = xOf(bowlState.ePsi), by = yOf(bowlState.eTheta);
+      ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#34d399'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#090e17'; ctx.stroke();
+
+      // Ticks & Labels
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px JetBrains Mono'; ctx.textAlign = 'center';
+      [-1, -0.5, 0, 0.5, 1].forEach(v => {
+        ctx.fillText(v.toString(), xOf(v), h - pad.b + 14);
+        ctx.textAlign = 'right';
+        ctx.fillText(v.toString(), pad.l - 7, yOf(v) + 3.5);
+        ctx.textAlign = 'center';
+      });
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '11px Inter';
+      ctx.fillText('Yaw Error e_ψ (rad)', pad.l + pw / 2, h - 6);
+      ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Pitch Error e_θ (rad)', 0, 0); ctx.restore();
+    }
+
+    function drawTab3Singularity() {
+      const deg = parseFloat(document.getElementById('t3-theta-deg').value);
+      const rad = (deg * Math.PI) / 180;
+      const c = Math.cos(rad);
+      const invC = 1 / Math.max(0.001, c);
+
+      document.getElementById('t3-theta-deg-val').textContent = `${deg}° (${rad.toFixed(2)} rad)`;
+      document.getElementById('t3-det-val').textContent = `cos(θ) = ${c.toFixed(3)}`;
+      document.getElementById('t3-inv-val').textContent = `1/cos(θ) = ${invC > 50 ? '>50' : invC.toFixed(2)}×`;
+
+      const canvas = document.getElementById('canvas-t3-singularity');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      // Left side: AERO 2 pitch schematic; Right side: 1/cos(theta) curve
+      const split = Math.min(165, w * 0.42);
+      const cx = split * 0.5, cy = h * 0.56;
+      const armLen = Math.min(54, split * 0.36);
+
+      // Vertical yaw axis (dashed)
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.beginPath(); ctx.moveTo(cx, 16); ctx.lineTo(cx, h - 16); ctx.stroke();
+      ctx.restore();
+
+      // Rotated AERO 2 body
+      const dx = Math.cos(rad) * armLen;
+      const dy = -Math.sin(rad) * armLen;
+      ctx.strokeStyle = c < 0.2 ? '#fb7185' : '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - dx, cy - dy); ctx.lineTo(cx + dx, cy + dy); ctx.stroke();
+
+      // Pivot
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Effective lever arm projection onto horizontal (cos theta)
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy + 28); ctx.lineTo(cx + dx, cy + 28); ctx.stroke();
+      ctx.fillStyle = '#34d399'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
+      ctx.fillText('L·cos(θ)', cx + dx / 2, cy + 42);
+
+      // Right side: plot of 1/cos(theta) blow-up
+      const pad = { l: split + 32, r: 12, t: 18, b: 28 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const xOf = (d) => pad.l + ((d + 90) / 180) * pw;
+      const yOf = (v) => pad.t + ph - (Math.min(12, v) / 12) * ph;
+
+      // Asymptotes at +-90
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.4)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(xOf(-90), pad.t); ctx.lineTo(xOf(-90), h - pad.b); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xOf(90), pad.t); ctx.lineTo(xOf(90), h - pad.b); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Curve 1/cos(theta)
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let d = -85; d <= 85; d += 1) {
+        const val = 1 / Math.cos((d * Math.PI) / 180);
+        const x = xOf(d), y = yOf(val);
+        if (d === -85) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Current pitch marker
+      const px = xOf(deg), py = yOf(invC);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
+      [-90, 0, 90].forEach(d => ctx.fillText(`${d}°`, xOf(d), h - 8));
+      ctx.fillStyle = '#fb7185'; ctx.textAlign = 'left';
+      ctx.fillText('1/cos(θ) → ∞', pad.l + 4, pad.t + 10);
+    }
+
+    function drawTab3Step() {
+      const Kp = parseFloat(document.getElementById('t3-tune-kp').value);
+      const Kd = parseFloat(document.getElementById('t3-tune-kd').value);
+      document.getElementById('t3-tune-kp-val').textContent = Kp.toFixed(2);
+      document.getElementById('t3-tune-kd-val').textContent = Kd.toFixed(2);
+
+      // Simulate unit step response for J*y'' + Kd*y' + Kp*y = Kp*1
+      const simAxis = (J) => {
+        const wn = Math.sqrt(Kp / J);
+        const zeta = Kd / (2 * Math.sqrt(J * Kp));
+        const tEnd = 6.0, dt = 0.01;
+        const steps = Math.floor(tEnd / dt);
+        let y = 0, dy = 0;
+        const ts = [], ys = [];
+        let lastOutside = 0;
+        for (let i = 0; i <= steps; i++) {
+          const t = i * dt;
+          ts.push(t); ys.push(y);
+          if (Math.abs(y - 1.0) > 0.02) lastOutside = t;
+          const ddy = (Kp * (1 - y) - Kd * dy) / J;
+          // RK2 midpoint
+          const yMid = y + 0.5 * dt * dy;
+          const dyMid = dy + 0.5 * dt * ddy;
+          const ddyMid = (Kp * (1 - yMid) - Kd * dyMid) / J;
+          y += dt * dyMid;
+          dy += dt * ddyMid;
+        }
+        return { wn, zeta, ts, ys, settlingTime: lastOutside };
+      };
+
+      const yaw = simAxis(AERO.J_psi);
+      const pitch = simAxis(AERO.J_theta);
+
+      document.getElementById('t3-yaw-stats').textContent = `ωₙ=${yaw.wn.toFixed(2)} · ζ=${yaw.zeta.toFixed(2)}`;
+      document.getElementById('t3-yaw-ts').textContent = yaw.settlingTime >= 5.95 ? '>6.0 s' : `${yaw.settlingTime.toFixed(2)} s`;
+      document.getElementById('t3-pitch-stats').textContent = `ωₙ=${pitch.wn.toFixed(2)} · ζ=${pitch.zeta.toFixed(2)}`;
+      document.getElementById('t3-pitch-ts').textContent = pitch.settlingTime >= 5.95 ? '>6.0 s' : `${pitch.settlingTime.toFixed(2)} s`;
+
+      const canvas = document.getElementById('canvas-t3-step');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 42, r: 16, t: 16, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const xOf = (t) => pad.l + (t / 6.0) * pw;
+      const yOf = (v) => pad.t + ph - (v / 1.4) * ph;
+
+      // +-2% band around 1.0
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+      ctx.fillRect(pad.l, yOf(1.02), pw, yOf(0.98) - yOf(1.02));
+
+      // Grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      [0, 0.5, 1.0].forEach(v => {
+        const y = yOf(v);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText(v.toFixed(1), pad.l - 6, y + 3.5);
+      });
+      [0, 1, 2, 3, 4, 5, 6].forEach(t => {
+        const x = xOf(t);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText(`${t}s`, x, h - pad.b + 14);
+      });
+
+      // Dashed 3s target line
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xOf(3), pad.t); ctx.lineTo(xOf(3), h - pad.b); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#34d399'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'left';
+      ctx.fillText('Target tₛ = 3s', xOf(3) + 5, pad.t + 12);
+
+      const drawResp = (arr, color) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.beginPath();
+        for (let i = 0; i < yaw.ts.length; i++) {
+          const x = xOf(yaw.ts[i]), y = yOf(arr[i]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      };
+      drawResp(yaw.ys, '#38bdf8');
+      drawResp(pitch.ys, '#fbbf24');
+
+      ctx.font = '11px Inter'; ctx.textAlign = 'right';
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('— Yaw (J_ψ)', w - pad.r - 4, h - pad.b - 22);
+      ctx.fillStyle = '#fbbf24'; ctx.fillText('— Pitch (J_θ)', w - pad.r - 4, h - pad.b - 8);
+    }
+
+    // =========================================================================
+    // TAB 4: EX 2, 5 & 6 PBC VS FBL & REALITY
+    // =========================================================================
+    const matrixData = {
+      aero: [
+        { term: 'Inertia Matrix M(q) (J_ψ, j_ψ, J_θ)', pbc: 'Not Required', pbcOk: true, fbl: 'Required', fblOk: false, note: 'PBC stability holds for any symmetric M(q) > 0; FBL must invert/cancel M(q) exactly.' },
+        { term: 'Coriolis & Centrifugal c_q(q, q̇)', pbc: 'Not Required', pbcOk: true, fbl: 'Required', fblOk: false, note: 'Skew-symmetry (Ṁ − 2C) cancels c_q automatically in Ṡ; FBL must subtract c_q online.' },
+        { term: 'Gravity Vector g(q) = [0, G sin θ]ᵀ', pbc: 'Required', pbcOk: false, fbl: 'Required', fblOk: false, note: 'Needed by PD+G to place the unique potential minimum at e = 0.' },
+        { term: 'Actuator Mixing Γ(θ)⁻¹ (L, k_f, k_t)', pbc: 'Required', pbcOk: false, fbl: 'Required', fblOk: false, note: 'Both laws map desired torque Υ to propeller speeds ω_d via Γ(θ)⁻¹ (singular at θ = ±90°).' },
+        { term: 'Transient Performance Guarantee', pbc: 'Asymptotic (Tuning via lin.)', pbcOk: true, fbl: 'Exact Linear Dynamics (q̈ = ν)', fblOk: true, note: 'FBL gives uniform tracking across the envelope if the model is exact; PBC prioritizes energy robustness.' }
+      ],
+      dc: [
+        { term: 'Inertia J & Inductance Lₐ', pbc: 'Not Required (only > 0)', pbcOk: true, fbl: 'Required', fblOk: false, note: 'Energy certificate S = ½Jx₂² + ½Lₐx₃² only requires positivity; FBL scales u by Lₐ/K_T and J.' },
+        { term: 'Quadratic Drag d₂ & Friction d₁', pbc: 'Not Required (only ≥ 0)', pbcOk: true, fbl: 'Required', fblOk: false, note: 'Dissipation terms help passivity! FBL explicitly differentiates and cancels d₁ + 2d₂|x₂|.' },
+        { term: 'Resistance Rₐ & Back-EMF Kₑ', pbc: 'Not Required (K_T = Kₑ)', pbcOk: true, fbl: 'Required', fblOk: false, note: 'PBC damping u = −k iₐ needs zero parameter values, just K_T = Kₑ energy conservation.' },
+        { term: 'Control Objective Achieved', pbc: 'Stabilizes (x₂, x₃) → 0', pbcOk: true, fbl: 'Exact Tracking θ̇ → v', fblOk: true, note: 'PBC leaves angle x₁ = θ uncontrolled (coasts to θ∞); FBL achieves linear velocity control.' }
+      ]
+    };
+
+    let currentMatrixMode = 'aero';
+    function renderMatrix() {
+      const tbody = document.getElementById('t4-matrix-body');
+      const rows = matrixData[currentMatrixMode];
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-800/30 transition">
+          <td class="py-2.5 px-3 font-mono text-slate-200">${r.term}</td>
+          <td class="py-2.5 px-3">
+            <span class="inline-flex px-2 py-0.5 rounded-md text-xs font-medium ${r.pbcOk ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">
+              ${r.pbc}
+            </span>
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="inline-flex px-2 py-0.5 rounded-md text-xs font-medium ${r.fblOk ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'}">
+              ${r.fbl}
+            </span>
+          </td>
+          <td class="py-2.5 px-3 text-slate-400 text-xs leading-relaxed">${r.note}</td>
+        </tr>
+      `).join('');
+    }
+
+    let t4KdMult = 1;
+    function simulateTab4() {
+      const realMode = document.getElementById('t4-real-toggle').checked;
+      document.getElementById('t4-mode-badge').textContent = realMode ? 'Real AERO 2 (Lag + ±24V + Noise)' : 'Ideal Port (ω = ω_d)';
+      document.getElementById('t4-mode-badge').className = realMode ? 'font-mono text-rose-400' : 'font-mono text-emerald-400';
+
+      // Baseline Ex 4(b) critically damped pitch gains (ts ~ 3s)
+      const wn = 5.83 / 3.0;
+      const Kp = AERO.J_theta * wn * wn;        // ~2.705
+      const KdBase = 2 * AERO.J_theta * wn;     // ~2.784
+      const Kd = KdBase * t4KdMult;
+
+      // Smooth reference profile: 0 -> 0.4 rad
+      const refFn = (t) => t < 0.4 ? 0 : 0.4 * (1 - Math.exp(-3.0 * (t - 0.4)));
+
+      const tEnd = 6.0;
+      const dt = 0.002;
+      const steps = Math.floor(tEnd / dt);
+
+      // Deterministic pseudo-random noise for clean repeatable plots
+      let seed = 1337;
+      const randNorm = () => {
+        seed = (seed * 16807) % 2147483647;
+        const u1 = seed / 2147483647;
+        seed = (seed * 16807) % 2147483647;
+        const u2 = seed / 2147483647;
+        return Math.sqrt(-2 * Math.log(Math.max(1e-6, u1))) * Math.cos(2 * Math.PI * u2);
+      };
+
+      // State: [theta, dtheta, omega_m, int_err_m]
+      let th = 0, dth = 0, om = 0, intErr = 0;
+      const invDen = 1 / (AERO.kt * AERO.kt + AERO.L * AERO.L * AERO.kf * AERO.kf);
+      const pitchGain = AERO.L * AERO.kf * invDen; // tau_m = pitchGain * Upsilon_theta
+
+      const ts = [], ths = [], refs = [], volts = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const t = i * dt;
+        const r = refFn(t);
+        // Encoder differentiation noise (~0.012 rad/s std)
+        const noise = realMode ? 0.014 * randNorm() : 0;
+        const dthMeas = dth + noise;
+
+        const upsilonCmd = AERO.G * Math.sin(th) - Kp * (th - r) - Kd * dthMeas;
+        const tauCmd = pitchGain * upsilonCmd;
+        const omD = Math.sign(tauCmd) * Math.sqrt(Math.abs(tauCmd));
+
+        let vApplied = 0;
+        let upsilonActual = upsilonCmd;
+
+        if (!realMode) {
+          // Ideal port: omega = omega_d instantaneously
+          om = omD;
+          vApplied = (AERO.motorA / AERO.motorB) * omD;
+          upsilonActual = upsilonCmd;
+        } else {
+          // Inner IP/PI speed loop with anti-windup driving motor: om_dot = -5.78*om + 96.532*v
+          const eOm = omD - om;
+          const kpInner = 0.28;
+          const kiInner = 1.6;
+          let vRaw = kpInner * eOm + kiInner * intErr;
+          vApplied = Math.max(-AERO.vMax, Math.min(AERO.vMax, vRaw));
+          // Anti-windup clamping
+          if (Math.abs(vRaw) < AERO.vMax || Math.sign(eOm) !== Math.sign(vRaw)) {
+            intErr += eOm * dt;
+          }
+          // Actual aerodynamic torque produced by propeller speed om
+          const tauActual = om * Math.abs(om);
+          upsilonActual = tauActual / pitchGain;
+        }
+
+        if (i % 5 === 0) {
+          ts.push(t);
+          ths.push(th);
+          refs.push(r);
+          volts.push(vApplied);
+        }
+
+        // Integrate plant (semi-implicit / RK2)
+        if (realMode) {
+          const dom = -AERO.motorA * om + AERO.motorB * vApplied;
+          om += dom * dt;
+        }
+        const ddth = (upsilonActual - AERO.G * Math.sin(th)) / AERO.J_theta;
+        dth += ddth * dt;
+        th += dth * dt;
+      }
+
+      // --- Plot 1: Pitch Tracking ---
+      const c1 = document.getElementById('canvas-t4-pitch');
+      const { ctx, w, h } = setupCanvas(c1);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 46, r: 16, t: 18, b: 34 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const xOf = (t) => pad.l + (t / tEnd) * pw;
+      const yOf = (v) => pad.t + ph - ((v - (-0.15)) / (0.65 - (-0.15))) * ph;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      [0, 0.2, 0.4, 0.6].forEach(v => {
+        const y = yOf(v);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText(v.toFixed(1), pad.l - 6, y + 3.5);
+      });
+      [0, 1, 2, 3, 4, 5, 6].forEach(t => {
+        const x = xOf(t);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText(`${t}s`, x, h - pad.b + 14);
+      });
+
+      // Reference dashed
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ts.forEach((t, idx) => {
+        const x = xOf(t), y = yOf(refs[idx]);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Actual pitch
+      ctx.strokeStyle = realMode ? '#38bdf8' : '#34d399';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ts.forEach((t, idx) => {
+        const x = xOf(t), y = yOf(Math.max(-0.15, Math.min(0.65, ths[idx])));
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText('Time t (s)', pad.l + pw / 2, h - 6);
+      ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
+      ctx.fillText('--- Reference θ*(t)', w - pad.r - 4, pad.t + 14);
+      ctx.fillStyle = realMode ? '#38bdf8' : '#34d399';
+      ctx.fillText('— Pitch θ(t) (rad)', w - pad.r - 4, pad.t + 28);
+
+      // --- Plot 2: Motor Voltage with +-24V Saturation Rails ---
+      const c2 = document.getElementById('canvas-t4-volt');
+      const g2 = setupCanvas(c2);
+      const ctx2 = g2.ctx, w2 = g2.w, h2 = g2.h;
+      ctx2.clearRect(0, 0, w2, h2);
+
+      const p2 = { l: 46, r: 16, t: 18, b: 34 };
+      const pw2 = w2 - p2.l - p2.r;
+      const ph2 = h2 - p2.t - p2.b;
+      const vxOf = (t) => p2.l + (t / tEnd) * pw2;
+      const vyOf = (v) => p2.t + ph2 - ((v - (-30)) / 60) * ph2;
+
+      ctx2.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      [-24, -12, 0, 12, 24].forEach(v => {
+        const y = vyOf(v);
+        ctx2.beginPath(); ctx2.moveTo(p2.l, y); ctx2.lineTo(w2 - p2.r, y); ctx2.stroke();
+        ctx2.fillStyle = Math.abs(v) === 24 ? '#fb7185' : '#94a3b8';
+        ctx2.font = '10.5px JetBrains Mono'; ctx2.textAlign = 'right';
+        ctx2.fillText(`${v}V`, p2.l - 6, y + 3.5);
+      });
+      [0, 1, 2, 3, 4, 5, 6].forEach(t => {
+        const x = vxOf(t);
+        ctx2.beginPath(); ctx2.moveTo(x, p2.t); ctx2.lineTo(x, h2 - p2.b); ctx2.stroke();
+        ctx2.fillStyle = '#94a3b8'; ctx2.font = '10.5px JetBrains Mono'; ctx2.textAlign = 'center';
+        ctx2.fillText(`${t}s`, x, h2 - p2.b + 14);
+      });
+
+      // Saturation rails
+      ctx2.save();
+      ctx2.setLineDash([5, 4]);
+      ctx2.strokeStyle = 'rgba(251, 113, 133, 0.75)';
+      ctx2.lineWidth = 1.5;
+      ctx2.beginPath(); ctx2.moveTo(p2.l, vyOf(24)); ctx2.lineTo(w2 - p2.r, vyOf(24)); ctx2.stroke();
+      ctx2.beginPath(); ctx2.moveTo(p2.l, vyOf(-24)); ctx2.lineTo(w2 - p2.r, vyOf(-24)); ctx2.stroke();
+      ctx2.restore();
+
+      // Voltage trace
+      ctx2.strokeStyle = '#fbbf24';
+      ctx2.lineWidth = 1.6;
+      ctx2.beginPath();
+      ts.forEach((t, idx) => {
+        const x = vxOf(t), y = vyOf(Math.max(-29, Math.min(29, volts[idx])));
+        if (idx === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+      });
+      ctx2.stroke();
+
+      ctx2.fillStyle = '#cbd5e1'; ctx2.font = '11px Inter'; ctx2.textAlign = 'center';
+      ctx2.fillText('Time t (s)', p2.l + pw2 / 2, h2 - 6);
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION, ANIMATION LOOP & EVENT LISTENERS
+    // =========================================================================
+    let activeTab = 'tab1';
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+
+      requestAnimationFrame(() => {
+        if (tabId === 'tab1') drawTab1();
+        if (tabId === 'tab2') drawTab2();
+        if (tabId === 'tab3') {
+          drawTab3Bowl();
+          drawTab3Singularity();
+          drawTab3Step();
+        }
+        if (tabId === 'tab4') {
+          renderMatrix();
+          simulateTab4();
+        }
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Tab 1 listeners
+    document.getElementById('t1-omega').addEventListener('input', drawTab1);
+    document.getElementById('t1-amp').addEventListener('input', drawTab1);
+    document.getElementById('t1-snap-res').addEventListener('click', () => {
+      document.getElementById('t1-omega').value = '8.9';
+      drawTab1();
+    });
+
+    // Tab 2 listeners
+    document.getElementById('t2-k').addEventListener('input', drawTab2);
+    document.getElementById('t2-nyq-w').addEventListener('input', drawTab2Nyquist);
+
+    // Tab 3 listeners
+    document.getElementById('t3-kp-psi').addEventListener('input', drawTab3Bowl);
+    document.getElementById('t3-kp-theta').addEventListener('input', drawTab3Bowl);
+    document.getElementById('t3-kd').addEventListener('input', drawTab3Bowl);
+    document.getElementById('t3-reset-ball').addEventListener('click', () => resetBowl(0.9, 0.7));
+    document.getElementById('t3-flat-preset').addEventListener('click', () => {
+      document.getElementById('t3-kp-psi').value = '0';
+      document.getElementById('t3-kd').value = '0.8';
+      resetBowl(0.9, 0.7);
+      drawTab3Bowl();
+    });
+
+    // Click to drop ball on Energy Bowl canvas
+    document.getElementById('canvas-t3-bowl').addEventListener('click', (e) => {
+      const rect = e.target.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const pad = { l: 46, r: 16, t: 16, b: 36 };
+      const pw = rect.width - pad.l - pad.r;
+      const ph = rect.height - pad.t - pad.b;
+      const lim = 1.3;
+      const ePsi = ((x - pad.l) / pw) * 2 * lim - lim;
+      const eTheta = lim - ((y - pad.t) / ph) * 2 * lim;
+      if (Math.abs(ePsi) <= lim && Math.abs(eTheta) <= lim) {
+        resetBowl(ePsi, eTheta);
+      }
+    });
+
+    document.getElementById('t3-theta-deg').addEventListener('input', drawTab3Singularity);
+    document.getElementById('t3-tune-kp').addEventListener('input', drawTab3Step);
+    document.getElementById('t3-tune-kd').addEventListener('input', drawTab3Step);
+
+    // Tab 4 listeners
+    document.getElementById('t4-mat-aero').addEventListener('click', () => {
+      currentMatrixMode = 'aero';
+      document.getElementById('t4-mat-aero').className = 'px-3 py-1 rounded-md font-medium bg-sky-500/20 text-sky-300 transition';
+      document.getElementById('t4-mat-dc').className = 'px-3 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+      renderMatrix();
+    });
+    document.getElementById('t4-mat-dc').addEventListener('click', () => {
+      currentMatrixMode = 'dc';
+      document.getElementById('t4-mat-dc').className = 'px-3 py-1 rounded-md font-medium bg-sky-500/20 text-sky-300 transition';
+      document.getElementById('t4-mat-aero').className = 'px-3 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+      renderMatrix();
+    });
+
+    document.querySelectorAll('.kd-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t4KdMult = parseFloat(btn.dataset.mult);
+        document.querySelectorAll('.kd-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        simulateTab4();
+      });
+    });
+    document.getElementById('t4-real-toggle').addEventListener('change', simulateTab4);
+
+    // Animation loop for Tab 3 Energy Bowl
+    function animate() {
+      if (activeTab === 'tab3') {
+        stepAeroBowl(0.025);
+        drawTab3Bowl();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // Resize handler
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => switchTab(activeTab), 80);
+    });
+
+    // Init
+    window.addEventListener('load', () => {
+      resetBowl(0.9, 0.7);
+      renderMatrix();
+      switchTab('tab1');
+      animate();
+    });
+  </script>
+</body>
+</html>
