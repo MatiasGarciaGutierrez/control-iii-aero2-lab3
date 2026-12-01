@@ -1,14 +1,61 @@
 # Lab 3 report
 
-The [compiled report](lab3_report.pdf) accompanies the editable [LaTeX source](main.tex). From this folder, run:
+[Open the compiled report](lab3_report.pdf). The source uses the Lab 2
+approach of one master LaTeX document and separate content files. Open
+[main.tex](main.tex) as the root document in your LaTeX editor.
 
-```sh
-pdflatex -interaction=nonstopmode -halt-on-error -jobname=lab3_report main.tex
-pdflatex -interaction=nonstopmode -halt-on-error -jobname=lab3_report main.tex
-```
+## Where to write
 
-To regenerate the tracking figure, run `setup_project; part2_aero2` from the MATLAB repository root and export `layout` to `report/images/part2_tracking_errors.png`.
+| Location | Content |
+| --- | --- |
+| [main.tex](main.tex) | Part headings and the order of the included files |
+| [preamble.tex](preamble.tex) | Document style, title, author line, and shared macros |
+| [sections/part1/](sections/part1/) | Q1 DC motor and Q2 optional feedback linearization |
+| [sections/part2/](sections/part2/) | Q3 passivity, Q4(a–d) controller design and simulation, Q5 optional tests, and Q6 hardware validation |
+| [Q6 hardware results](sections/part2/q6_hardware_results.tex) | Measured results, evidence, and comparison with simulation |
+| [appendices/](appendices/) | Captions and layout for the exported Simulink diagrams |
+| [images/](images/) | Report-ready figure assets |
 
-## Diagram sources
+Write prose directly in your section's \`.tex\` file. The section files
+contain LaTeX body content and compile through \`main.tex\`. Retain the course
+question headings and use section-specific labels for new references, such
+as \`fig:q6-stage2-pitch\`. Give new figures descriptive names under
+\`images/part1/\` or \`images/part2/\` so two edits can add figures independently.
 
-Appendix A includes direct Simulink exports of the DC motor, the Lab 3 PD yaw loop, and the two Lab 3 simulation models. The Lab 2 QUARC diagram comes from the [model used in the earlier lab session](https://github.com/MatiasGarciaGutierrez/control-iii-aero2-lab/blob/a898f4f3f239a150ff195541e73c3f83bba4f257/real_hardware/lin_feedback_Lars_Matias.slx). It is included as a hardware wiring reference for Lab 3.
+## Work in parallel
+
+- Agree on who edits each question or subquestion. For example, one person
+  can work in \`q4c_simulation.tex\` while the other adds bench data to
+  \`q6_hardware_results.tex\`.
+- Start each branch from the latest \`main\` and commit the section source and
+  its figures together. Coordinate edits to the shared preamble and master
+  file when changing report-wide formatting or order.
+- Build local previews into the ignored \`results/\` directory. After the
+  section changes are merged, one person rebuilds the published PDF in a
+  separate commit. This keeps the generated binary out of parallel section
+  edits.
+
+## Build a local preview
+
+From the repository root:
+
+\`\`\`sh
+mkdir -p results/latex-report
+cd report
+pdflatex -interaction=nonstopmode -halt-on-error -jobname=lab3_report -output-directory=../results/latex-report main.tex
+pdflatex -interaction=nonstopmode -halt-on-error -jobname=lab3_report -output-directory=../results/latex-report main.tex
+\`\`\`
+
+Open \`results/latex-report/lab3_report.pdf\` from the repository root.
+For the publication commit, copy that file to \`report/lab3_report.pdf\`.
+
+## Figure sources
+
+To regenerate the tracking figure, run \`setup_project; part2_aero2\` from the
+MATLAB repository root and export \`layout\` to
+\`report/images/part2_tracking_errors.png\`.
+
+Appendix A includes direct Simulink exports of the DC motor, the Lab 3 PD yaw
+loop, and the two Lab 3 simulation models. The Lab 2 QUARC diagram comes from
+the [model used in the earlier lab session](https://github.com/MatiasGarciaGutierrez/control-iii-aero2-lab/blob/a898f4f3f239a150ff195541e73c3f83bba4f257/real_hardware/lin_feedback_Lars_Matias.slx).
+It is included as a hardware wiring reference for Lab 3.

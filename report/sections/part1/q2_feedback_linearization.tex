@@ -1,0 +1,10 @@
+\subsection*{2. Optional feedback linearization}
+Differentiating the mechanical equation gives
+\(J\ddot x_2=K_T\dot x_3-(d_1+2d_2|x_2|)\dot x_2\). Substituting the
+provided voltage yields \(\ddot x_2=v\). This cancellation uses
+\(J,L_a,K_T,K_e,R_a,d_1,d_2\), assumes the model is exact and permits linear
+design for speed with an appropriate choice of \(v\). On its own it gives
+an input--output relation. The energy certificate uses \(J,L_a\) as storage
+weights, the equality \(K_T=K_e\), and the dissipative signs of \(R_a,d_1,d_2\).
+The gain bound needs only the value of \(R_a\). Current feedback damps
+speed and current while the final angle depends on the transient.

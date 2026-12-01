@@ -1,0 +1,19 @@
+\subsection*{5. Optional damping and integral action}
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Damping scale & Yaw RMS (rad) & Pitch RMS (rad) & Samples at voltage limit\\
+\midrule
+\(4\times\) & 0.005906 & 0.004354 & 0\%\\
+\(16\times\) & 0.003346 & 0.003471 & 7.33\%\\
+\(64\times\) & 0.004738 & 0.003740 & 99.22\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+Larger rate gains amplify measured noise and raise the commanded torque.
+The ideal port omits the filter, finite speed-loop bandwidth, sampling and
+saturation between the requested and delivered torque. With integral state
+\(\dot z=e\), an extra term \(-\dot e^\top K_i z\) enters the original energy
+derivative and has indefinite sign. The one-axis linear polynomial is
+\(ms^3+k_ds^2+k_ps+k_i\), with Routh--Hurwitz condition \(k_dk_p>mk_i\)
+for positive gains.

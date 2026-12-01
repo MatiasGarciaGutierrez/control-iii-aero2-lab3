@@ -1,0 +1,12 @@
+\subsection*{4. PD plus gravity compensation}
+The closed-loop law is \(\Upsilon=g-K_pe-K_d\dot e\).
+Allocation uses \(\tau=\Gamma^{-1}\Upsilon\) and
+\(\omega_{d,i}=\operatorname{sgn}(\tau_i)\sqrt{|\tau_i|}\).
+The determinant is \(-\cos\theta(k_t^2+L^2k_f^2)\), so both control laws
+are singular at \(\theta=\pi/2+n\pi\).
+In the ideal rotor-speed limit, \(\dot S=-\dot e^\top K_d\dot e\).
+Choose a compact sublevel set inside the nonsingular interval around the
+reference. On the largest invariant subset of \(\dot S=0\),
+\(\dot e=\ddot e=0\) and hence \(K_pe=0\). LaSalle's principle then gives
+local asymptotic stability. The controller uses \(g\) and \(\Gamma\).
+Inertia and Coriolis terms enter the proof, and inertia is used for tuning.
