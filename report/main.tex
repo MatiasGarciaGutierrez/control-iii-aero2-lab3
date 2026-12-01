@@ -1,15 +1,31 @@
 \input{preamble}
 \begin{document}
 \maketitle
+\tableofcontents
+\clearpage
 
-\section*{Part I. DC motor with aerodynamic drag}
-\input{sections/part1/q1_dc_motor}
+\reportpart{Part I. DC motor with aerodynamic drag}
+\question{Q1. DC motor model and passivity}
+\input{sections/part1/q1_model}
 
+\input{sections/part1/q1a_energy}
+
+\input{sections/part1/q1b_gain}
+
+\input{sections/part1/q1c_current_feedback}
+
+\input{sections/part1/q1d_speed_passivity}
+
+\question{Q2. Optional feedback linearization}
 \input{sections/part1/q2_feedback_linearization}
 
-\section*{Part II. Quanser AERO 2}
-\input{sections/part2/q3_passivity}
+\reportpart{Part II. Quanser AERO 2}
+\question{Q3. Passivity in error coordinates}
+\input{sections/part2/q3a_mechanical_model}
 
+\input{sections/part2/q3b_storage}
+
+\question{Q4. PD plus gravity compensation}
 \input{sections/part2/q4a_stability}
 
 \input{sections/part2/q4b_gains}
@@ -18,9 +34,18 @@
 
 \input{sections/part2/q4d_moving_reference}
 
-\input{sections/part2/q5_optional}
+\question{Q5. Optional damping and integral action}
+\input{sections/part2/q5a_damping_sweep}
 
-\input{sections/part2/q6_hardware}
+\input{sections/part2/q5b_integral_action}
+
+\question{Q6. Experimental validation}
+\input{sections/part2/q6a_procedure}
+\input{sections/part2/q6_hardware_results}
+
+\input{sections/part2/q6b_hardware_discussion}
+
+\input{sections/part2/q6_optional_comparison}
 
 \clearpage
 \appendix

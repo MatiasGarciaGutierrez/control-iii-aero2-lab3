@@ -8,17 +8,17 @@ approach of one master LaTeX document and separate content files. Open
 
 | Location | Content |
 | --- | --- |
-| [main.tex](main.tex) | Part headings and the order of the included files |
+| [main.tex](main.tex) | Table of contents, question headings, and the order of included files |
 | [preamble.tex](preamble.tex) | Document style, title, author line, and shared macros |
-| [sections/part1/](sections/part1/) | Q1 DC motor and Q2 optional feedback linearization |
-| [sections/part2/](sections/part2/) | Q3 passivity, Q4(a–d) controller design and simulation, Q5 optional tests, and Q6 hardware validation |
-| [Q6 hardware results](sections/part2/q6_hardware_results.tex) | Measured results, evidence, and comparison with simulation |
+| [sections/part1/](sections/part1/) | Q1 model setup and separate files for Q1(a–d), plus optional Q2 |
+| [sections/part2/](sections/part2/) | Separate files for Q3(a–b), Q4(a–d), Q5(a–b), and Q6 procedure, results, discussion, and optional comparison |
+| [Q6 hardware results](sections/part2/q6_hardware_results.tex) | Response areas for the three required bench stages |
 | [appendices/](appendices/) | Captions and layout for the exported Simulink diagrams |
 | [images/](images/) | Report-ready figure assets |
 
 Write prose directly in your section's \`.tex\` file. The section files
 contain LaTeX body content and compile through \`main.tex\`. Retain the course
-question headings and use section-specific labels for new references, such
+question headings. Replace visible “Response pending” prompts with your answers, and use section-specific labels for new references, such
 as \`fig:q6-stage2-pitch\`. Give new figures descriptive names under
 \`images/part1/\` or \`images/part2/\` so two edits can add figures independently.
 
