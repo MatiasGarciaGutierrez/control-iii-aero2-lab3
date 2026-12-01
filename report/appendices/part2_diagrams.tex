@@ -1,0 +1,27 @@
+\begin{landscape}
+\reportnumbering{B}
+\section*{Appendix B --- Part II: Simulink diagrams}
+\subsection*{Question 4: PD plus gravity compensation}
+\begin{center}
+\includegraphics[width=\linewidth,height=.75\textwidth,keepaspectratio]{aero2_pd_schema.png}
+\reportcaption{Lab 3 PD plus gravity simulation (\texttt{pd\_gravity\_R2021a.slx}). The outer yaw and pitch loops request joint torque. The MATLAB Function block adds gravity compensation and maps the result to rotor commands. The simulator retains the torque filter, rotor-speed loops and voltage limits.}
+\label{fig:aero-pd-schema}
+\includegraphics[width=.63\linewidth,height=.16\linewidth,keepaspectratio]{aero2_pd_yaw_schema.png}
+\reportcaption{Yaw outer loop in the Lab 3 PD model (\texttt{Subsystem3}). The proportional branch uses reference minus measured yaw. The derivative branch uses reference rate minus measured yaw rate. The inherited integral branch has zero gain. Pitch uses the same structure in \texttt{Subsystem2}.}
+\label{fig:aero-pd-yaw}
+\end{center}
+\clearpage
+\subsection*{Question 4: feedback-linearizing baseline}
+\begin{center}
+\includegraphics[width=\linewidth,height=.75\textwidth,keepaspectratio]{aero2_fl_schema.png}
+\reportcaption{Lab 3 feedback-linearizing baseline (\texttt{lin\_feedback\_simplified\_R2021a.slx}). Its outer loops request virtual acceleration. The MATLAB Function block applies inertia, Coriolis and gravity compensation before allocating rotor commands.}
+\label{fig:aero-fl-schema}
+\end{center}
+\clearpage
+\subsection*{Question 6: laboratory wiring reference}
+\begin{center}
+\includegraphics[width=\linewidth,height=.75\textwidth,keepaspectratio]{aero2_lab2_quarc_schema.png}
+\reportcaption{Lab 2 QUARC wiring reference (\texttt{lin\_feedback\_Lars\_Matias.slx}). This model used the Lab 2 controller in the prior physical runs. The diagram identifies the interface to the AERO 2 for the Lab 3 hardware adaptation. Red placeholders mark QUARC library blocks unresolved on the export machine.}
+\label{fig:aero-quarc}
+\end{center}
+\end{landscape}

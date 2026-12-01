@@ -1,0 +1,19 @@
+\answer{(b) Output strict passivity and gain sweep}
+With \(y=x_3\), \(\dot S\le uy-R_ay^2\). This certifies output strict
+passivity. With zero initial storage, integration and Cauchy--Schwarz give
+\(R_a\|y\|_2^2\le \int_0^T uy\,\dd t\le\|u\|_2\|y\|_2\).
+The induced gain is at most \(1/R_a=0.5\) A/V.
+A sweep at 0.1 V peak from rest over 40 periods per frequency gave:
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Frequency (rad/s)&1&5&8&10.62&20&80\\
+Ratio (A/V)&0.23054&0.44859&0.48314&0.48897&0.46195&0.22654\\
+\bottomrule
+\end{tabular}
+\end{center}
+At small amplitudes the electrical impedance is
+\(L_as+R_a+K_TK_e/(Js+d_1)\).
+Near 10.62 rad/s the inductive and back-EMF reactive terms nearly cancel.
+The positive real part of the back-EMF impedance represents mechanical
+dissipation, which keeps the peak below the armature-only bound.

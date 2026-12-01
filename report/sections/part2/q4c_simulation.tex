@@ -1,0 +1,23 @@
+\answer{(c) Simulink implementation and tracking comparison}
+With the supplied 60 s reference and \texttt{meas\_on=1}, the new block
+computes \(\tau=\Gamma^{-1}(v+g)\) with \(v=-K_pe-K_d\dot e\).
+The original computes \(\Gamma^{-1}(M\nu+c_q+g)\).
+Figures~\ref{fig:aero-pd-schema} and~\ref{fig:aero-fl-schema} show the two complete simulation models. The comparison uses measured angle minus the actual reference, with zero
+integral gain for PD and the original PID for feedback linearization.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Controller & Yaw RMS & Pitch RMS & Yaw peak & Pitch peak\\
+\midrule
+Feedback linearization & 0.008345 & 0.005430 & 0.036771 & 0.020133\\
+PD plus gravity        & 0.007736 & 0.005777 & 0.034949 & 0.021227\\
+\bottomrule
+\end{tabular}
+\end{center}
+All errors are in rad. Both nominal controllers stayed below the voltage limit.
+PD reduced yaw RMS by about 7\% and increased pitch RMS by about 6\%.
+\begin{center}
+\includegraphics[width=.78\linewidth]{part2_tracking_errors.png}
+\reportcaption{Yaw and pitch tracking errors for the course reference with measured-angle feedback.}
+\label{fig:part2-tracking-errors}
+\end{center}

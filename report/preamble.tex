@@ -1,0 +1,23 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,pdflscape}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcounter{reportfigure}
+\newcommand{\reportcaption}[1]{%
+  \refstepcounter{reportfigure}\par{\small Figure~\thereportfigure: #1\par}}
+\newcommand{\answer}[1]{\par\smallskip\textbf{#1}\enspace}
+\newcommand{\responseprompt}[1]{\textit{Response pending. #1}\par}
+\newcommand{\reportnumbering}[1]{%
+  \setcounter{equation}{0}%
+  \setcounter{reportfigure}{0}%
+  \renewcommand{\theequation}{#1.\arabic{equation}}%
+  \renewcommand{\thereportfigure}{#1.\arabic{reportfigure}}}
+\graphicspath{{images/}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\RMS}{\mathrm{RMS}}
