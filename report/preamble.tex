@@ -1,13 +1,23 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=24mm]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,pdflscape}
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,pdflscape}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcounter{reportfigure}
+\newcommand{\reportcaption}[1]{%
+  \refstepcounter{reportfigure}\par{\small Figure~\thereportfigure: #1\par}}
+\newcommand{\answer}[1]{\par\smallskip\textbf{#1}\enspace}
+\newcommand{\responseprompt}[1]{\textit{Response pending. #1}\par}
+\newcommand{\reportnumbering}[1]{%
+  \setcounter{equation}{0}%
+  \setcounter{reportfigure}{0}%
+  \renewcommand{\theequation}{#1.\arabic{equation}}%
+  \renewcommand{\thereportfigure}{#1.\arabic{reportfigure}}}
+\graphicspath{{images/}}
 \newcommand{\dd}{\mathrm{d}}
 \newcommand{\RMS}{\mathrm{RMS}}
-\title{Automatic Control III\\Lab 3: Dissipativity and Passivity}
-\author{Matías García}
-\date{November 2026}
-
-\newcommand{\reportpart}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
-\newcommand{\question}[1]{\subsection*{#1}\addcontentsline{toc}{subsection}{#1}}
-\newcommand{\answersection}[1]{\subsubsection*{#1}\addcontentsline{toc}{subsubsection}{#1}}
-\newcommand{\responseprompt}[1]{\noindent\textit{Response pending. #1}\par}

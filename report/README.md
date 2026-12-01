@@ -1,15 +1,15 @@
 # Lab 3 report
 
 [Open the compiled report](lab3_report.pdf). The source uses the Lab 2
-approach of one master LaTeX document and separate content files. Open
+format: a compact title and author line, Part I and Part II divisions, run-in bold answer labels, and part-specific equation and figure numbering. The individual answers remain in separate files. Open
 [main.tex](main.tex) as the root document in your LaTeX editor.
 
 ## Where to write
 
 | Location | Content |
 | --- | --- |
-| [main.tex](main.tex) | Table of contents, question headings, and the order of included files |
-| [preamble.tex](preamble.tex) | Document style, title, author line, and shared macros |
+| [main.tex](main.tex) | Title block, Part I and Part II headings, question headings, and the order of included files |
+| [preamble.tex](preamble.tex) | Document style, numbering, and shared macros |
 | [sections/part1/](sections/part1/) | Q1 model setup and separate files for Q1(a–d), plus optional Q2 |
 | [sections/part2/](sections/part2/) | Separate files for Q3(a–b), Q4(a–d), Q5(a–b), and Q6 procedure, results, discussion, and optional comparison |
 | [Q6 hardware results](sections/part2/q6_hardware_results.tex) | Response areas for the three required bench stages |
@@ -55,7 +55,7 @@ To regenerate the tracking figure, run \`setup_project; part2_aero2\` from the
 MATLAB repository root and export \`layout\` to
 \`report/images/part2_tracking_errors.png\`.
 
-Appendix A includes direct Simulink exports of the DC motor, the Lab 3 PD yaw
-loop, and the two Lab 3 simulation models. The Lab 2 QUARC diagram comes from
+Appendix A contains the DC motor export. Appendix B contains the PD yaw
+loop, both Lab 3 AERO 2 simulation models, and the QUARC wiring reference. The Lab 2 QUARC diagram comes from
 the [model used in the earlier lab session](https://github.com/MatiasGarciaGutierrez/control-iii-aero2-lab/blob/a898f4f3f239a150ff195541e73c3f83bba4f257/real_hardware/lin_feedback_Lars_Matias.slx).
 It is included as a hardware wiring reference for Lab 3.

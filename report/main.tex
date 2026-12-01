@@ -1,53 +1,52 @@
 \input{preamble}
 \begin{document}
-\maketitle
-\tableofcontents
-\clearpage
+\begin{center}
+{\Large\bfseries Automatic Control III --- Laboratory 3}\\[2pt]
+{\normalsize Matías García \qquad Lars Snoeijink}
+\end{center}
 
-\reportpart{Part I. DC motor with aerodynamic drag}
-\question{Q1. DC motor model and passivity}
+\part*{Part I --- Theoretical activity}
+\reportnumbering{I}
+\section*{Question 1 --- DC motor model and passivity}
 \input{sections/part1/q1_model}
-
 \input{sections/part1/q1a_energy}
-
 \input{sections/part1/q1b_gain}
-
 \input{sections/part1/q1c_current_feedback}
-
 \input{sections/part1/q1d_speed_passivity}
 
-\question{Q2. Optional feedback linearization}
+\clearpage
+\section*{Question 2 --- Feedback linearization (optional)}
 \input{sections/part1/q2_feedback_linearization}
 
-\reportpart{Part II. Quanser AERO 2}
-\question{Q3. Passivity in error coordinates}
+\clearpage
+\part*{Part II --- Quanser AERO 2}
+\reportnumbering{II}
+\section*{Question 3 --- Passivity in error coordinates}
 \input{sections/part2/q3a_mechanical_model}
-
 \input{sections/part2/q3b_storage}
 
-\question{Q4. PD plus gravity compensation}
+\clearpage
+\section*{Question 4 --- PD plus gravity compensation}
 \input{sections/part2/q4a_stability}
-
 \input{sections/part2/q4b_gains}
-
 \input{sections/part2/q4c_simulation}
-
 \input{sections/part2/q4d_moving_reference}
 
-\question{Q5. Optional damping and integral action}
+\clearpage
+\section*{Question 5 --- Damping and integral action (optional)}
 \input{sections/part2/q5a_damping_sweep}
-
 \input{sections/part2/q5b_integral_action}
 
-\question{Q6. Experimental validation}
+\clearpage
+\section*{Question 6 --- Experimental validation}
 \input{sections/part2/q6a_procedure}
 \input{sections/part2/q6_hardware_results}
-
 \input{sections/part2/q6b_hardware_discussion}
-
 \input{sections/part2/q6_optional_comparison}
 
 \clearpage
-\appendix
-\input{appendices/simulink_diagrams}
+\input{appendices/part1_diagrams}
+
+\clearpage
+\input{appendices/part2_diagrams}
 \end{document}
