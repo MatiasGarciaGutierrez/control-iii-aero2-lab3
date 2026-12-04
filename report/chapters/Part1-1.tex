@@ -1,0 +1,466 @@
+\subsection*{1. DC motor: model and simulation set-up}
+
+\paragraph{State-space model.}
+The motor equations are
+\begin{align*}
+J\dot\omega &= K_T i_a - d_1\omega - d_2\omega|\omega|,\\
+L_a\dot i_a &= -R_a i_a - K_e\omega + u .
+\end{align*}
+With the state \(x_1=\theta\), \(x_2=\dot\theta=\omega\), \(x_3=i_a\) we have
+\(\dot x_1 = x_2\), and the two equations become
+\begin{align*}
+J\dot x_2 &= K_T x_3 - d_1x_2 - d_2x_2|x_2|,\\
+L_a\dot x_3 &= -R_a x_3 - K_e x_2 + u .
+\end{align*}
+The input \(u\) enters only the current equation, so the model is input affine,
+\(\dot x = f(x)+g(x)u\), with
+\begin{equation*}
+f(x)=\begin{bmatrix}
+x_2\\[2pt]
+\dfrac{K_Tx_3-d_1x_2-d_2x_2|x_2|}{J}\\[8pt]
+\dfrac{-R_ax_3-K_ex_2}{L_a}
+\end{bmatrix},
+\qquad
+g(x)=\begin{bmatrix}0\\0\\ 1/L_a\end{bmatrix}.
+\end{equation*}
+The parameters are \(J=0.01\) kg\,m\(^2\), \(K_T=0.2\) N\,m/A,
+\(K_e=0.2\) V\,s/rad, \(R_a=2.0\) \(\Omega\), \(L_a=0.05\) H,
+\(d_1=0.01\) N\,m\,s/rad and \(d_2=0.005\) N\,m\,s\(^2\)/rad\(^2\).
+
+\paragraph{Simulink model.}
+The Simulink model (Figure~\ref{fig:dc-motor-schema}) integrates exactly this
+vector field. A MATLAB Function block evaluates \(f(x)+g(x)u\), an Integrator
+with initial condition \(x_0\) returns \(x\), and the input is
+\(u=A\sin(\omega t)-k\,x_3\). The sine source is used in 1(b) (with \(k=0\))
+and the gain \(-k\) in 1(c) (with \(A=0\)).
+
+\subsection*{1(a) Energy balance}
+
+\paragraph{Storage function.}
+Take the kinetic energy of the rotor plus the magnetic energy of the armature
+inductance,
+\begin{equation*}
+S(x)=\tfrac12 J x_2^2+\tfrac12 L_a x_3^2 .
+\end{equation*}
+\(S\) does not depend on \(x_1\), so only \(x_2\) and \(x_3\) contribute to its
+derivative:
+\begin{align*}
+\dot S
+&= \frac{\partial S}{\partial x_2}\dot x_2+\frac{\partial S}{\partial x_3}\dot x_3
+ = J x_2\dot x_2 + L_a x_3\dot x_3 .
+\end{align*}
+Now substitute the two state equations, \(J\dot x_2\) and \(L_a\dot x_3\), term
+by term:
+\begin{align*}
+J x_2\dot x_2 &= x_2\bigl(K_Tx_3-d_1x_2-d_2x_2|x_2|\bigr)
+  = K_T x_2x_3 - d_1x_2^2 - d_2x_2^2|x_2|,\\
+L_a x_3\dot x_3 &= x_3\bigl(-R_ax_3-K_ex_2+u\bigr)
+  = -R_a x_3^2 - K_e x_2x_3 + u x_3 .
+\end{align*}
+Adding both lines and collecting the two cross terms \(x_2x_3\):
+\begin{align*}
+\dot S &= u x_3 + (K_T-K_e)\,x_2x_3 - R_a x_3^2 - d_1x_2^2 - d_2|x_2|x_2^2 .
+\end{align*}
+With \(K_T=K_e=0.2\) the cross term vanishes, and
+\begin{equation*}
+\boxed{\;\dot S = u x_3 - R_a x_3^2 - d_1x_2^2 - d_2|x_2|x_2^2\;}
+\end{equation*}
+which is the expression asked for. Each term is a power (W):
+\(ux_3=u\,i_a\) is the electrical power supplied by the source,
+\(R_ax_3^2\) is the Joule heat in the armature, and \(d_1x_2^2\) and
+\(d_2|x_2|x_2^2\) are the power lost to viscous and aerodynamic drag.
+
+\paragraph{Which physical property of the motor lets the \(K_T\) and \(K_e\) terms cancel?}
+The cross term \(\Delta P=(K_T-K_e)\,\omega\, i_a\) is the net power exchanged
+between the electrical and the mechanical domain. \(K_T i_a\,\omega\) is the
+mechanical power delivered by the motor torque, and \(K_e\omega\, i_a\) is the
+electrical power absorbed by the back-EMF. The electromechanical conversion is
+lossless: the motor is an ideal, power-conserving transducer, so the power the
+back-EMF takes from the circuit is exactly the power the torque gives to the
+rotor. In consistent SI units this means \(K_T=K_e\) (N\,m/A \(=\) V\,s/rad).
+This is a physical law of the converter, and it is also the modelling
+idealisation that every loss is lumped elsewhere: the Joule heat in \(R_a\)
+(\(R_ai_a^2\)) and the viscous and aerodynamic drag in \(d_1,d_2\)
+(\(d_1\omega^2+d_2|\omega|\omega^2\)).
+
+\subsection*{1(b) Output strict passivity and \(L_2\) gain of \(u\mapsto y=x_3\)}
+
+\paragraph{Definition used.}
+A system is output strictly passive (OSP) if there is a storage \(S\ge0\) with
+\(S(0)=0\) such that
+\begin{equation*}
+u\,y \;\ge\; \dot S + y\,\rho(y),\qquad y\,\rho(y)>0 \ \text{for } y\neq0 .
+\end{equation*}
+
+\paragraph{Conclude that \(u\mapsto y=x_3\) is output strictly passive.}
+With \(y=x_3\) the result of 1(a) reads
+\begin{equation*}
+\dot S = u y - R_a y^2 - d_1x_2^2 - d_2|x_2|x_2^2 .
+\end{equation*}
+Since \(d_1>0\), \(d_2>0\) and \(|x_2|\ge0\), the two drag terms are
+non-positive, \(-d_1x_2^2-d_2|x_2|x_2^2\le0\). Dropping them gives
+\begin{equation*}
+\dot S \le u y - R_a y^2
+\qquad\Longleftrightarrow\qquad
+u y \ge \dot S + R_a y^2 .
+\end{equation*}
+In words: the power put in is at least the power stored plus the power burned
+in \(R_a\). This is the OSP inequality with \(\rho(y)=R_a y=\delta y\),
+\(\delta=R_a=2.0\ \Omega>0\), and \(S\ge0\), \(S(0)=0\) hold. The map
+\(u\mapsto x_3\) is therefore output strictly passive.
+
+\paragraph{\(L_2\) norm and \(L_2\) gain.}
+The (truncated) \(L_2\) norm of a signal is its total energy,
+\begin{equation*}
+\|u\|_{L_2,T}=\Bigl(\int_0^T u^2\,\dd t\Bigr)^{1/2},
+\end{equation*}
+and the \(L_2\) gain is the worst-case amplification of that energy: \(\gamma\)
+is an upper bound if \(\|y\|_{L_2,T}\le\gamma\|u\|_{L_2,T}\) for every input and
+every \(T\) when the system starts at rest, that is,
+\(\int_0^T y^2\,\dd t\le\gamma^2\int_0^T u^2\,\dd t\).
+A sufficient condition is a storage \(\tilde S\ge0\) with
+\begin{equation*}
+\dot{\tilde S}\le \gamma^2u^2-y^2 .
+\end{equation*}
+Integrating it from \(0\) to \(T\) with \(\tilde S(x(0))=0\) gives
+\(\tilde S(x(T))\le\gamma^2\int_0^Tu^2\,\dd t-\int_0^Ty^2\,\dd t\), and because
+\(\tilde S(x(T))\ge0\) the right-hand side is non-negative, which is the bound.
+
+\paragraph{Upper bound for the \(L_2\) gain.}
+Start from \(\dot S\le uy-R_ay^2\) and bound the product \(uy\) with a
+completed square:
+\begin{align*}
+0\le (u-R_ay)^2 &= u^2 - 2R_a\,uy + R_a^2y^2
+\quad\Longrightarrow\quad
+uy \le \frac{u^2}{2R_a}+\frac{R_a}{2}y^2 .
+\end{align*}
+Insert this in the passivity inequality:
+\begin{align*}
+\dot S \le uy - R_ay^2
+\le \frac{u^2}{2R_a}+\frac{R_a}{2}y^2 - R_ay^2
+= \frac{u^2}{2R_a}-\frac{R_a}{2}y^2 .
+\end{align*}
+Multiply by \(2/R_a>0\) and define \(\tilde S=(2/R_a)S\ge0\):
+\begin{equation*}
+\dot{\tilde S}\le \frac{1}{R_a^2}u^2-y^2 .
+\end{equation*}
+This is the sufficient condition with \(\gamma^2=1/R_a^2\), so
+\begin{equation*}
+\boxed{\;\gamma = \frac{1}{R_a}=0.5\ \text{A/V}\;}
+\end{equation*}
+is an upper bound for the \(L_2\) gain of \(u\mapsto x_3\), for every amplitude
+(the nonlinear drag was only dropped, never linearised).
+
+\paragraph{What the frequency response predicts.}
+For a small amplitude the motor stays near rest. The term \(d_2x_2|x_2|\) has
+derivative \(2d_2|x_2|=0\) at \(x_2=0\), so it drops out of the linearisation,
+and the Laplace transforms of the remaining equations are
+\begin{align*}
+(Js+d_1)X_2 &= K_T X_3, \\
+(L_as+R_a)X_3 &= -K_eX_2+U .
+\end{align*}
+Eliminating \(X_2=K_TX_3/(Js+d_1)\) from the second equation gives
+\begin{equation*}
+G(s)=\frac{X_3(s)}{U(s)}=\frac{Js+d_1}{(L_as+R_a)(Js+d_1)+K_TK_e}
+=\frac{0.01s+0.01}{0.0005s^2+0.0205s+0.06}
+=\frac{20(s+1)}{s^2+41s+120},
+\end{equation*}
+with poles at \(-3.17\) and \(-37.83\) rad/s. For \(u=A\sin\omega t\) the
+steady-state current is \(y_{ss}=A|G(j\omega)|\sin(\omega t+\angle G(j\omega))\),
+so over a long horizon \(\|y\|_{L_2}/\|u\|_{L_2}\to|G(j\omega)|\). The largest
+ratio a sine can produce is the peak of \(|G(j\omega)|\), i.e.\ the
+\(H_\infty\) norm \(\|G\|_{H_\infty}\).
+
+It is easier to look at the electrical impedance seen by the source,
+\begin{align*}
+Z(j\omega)=\frac{1}{G(j\omega)}
+&= R_a + j\omega L_a + \frac{K_TK_e}{d_1+j\omega J}
+ = R_a + j\omega L_a + \frac{K_TK_e\,(d_1-j\omega J)}{d_1^2+J^2\omega^2},
+\end{align*}
+so that
+\begin{align*}
+\operatorname{Re}Z(j\omega) &= R_a + \frac{K_TK_e\,d_1}{d_1^2+J^2\omega^2},
+&
+\operatorname{Im}Z(j\omega) &= \omega L_a - \frac{K_TK_e\,J\omega}{d_1^2+J^2\omega^2}.
+\end{align*}
+Seen from the circuit, the rotor behaves like a ``motional capacitance''
+\(C_m=J/(K_TK_e)=0.25\) F in parallel with a ``motional resistance''
+\(R_m=K_TK_e/d_1=4\ \Omega\). Because \(d_1>0\), the real part is larger than
+\(R_a\) at every frequency, hence
+\begin{equation*}
+|G(j\omega)|=\frac{1}{|Z(j\omega)|}\le\frac{1}{\operatorname{Re}Z(j\omega)}<\frac1{R_a}
+\qquad\text{for all }\omega .
+\end{equation*}
+The inductive reactance and the motional (capacitive) reactance cancel,
+\(\operatorname{Im}Z=0\), when \(L_a(d_1^2+J^2\omega^2)=K_TK_eJ\), i.e.\ at
+\begin{equation*}
+\omega_0=\frac{1}{J}\sqrt{\frac{K_TK_eJ}{L_a}-d_1^2}=8.888\ \text{rad/s}.
+\end{equation*}
+At \(\omega_0\) the denominator equals \(K_TK_eJ/L_a\), so
+\(\operatorname{Re}Z(j\omega_0)=R_a+d_1L_a/J=2.05\ \Omega\) and
+\(|G(j\omega_0)|=1/2.05=0.48780\) A/V. The maximum of \(|G|\) lies a little
+higher, at \(\omega=10.62\) rad/s, with \(|G|=0.48990\) A/V
+(\(Z=2.0351+0.1579j\ \Omega\)): above \(\omega_0\) the real part keeps
+decreasing faster than the small reactance grows. MATLAB's
+\(\|G\|_{H_\infty}\) gives the same value. Without mechanical damping
+(\(d_1=0\)), \(\operatorname{Re}Z=R_a\) exactly and \(\operatorname{Im}Z=0\) at
+the electromechanical resonance \(\sqrt{K_TK_e/(JL_a)}=8.944\) rad/s. There the
+bound \(1/R_a\) would be reached exactly, since the whole source voltage then
+drops across \(R_a\).
+
+\paragraph{Numerical verification.}
+The Simulink model was driven by \(u=A\sin\omega t\) with \(A=0.1\) V, from
+rest, for 40 periods at each frequency, and the ratio
+\(\bigl(\int y^2\dd t/\int u^2\dd t\bigr)^{1/2}\) was computed with the
+trapezoidal rule. To separate the causes of the gap, the same input was also
+applied to the linear \(G(s)\) over the same horizon (\texttt{lsim}).
+Table~\ref{tab:part1-l2} and Figure~\ref{fig:part1-l2} show the results. Every
+ratio stays below \(1/R_a=0.5\) A/V, and the simulated points lie on the
+\(|G(j\omega)|\) curve. Figure~\ref{fig:part1-sine} shows the run at the peak
+frequency: after a short transient the current is almost in phase with the
+voltage (\(\angle G=-4.4^\circ\)), with amplitude \(\approx0.049\) A.
+
+\begin{table}[!ht]
+\centering
+\caption{\(L_2\)-gain ratio of \(u\mapsto x_3\), \(A=0.1\) V, 40 periods from rest.}
+\label{tab:part1-l2}
+\begin{tabular}{@{}rccc@{}}
+\toprule
+\(\omega\) (rad/s) & simulated, nonlinear (A/V) & linear \(G\), same horizon (A/V) & \(|G(j\omega)|\) (A/V)\\
+\midrule
+0.5   & 0.19546 & 0.18402 & 0.18405\\
+1     & 0.23054 & 0.22456 & 0.22472\\
+3     & 0.37825 & 0.38092 & 0.38173\\
+5     & 0.44859 & 0.45043 & 0.45136\\
+8     & 0.48314 & 0.48383 & 0.48459\\
+8.888 & 0.48657 & 0.48710 & 0.48780\\
+10    & 0.48864 & 0.48902 & 0.48966\\
+10.62 & \textbf{0.48897} & 0.48929 & \textbf{0.48990}\\
+12    & 0.48816 & 0.48838 & 0.48891\\
+15    & 0.48141 & 0.48151 & 0.48191\\
+20    & 0.46195 & 0.46199 & 0.46221\\
+40    & 0.36251 & 0.36251 & 0.36226\\
+80    & 0.22654 & 0.22653 & 0.22585\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.85\linewidth]{images/part1_l2_gain.png}
+\caption{Simulated ratio \(\|x_3\|_{L_2}/\|u\|_{L_2}\) (markers) on top of the
+rest linearisation \(|G(j\omega)|\) and the passivity bound \(1/R_a\). Dotted
+lines: \(\operatorname{Im}Z=0\) at \(\omega_0=8.89\) rad/s and the peak of
+\(|G|\) at 10.62 rad/s.}
+\label{fig:part1-l2}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.8\linewidth]{images/part1_sine_peak.png}
+\caption{Input \(u=0.1\sin(10.62\,t)\) V and output \(y=x_3\) from rest (first
+3 s of the 40-period run).}
+\label{fig:part1-sine}
+\end{figure}
+
+\paragraph{For which frequency is the bound almost reached?}
+Near \(\omega\approx10.6\) rad/s. The largest simulated ratio is 0.48897 A/V
+at 10.62 rad/s, which is 97.8\,\% of \(1/R_a\). It lies just above
+\(\omega_0=8.89\) rad/s, where the inductive reactance of \(L_a\) and the
+motional reactance of the rotor cancel. This is the electromechanical
+resonance of the motor.
+
+\paragraph{Why is it not reached exactly?}
+The bound \(1/R_a\) would be attained only if all the supplied power went into
+\(R_a\). Three effects prevent this, and the table separates them at
+10.62 rad/s:
+\begin{itemize}
+\item \emph{Mechanical damping \(d_1\).} It adds the motional resistance to
+  \(\operatorname{Re}Z\), so \(|G(j\omega)|<1/R_a\) at every frequency. Even
+  the steady-state peak is only \(0.48990\) A/V. In the proof this is the term
+  \(-d_1x_2^2\) that was dropped. It cannot vanish, because the back-EMF that
+  cancels the inductive voltage requires the rotor to move. The inductance
+  \(L_a\) is not a reason: it only stores energy, and its reactance is
+  cancelled at resonance.
+\item \emph{Finite horizon from rest.} The transient and the energy left in
+  \(S(x(T))\ge0\) lower the linear ratio to \(0.48929\).
+\item \emph{Aerodynamic drag \(d_2\).} At the finite amplitude
+  (\(|x_2|\approx0.09\) rad/s) it removes a little more power, giving the
+  simulated \(0.48897\). At low frequency \(d_2\) has the opposite effect: the
+  current then mainly supplies the drag torque, and extra drag raises it
+  (0.19546 against 0.18402 at 0.5 rad/s), but always far below the bound.
+\end{itemize}
+Finally, the completed square \((u-R_ay)^2\ge0\) is tight only when
+\(u=R_ay\) at every instant. That is exactly the resonance condition
+\(Z=R_a\), which needs \(d_1=0\).
+
+\subsection*{1(c) Current feedback \(u=-ky\)}
+
+\paragraph{Closed-loop storage derivative.}
+With \(u=-kx_3\), \(k>0\), the input term in \(\dot S\) becomes
+\(ux_3=-kx_3^2\), and
+\begin{align*}
+\dot S &= -kx_3^2 - R_ax_3^2 - d_1x_2^2 - d_2|x_2|x_2^2
+ = -(R_a+k)\,x_3^2 - d_1x_2^2 - d_2|x_2|x_2^2 \;\le\; 0 .
+\end{align*}
+The closed loop is
+\begin{align*}
+\dot x_1 &= x_2,\\
+J\dot x_2 &= K_Tx_3-d_1x_2-d_2x_2|x_2|,\\
+L_a\dot x_3 &= -(R_a+k)\,x_3-K_ex_2 .
+\end{align*}
+
+\paragraph{Prove that \((x_2,x_3)\to0\) using zero-state detectability.}
+The angle \(x_1\) does not appear in the equations for \(\dot x_2\) and
+\(\dot x_3\), so the pair \(z=(x_2,x_3)\) is an autonomous subsystem. In \(z\)
+the storage \(S(z)=\tfrac12Jx_2^2+\tfrac12L_ax_3^2\) is positive definite and
+radially unbounded. Zero-state detectability asks which solutions can keep the
+output identically zero (with \(u=0\)):
+\begin{align*}
+y=x_3\equiv0
+\;\Longrightarrow\; \dot x_3\equiv0
+\;\Longrightarrow\; L_a\dot x_3 = -R_a\cdot0 - K_ex_2 + 0 = -K_ex_2 \equiv 0
+\;\Longrightarrow\; x_2\equiv0 \quad(K_e\neq0).
+\end{align*}
+The only solution of the \(z\)-subsystem that stays in \(\{y=0\}\) is
+\(z\equiv0\), so the subsystem is zero-state observable, hence detectable.
+Since \(\dot S\le-(R_a+k)\,y^2\le0\), every trajectory of \(z\) is bounded
+(\(S(z(t))\le S(z(0))\)). By LaSalle's invariance principle it converges to the
+largest invariant set inside \(\{\dot S=0\}\subseteq\{x_3=0\}\), which is
+\(\{z=0\}\). Hence \((x_2,x_3)\to0\) globally, for every \(k>0\). This argument
+uses only the output dissipation \((R_a+k)y^2\). It would also hold with
+\(d_1=d_2=0\).
+
+With \(d_1>0\) the convergence is even exponential. Drop the \(d_2\) term (it
+only helps) and compare each remaining term with its part of \(S\):
+\begin{align*}
+\dot S \le -d_1x_2^2-(R_a+k)x_3^2
+&= -\frac{2d_1}{J}\Bigl(\tfrac12Jx_2^2\Bigr)-\frac{2(R_a+k)}{L_a}\Bigl(\tfrac12L_ax_3^2\Bigr)
+\le -2\min\Bigl(\frac{d_1}{J},\frac{R_a+k}{L_a}\Bigr)S .
+\end{align*}
+With \(d_1/J=1\) s\(^{-1}\) and \((R_a+k)/L_a=80\) s\(^{-1}\) (for \(k=2\)) this
+gives \(S(t)\le S(0)e^{-2t}\), and since \(\tfrac12Jx_2^2\le S\),
+\(|x_2(t)|\le\sqrt{2S(0)/J}\,e^{-t}\).
+
+\paragraph{What does this tell us about \(x_1=\theta\)?}
+Nothing forces \(x_1\) to zero. \(S\) does not contain \(x_1\), so it is only
+positive semidefinite in \(x\), and the full state is not zero-state
+detectable: every point \((c,0,0)\) gives \(y\equiv0\) and is an equilibrium of
+the closed loop. There is a continuum of equilibria. The argument proves only
+that \(x\) approaches the set \(\{x_2=x_3=0\}\). The angle itself is
+\begin{equation*}
+x_1(t)=x_1(0)+\int_0^t x_2(\tau)\,\dd\tau ,
+\end{equation*}
+and because \(|x_2|\le\sqrt{2S(0)/J}\,e^{-t}\) is integrable, \(x_1\) converges
+to a finite limit \(x_1^\infty\) with
+\(|x_1^\infty-x_1(0)|\le\sqrt{2S(0)/J}=20\) rad for the initial state below.
+The limit depends on the initial condition (and on the parameters). The motor
+stops wherever its momentum runs out.
+
+\paragraph{Simulation from \(x(0)=(0,20,0)\) with \(k=2\) V/A.}
+Figure~\ref{fig:part1-cl} shows the states and \(S(x)\). The speed and current
+decay to zero within about 2 s. At rest the linearised closed loop has poles at
+\(-2.03\) and \(-78.97\) rad/s, so \(S\) decays faster than the guaranteed
+\(e^{-2t}\). The angle settles at
+\begin{equation*}
+x_1(20\ \text{s}) = 3.56003\ \text{rad}.
+\end{equation*}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.85\linewidth]{images/part1_current_feedback_states.png}
+\caption{Current feedback \(u=-2x_3\) from \(x(0)=(0,20,0)\): states
+\(x_1,x_2,x_3\) and storage \(S(x)\) (log scale) with the guaranteed decay
+\(S(x_0)e^{-2t}\). Dotted: the same run with \(d_2=0\).}
+\label{fig:part1-cl}
+\end{figure}
+
+\paragraph{Explain the final value of \(x_1\).}
+Integrate both closed-loop equations from \(0\) to \(\infty\), using
+\(x_2(\infty)=x_3(\infty)=0\), \(x_1(0)=0\), \(x_3(0)=0\) and
+\(\int_0^\infty x_2\,\dd t=x_1^\infty\):
+\begin{align*}
+J\bigl(0-x_2(0)\bigr) &= K_T\!\int_0^\infty\! x_3\,\dd t - d_1x_1^\infty - d_2\!\int_0^\infty\! x_2|x_2|\,\dd t,\\
+L_a(0-0) &= -(R_a+k)\int_0^\infty x_3\,\dd t - K_ex_1^\infty .
+\end{align*}
+The second line gives \(\int_0^\infty x_3\,\dd t=-K_ex_1^\infty/(R_a+k)\).
+Substituting this into the first line and solving for \(x_1^\infty\):
+\begin{equation*}
+\boxed{\;x_1^\infty=\frac{Jx_2(0)-d_2\int_0^\infty x_2|x_2|\,\dd t}{d_1+\dfrac{K_TK_e}{R_a+k}}\;}
+\end{equation*}
+This is an angular-momentum balance. The initial momentum
+\(Jx_2(0)=0.2\) N\,m\,s is removed by three angular impulses. Viscous drag and
+the back-EMF together act as a viscous brake. The back-EMF current through the
+total resistance \(R_a+k\) gives a damping coefficient
+\(K_TK_e/(R_a+k)=0.01\) N\,m\,s/rad, so the brake coefficient is
+\(d_1+K_TK_e/(R_a+k)=0.02\) N\,m\,s/rad, and its impulse is proportional to
+the distance travelled. The aerodynamic drag takes the rest.
+\begin{itemize}
+\item Without \(d_2\): \(x_1^\infty=0.2/0.02=10\) rad exactly (simulation with
+  \(d_2=0\): 10.00000 rad).
+\item With \(d_2\): the simulation gives
+  \(\int_0^\infty x_2|x_2|\,\dd t=25.760\) rad\(^2\)/s, so
+  \(d_2\int x_2|x_2|\,\dd t=0.1288\) N\,m\,s and
+  \(x_1^\infty=(0.2-0.1288)/0.02=3.560\) rad. With all digits the balance gives
+  3.56002 rad, against 3.56003 rad simulated. As a check, the simulated
+  \(\int x_3\,\dd t=-0.17800\) A\,s equals \(-K_ex_1^\infty/(R_a+k)\).
+\end{itemize}
+The aerodynamic drag removes 64\,\% of the initial momentum. At 20 rad/s it is
+the dominant loss: \(d_2x_2^2=2\) N\,m against \(d_1x_2=0.2\) N\,m. That is why
+the motor stops after 3.56 rad instead of 10 rad.
+
+\subsection*{1(d) Is the map \(u\mapsto\omega=x_2\) passive?}
+
+\paragraph{Relative degree.}
+Take \(y=h(x)=x_2\). Its first derivative does not contain \(u\),
+\begin{equation*}
+\dot y=\dot x_2=\frac{K_Tx_3-d_1x_2-d_2x_2|x_2|}{J}
+\qquad\bigl(L_gh=\tfrac{\partial h}{\partial x}g=0\bigr),
+\end{equation*}
+but its second derivative does, through \(\dot x_3\):
+\begin{equation*}
+\ddot y=\frac{K_T}{J}\dot x_3-\frac{d_1+2d_2|x_2|}{J}\dot x_2
+=\frac{K_T}{JL_a}\,u+\frac{K_T}{JL_a}\bigl(-R_ax_3-K_ex_2\bigr)-\frac{d_1+2d_2|x_2|}{J}\dot x_2 .
+\end{equation*}
+The coefficient of \(u\) is \(L_gL_fh=K_T/(JL_a)=400\neq0\) everywhere, so the
+relative degree is 2.
+
+\paragraph{Answer: no, it is not passive.}
+A passive system with a \(C^1\) storage must have relative degree 0 or 1. Here
+is why for this motor. Passivity \(\dot S\le uy\) for every \(u\) means
+\(L_fS+(L_gS)\,u\le h\,u\) for all \(u\). The left side is affine in \(u\), so
+the coefficients of \(u\) must match, \(L_gS=h\):
+\begin{equation*}
+\frac{1}{L_a}\frac{\partial S}{\partial x_3}=x_2
+\;\Longrightarrow\;
+S(x)=L_a\,x_2x_3+\varphi(x_1,x_2).
+\end{equation*}
+For any fixed \(x_2\neq0\), this \(S\) is linear in \(x_3\) and goes to
+\(-\infty\) as \(x_3\to-\operatorname{sign}(x_2)\,\infty\). This contradicts
+\(S\ge0\), so no storage exists. The voltage reaches the speed only through
+two integrations (current, then speed), so the speed cannot respond to \(u\)
+the way a passive output must. Compare with \(y=x_3\): the same condition gives
+\(\partial S/\partial x_3=L_ax_3\), i.e.\ \(S=\tfrac12L_ax_3^2+\varphi(x_1,x_2)\),
+which is exactly the form used in 1(a).
+
+The rest linearisation confirms this. Replacing \(X_3\) by \(X_2\),
+\begin{align*}
+G_\omega(s)&=\frac{X_2(s)}{U(s)}=\frac{K_T}{(Js+d_1)(L_as+R_a)+K_TK_e}
+=\frac{0.2}{0.0005s^2+0.0205s+0.06}\\
+&=\frac{400}{s^2+41s+120},\\
+\operatorname{Re}G_\omega(j\omega)&=\frac{400\,(120-\omega^2)}{(120-\omega^2)^2+(41\omega)^2}.
+\end{align*}
+The real part is negative for \(\omega>\sqrt{120}=10.95\) rad/s (minimum
+\(-0.155\) at 23.9 rad/s), and the phase tends to \(-180^\circ\)
+(Figure~\ref{fig:part1-bode}). \(G_\omega\) is not positive real, whereas the
+phase of the current map \(G\) stays between \(-90^\circ\) and \(+90^\circ\).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.8\linewidth]{images/part1_bode.png}
+\caption{Bode plots of the rest linearisation: current map
+\(x_3/u=G(s)\) (relative degree 1, phase within \(\pm90^\circ\)) and speed map
+\(x_2/u=G_\omega(s)\) (relative degree 2, phase below \(-90^\circ\) for
+\(\omega>\sqrt{120}\) rad/s).}
+\label{fig:part1-bode}
+\end{figure}

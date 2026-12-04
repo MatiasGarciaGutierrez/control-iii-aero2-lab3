@@ -1,0 +1,3 @@
+when             mode run                                law  rate      wn        Kp       Kd   e_rms_y  e_rms_p    e_pk_y   e_pk_p   Vch_m  Vch_t   Vmax
+20261130_175119  sim  FBL (old): p_out 1.2, Ki 1.728     fbl  asis       -    4.3200   3.6000    0.0084   0.0055    0.0368   0.0204    1.27   1.47   11.3
+20261130_175119  sim  PD + gravity (new)                 pd   asis       -    2.5626   2.6373    0.0073   0.0061    0.0334   0.0224    1.40   1.57   12.2

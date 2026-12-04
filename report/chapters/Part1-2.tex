@@ -1,0 +1,169 @@
+\subsection*{2. Optional: feedback linearisation of the speed}
+
+The output is now the speed, \(y=x_2\), and the proposed law is
+\begin{equation*}
+u = R_ax_3 + K_ex_2 + \frac{L_a}{K_T}\Bigl(Jv + \bigl(d_1+2d_2|x_2|\bigr)\dot x_2\Bigr),
+\qquad
+\dot x_2=\frac{K_Tx_3-d_1x_2-d_2x_2|x_2|}{J},
+\end{equation*}
+with \(v\) a new input. Here \(\dot x_2\) is not measured. It is computed from
+the model with the measured \(x_2\) and \(x_3\).
+
+\paragraph{Check that \(\ddot y=v\).}
+Start from the speed equation,
+\begin{equation*}
+J\dot x_2 = K_Tx_3 - d_1x_2 - d_2\,x_2|x_2| .
+\end{equation*}
+Differentiate it once in time. The only non-obvious term is the drag. The
+function \(\phi(z)=z|z|\) equals \(z^2\) for \(z\ge0\) and \(-z^2\) for \(z<0\),
+so \(\phi'(z)=2z=2|z|\) for \(z>0\) and \(\phi'(z)=-2z=2|z|\) for \(z<0\). At
+\(z=0\), \(\phi'(0)=\lim_{h\to0}h|h|/h=0=2|0|\). Hence \(\phi\) is \(C^1\) with
+\(\phi'(z)=2|z|\) everywhere, and
+\begin{equation*}
+\frac{\dd}{\dd t}\bigl(x_2|x_2|\bigr)=2|x_2|\,\dot x_2 .
+\end{equation*}
+Therefore
+\begin{align*}
+J\ddot x_2 &= K_T\dot x_3 - d_1\dot x_2 - 2d_2|x_2|\,\dot x_2
+ = K_T\dot x_3 - \bigl(d_1+2d_2|x_2|\bigr)\dot x_2 . \tag{i}
+\end{align*}
+Next, substitute the current equation \(L_a\dot x_3=-R_ax_3-K_ex_2+u\):
+\begin{equation*}
+K_T\dot x_3=\frac{K_T}{L_a}\bigl(-R_ax_3-K_ex_2+u\bigr). \tag{ii}
+\end{equation*}
+Insert the law. Its first two terms cancel the resistive drop and the
+back-EMF:
+\begin{align*}
+-R_ax_3-K_ex_2+u
+&= -R_ax_3-K_ex_2+R_ax_3+K_ex_2+\frac{L_a}{K_T}\Bigl(Jv+\bigl(d_1+2d_2|x_2|\bigr)\dot x_2\Bigr)\\
+&= \frac{L_a}{K_T}\Bigl(Jv+\bigl(d_1+2d_2|x_2|\bigr)\dot x_2\Bigr),
+\end{align*}
+so (ii) becomes
+\begin{equation*}
+K_T\dot x_3 = \frac{K_T}{L_a}\cdot\frac{L_a}{K_T}\Bigl(Jv+\bigl(d_1+2d_2|x_2|\bigr)\dot x_2\Bigr)
+= Jv+\bigl(d_1+2d_2|x_2|\bigr)\dot x_2 .
+\end{equation*}
+Finally put this into (i). The drag-derivative terms cancel:
+\begin{equation*}
+J\ddot x_2 = Jv+\bigl(d_1+2d_2|x_2|\bigr)\dot x_2-\bigl(d_1+2d_2|x_2|\bigr)\dot x_2 = Jv
+\qquad\Longrightarrow\qquad
+\boxed{\;\ddot y=v\;}
+\end{equation*}
+
+\paragraph{Which parameters does the law need?}
+All seven model parameters, by value, plus the measurements \(x_2\) and \(x_3\):
+\begin{itemize}
+\item \(R_a\) and \(K_e\) in \(R_ax_3+K_ex_2\), which cancel the resistive drop
+  and the back-EMF;
+\item \(L_a\), \(K_T\) and \(J\) in the gain \((L_a/K_T)J\) that turns \(v\) into
+  a voltage;
+\item \(d_1\) and \(d_2\) in the drag-derivative term, and \(K_T\), \(J\),
+  \(d_1\), \(d_2\) again in the model estimate of \(\dot x_2\).
+\end{itemize}
+
+\paragraph{Which parameters appear in the certificate of Exercise 1(a)--(c)?}
+Far fewer, and mostly only through signs (Table~\ref{tab:part1-params}). \(J\)
+and \(L_a\) appear only as weights in \(S\). Any positive values give a valid
+storage, and the controller \(u=-kx_3\) does not use them. The cancellation of
+1(a) needs only \(K_T=K_e\), not their value. The dissipation needs only the
+signs \(R_a,d_1,d_2\ge0\). The \(L_2\) bound of 1(b) needs the value of
+\(R_a\) (or a lower bound on it, which gives a conservative \(\gamma\)). The
+convergence of 1(c) needs \(k>0\), \(R_a+k>0\) and \(K_e\neq0\). The controller
+itself needs only the measurement \(x_3\).
+
+\begin{table}[!ht]
+\centering
+\caption{Where each parameter enters the two designs.}
+\label{tab:part1-params}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & FBL law (Ex.\ 2) & Passivity certificate and \(u=-kx_3\) (Ex.\ 1(a)--(c))\\
+\midrule
+\(J\), \(L_a\) & exact value & weights in \(S\) only; any positive value \\
+\(K_T\), \(K_e\) & exact value & only \(K_T=K_e\); \(K_e\neq0\) for detectability\\
+\(R_a\) & exact value & sign \(R_a>0\); value only for \(\gamma=1/R_a\)\\
+\(d_1\), \(d_2\) & exact value & signs \(\ge0\); \(d_1\) value only for the decay rate\\
+measurements & \(x_2\), \(x_3\) & \(x_3\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Simulation check.}
+The law was closed with
+\(v=k_0(y_\text{ref}-y)-k_1\dot y\), where \(\dot y\) is the model estimate of
+\(\dot x_2\), \(k_0=100\) s\(^{-2}\) and \(k_1=20\) s\(^{-1}\). For a constant
+reference the error \(e=y_\text{ref}-y\) then obeys
+\(\ddot e+20\dot e+100e=0\), a double pole at \(-10\) rad/s, so the ideal
+response to a step is \(y=y_\text{ref}\bigl(1-(1+10t)e^{-10t}\bigr)\). The plant
+(nominal parameters) starts at rest and \(y_\text{ref}=10\) rad/s. Four
+controllers were tested: one with exact parameters, and three in which one
+parameter is wrong (\(d_2\) \(+30\,\%\), \(R_a\) \(+10\,\%\), \(R_a\)
+\(-10\,\%\)). Figure~\ref{fig:part1-fbl} shows the results.
+\begin{itemize}
+\item Exact parameters: the speed follows the ideal curve and settles at
+  10.0000 rad/s with \(x_3=3.0000\) A and \(u=8.000\) V. This matches the
+  steady state \(x_3=(d_1y+d_2y^2)/K_T=3\) A, \(u=R_ax_3+K_ey=8\) V.
+\item \(d_2\) \(+30\,\%\): 10.86 rad/s after 3 s (\(+8.6\,\%\)).
+\item \(R_a\) \(+10\,\%\): 15.28 rad/s (\(+53\,\%\)), with \(u=16.3\) V.
+  \(R_a\) \(-10\,\%\): 8.29 rad/s (\(-17\,\%\)).
+\end{itemize}
+The \(R_a\) cases can be explained by hand. In steady state \(\dot x_2=0\)
+(and its model estimate too, since \(d_2\) is exact), so
+\(v=k_0(y_\text{ref}-\bar y)\). The plant needs \(u=R_a\bar x_3+K_e\bar y\),
+while the controller supplies
+\(\hat R_a\bar x_3+K_e\bar y+(L_aJk_0/K_T)(y_\text{ref}-\bar y)\). Equating
+them with \(\hat R_a=(1+\varepsilon)R_a\) and \(\bar x_3=(d_1\bar y+d_2\bar y^2)/K_T\):
+\begin{equation*}
+\varepsilon R_ad_2\,\bar y^2+\bigl(\varepsilon R_ad_1-L_aJk_0\bigr)\bar y+L_aJk_0\,y_\text{ref}=0 .
+\end{equation*}
+This gives \(\bar y=15.28\) rad/s for \(\varepsilon=+0.1\) and 8.29 rad/s for
+\(\varepsilon=-0.1\), as simulated. For \(\varepsilon=+0.3\) the discriminant
+is negative: there is no equilibrium, and the speed runs away. The reason is
+that the law's only feedback acts through \(L_aJk_0/K_T=0.25\) V per rad/s of
+speed error, while a 10\,\% error in \(R_a\) mis-cancels
+\(0.2\ \Omega\times3\ \text{A}=0.6\) V. An overestimated \(R_a\) is a positive
+current feedback, i.e.\ a negative resistance. In every case \(x_1\) grows
+without bound (28.0 rad after 3 s in the nominal run).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.85\linewidth]{images/part1_fbl_check.png}
+\caption{Feedback linearisation, speed step to 10 rad/s from rest
+(\(k_0=100\), \(k_1=20\), poles \(-10,-10\)). Plant with nominal parameters;
+controller with exact parameters or one parameter in error. Dotted: ideal
+response of \(\ddot y=v\). The nominal curve lies on top of it.}
+\label{fig:part1-fbl}
+\end{figure}
+
+\paragraph{What does each design guarantee, and what does it leave open?}
+\emph{Feedback linearisation} guarantees an exact linear input--output map
+\(\ddot y=v\). Any speed dynamics can then be imposed through \(v\) (here a
+double pole at \(-10\)), including tracking with a chosen transient. It leaves
+open:
+\begin{itemize}
+\item Robustness. The guarantee holds only if all seven parameters are exact.
+  There is no margin: a 10\,\% error in \(R_a\) gives a 53\,\% speed error, and
+  30\,\% gives a run-away. Integral action would be needed.
+\item Bounds on voltage and current. Nothing in the law bounds them. The
+  \(Jv\) term scales the voltage with the demanded acceleration, and the
+  cancellation terms with the speed and current.
+\item The angle \(x_1\). With relative degree 2 in a three-state system, one
+  internal state remains. Its dynamics \(\dot x_1=y\) has a pole at zero, so
+  \(x_1\) is neither regulated nor bounded.
+\end{itemize}
+\emph{The passivity certificate with \(u=-kx_3\)} guarantees, for every
+\(k>0\) and for any parameter values with the right signs (and \(K_T=K_e\)):
+output strict passivity, the \(L_2\) bound \(\|x_3\|\le\|u\|/R_a\),
+stability, and convergence of \((x_2,x_3)\) to zero, all with a controller that
+uses no model parameter and one measurement. It leaves open:
+\begin{itemize}
+\item Performance. The rate and shape of the convergence are not chosen; they
+  follow from the plant. Increasing \(k\) does not even make it faster: the
+  electrical braking coefficient \(K_TK_e/(R_a+k)\) from 1(c) shrinks with
+  \(k\). Since the current is fast (\(L_a\) small), the slow mode is close to
+  \(-\bigl(d_1+K_TK_e/(R_a+k)\bigr)/J\): \(-2\) s\(^{-1}\) for \(k=2\) (exact
+  pole \(-2.03\)), tending to \(-d_1/J=-1\) s\(^{-1}\) as \(k\to\infty\).
+\item Tracking. It is a regulator to rest, with no reference.
+\item The angle \(x_1\), which stops wherever the momentum runs out
+  (3.56 rad in 1(c)).
+\end{itemize}

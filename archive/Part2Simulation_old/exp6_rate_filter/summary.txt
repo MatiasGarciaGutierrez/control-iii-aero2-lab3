@@ -1,0 +1,6 @@
+when             mode run                                law  rate      wn        Kp       Kd   e_rms_y  e_rms_p    e_pk_y   e_pk_p   Vch_m  Vch_t   Vmax
+20261130_174850  sim  as is: rate sensor (page figures)  pd   asis       -    2.5626   2.6373    0.0073   0.0061    0.0334   0.0224    1.40   1.57   12.2
+20261130_174850  sim  lab wiring: du/dt of the error     pd   dudt       -    2.5626   2.6373    0.0447   0.0506    0.1109   0.1543    7.04   6.99   24.0
+20261130_174850  sim  LPF2 wn = 10 (QUARC default)       pd   lpf2      10    2.5626   2.6373    0.0023   0.0027    0.0174   0.0143    0.74   1.04   12.3
+20261130_174850  sim  LPF2 wn = 20                       pd   lpf2      20    2.5626   2.6373    0.0045   0.0041    0.0215   0.0171    2.08   2.47   16.5
+20261130_174850  sim  LPF2 wn = 40                       pd   lpf2      40    2.5626   2.6373    0.0063   0.0056    0.0276   0.0199    5.06   5.41   22.1

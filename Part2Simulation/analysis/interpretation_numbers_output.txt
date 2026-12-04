@@ -1,0 +1,69 @@
+A) damping injection only.  J_theta/Kd: 0.54 s (Kd/2), 0.27 s (Kd)
+ run 1.0 (Kd = 1.32)
+   push  9.9-11.0 s: theta +0.70 -> +0.45 rad, v after -0.469 rad/s, |v|<10% after  NaN s, fitted T 3.53 s (J/T = 0.20 N m s/rad), travel in 4 s -0.81 rad; yaw step +0.005 rad, yaw change 3 s after +0.066 rad
+   push 37.3-38.0 s: theta -1.71 -> -1.25 rad, v after +0.386 rad/s, |v|<10% after  NaN s, fitted T 1.40 s (J/T = 0.51 N m s/rad), travel in 4 s +0.49 rad; yaw step +0.078 rad, yaw change 3 s after -0.014 rad
+   push 40.6-41.0 s: theta -0.76 -> -0.56 rad, v after +0.424 rad/s, |v|<10% after  NaN s, fitted T 1.82 s (J/T = 0.39 N m s/rad), travel in 4 s +0.51 rad; yaw step +0.026 rad, yaw change 3 s after -0.038 rad
+   push 42.8-43.3 s: theta -0.05 -> -0.17 rad, v after -0.385 rad/s, |v|<10% after  NaN s, fitted T 7.10 s (J/T = 0.10 N m s/rad), travel in 4 s -1.13 rad; yaw step -0.038 rad, yaw change 3 s after +0.015 rad
+   push 47.6-48.1 s: theta -1.37 -> -1.10 rad, v after +0.508 rad/s, |v|<10% after  3.2 s, fitted T 1.43 s (J/T = 0.50 N m s/rad), travel in 4 s +0.68 rad; yaw step +0.029 rad, yaw change 3 s after -0.038 rad
+ run 1.1 (Kd = 2.64)
+   push  7.8- 8.1 s: theta -0.06 -> -0.13 rad, v after -0.224 rad/s, |v|<10% after  NaN s, fitted T 3.15 s (J/T = 0.23 N m s/rad), travel in 4 s -0.24 rad; yaw step -0.017 rad, yaw change 3 s after +0.009 rad
+   push  9.3- 9.7 s: theta -0.37 -> -0.50 rad, v after -0.284 rad/s, |v|<10% after  NaN s, fitted T 5.40 s (J/T = 0.13 N m s/rad), travel in 4 s -0.73 rad; yaw step -0.003 rad, yaw change 3 s after +0.014 rad
+   push 16.3-16.7 s: theta -1.53 -> -1.28 rad, v after +0.382 rad/s, |v|<10% after  2.0 s, fitted T 0.98 s (J/T = 0.73 N m s/rad), travel in 4 s +0.44 rad; yaw step +0.048 rad, yaw change 3 s after -0.032 rad
+   push 21.6-22.0 s: theta -0.84 -> -1.01 rad, v after -0.409 rad/s, |v|<10% after  NaN s, fitted T 1.95 s (J/T = 0.37 N m s/rad), travel in 4 s -0.45 rad; yaw step -0.037 rad, yaw change 3 s after +0.035 rad
+   push 23.4-23.8 s: theta -1.46 -> -1.33 rad, v after +0.252 rad/s, |v|<10% after  2.3 s, fitted T 0.92 s (J/T = 0.78 N m s/rad), travel in 4 s +0.30 rad; yaw step +0.049 rad, yaw change 3 s after +0.002 rad
+   push 26.7-27.1 s: theta -1.02 -> -0.81 rad, v after +0.381 rad/s, |v|<10% after  2.3 s, fitted T 1.28 s (J/T = 0.56 N m s/rad), travel in 4 s +0.48 rad; yaw step +0.061 rad, yaw change 3 s after -0.043 rad
+   push 43.8-44.3 s: theta -0.39 -> -0.68 rad, v after -0.437 rad/s, |v|<10% after  NaN s, fitted T 2.18 s (J/T = 0.33 N m s/rad), travel in 4 s -0.71 rad; yaw step -0.058 rad, yaw change 3 s after +0.091 rad
+   push 47.4-47.9 s: theta -1.40 -> -1.27 rad, v after +0.247 rad/s, |v|<10% after  2.4 s, fitted T 0.95 s (J/T = 0.75 N m s/rad), travel in 4 s +0.31 rad; yaw step +0.044 rad, yaw change 3 s after +0.000 rad
+ quiet drifts: Kd*v / (G sin theta), and whether the motion points away from theta = 0
+   run 1.0  0.5-10.0 s: theta +0.35, Kd*v +0.099 N m = +11.3 G sin(theta), away from 0: 1
+   run 1.0 14.0-20.0 s: theta -0.60, Kd*v -0.153 N m = +10.7 G sin(theta), away from 0: 1
+   run 1.0 25.0-37.2 s: theta -1.44, Kd*v -0.056 N m =  +2.2 G sin(theta), away from 0: 1
+   run 1.0 52.0-57.5 s: theta -0.36, Kd*v +0.015 N m =  -1.6 G sin(theta), away from 0: 0
+   run 1.1  1.0- 7.8 s: theta -0.04, Kd*v -0.016 N m = +14.3 G sin(theta), away from 0: 1
+   run 1.1 12.0-16.2 s: theta -1.27, Kd*v -0.337 N m = +13.9 G sin(theta), away from 0: 1
+   run 1.1 18.5-21.6 s: theta -0.86, Kd*v +0.059 N m =  -3.0 G sin(theta), away from 0: 0
+   run 1.1 30.0-43.8 s: theta -0.32, Kd*v -0.014 N m =  +1.8 G sin(theta), away from 0: 1
+   run 1.1 51.0-57.0 s: theta -1.00, Kd*v -0.054 N m =  +2.5 G sin(theta), away from 0: 1
+
+B) pushes with the design gains (pitch error e = ref - theta)
+  run 2.0 push at 14.4 s: pitch deviation 0.238 rad (peak at 15.04 s), back within 0.024 rad after 1.36 s (linear design loop from rest: 2.00 s), opposite overshoot 0.048 rad = 20 % -> zeta 0.45; peak yaw error in band 0.098 rad
+  run 2.0 push at 31.9 s: pitch deviation 0.282 rad (peak at 32.58 s), back within 0.028 rad after 1.47 s (linear design loop from rest: 2.00 s), opposite overshoot 0.060 rad = 21 % -> zeta 0.44; peak yaw error in band 0.131 rad
+  run 2.1 push at 46.6 s: pitch deviation 0.276 rad (peak at 47.33 s), back within 0.028 rad after 1.15 s (linear design loop from rest: 2.00 s), opposite overshoot 0.089 rad = 32 % -> zeta 0.34; peak yaw error in band 0.128 rad
+  run 0.0 push at 21.1 s: pitch deviation 0.195 rad (peak at 21.71 s), back within 0.020 rad after 1.18 s (linear design loop from rest: 1.99 s), opposite overshoot 0.074 rad = 38 % -> zeta 0.29; peak yaw error in band 0.076 rad
+  run 0.0 push at 30.7 s: pitch deviation 0.111 rad (peak at 31.32 s), back within 0.020 rad after 2.05 s (linear design loop from rest: 1.61 s), opposite overshoot 0.036 rad = 32 % -> zeta 0.34; peak yaw error in band 0.036 rad
+
+C) RMS error outside the bands / max|reference|  (yaw, pitch), device | simulation
+  run 2.0  amp 0.20/0.12 rad: device 11.0 % / 19.8 %   simulation 1.32 % / 1.81 %
+  run 2.1  amp 0.50/0.29 rad: device  3.3 % / 12.3 %   simulation 0.95 % / 1.29 %
+  run 0.0  amp 0.50/0.29 rad: device  3.9 % / 11.5 %   simulation 0.94 % / 1.25 %
+  run 3.0  amp 1.00/0.58 rad: device  4.2 % /  7.9 %   simulation 0.82 % / 1.15 %
+
+D) zeta = Kd/(2 sqrt(m Kp)), yaw (m = 0.641) / pitch (m = 0.716)
+  design  Kp = 2.56, Kd = 2.64: 1.03 / 0.97
+  last lab Kp = 2.5,  Kd = 2   : 0.79 / 0.75
+  run 2.1: max |dpsi_ref| 0.147 rad/s; largest Coriolis term 0.0028 N m at 27.2 s (dpsi_ref -0.145, theta -0.21) -> e = 0.0011 rad
+
+E) run 3.1: pitch request Kp e + Ki int e exceeds 1.37 N m at 8.1 s; |yaw error| > 0.05 rad from 7.5 s;
+   yaw maximum 1.44 rad at 15.1 s; Ki*int(yaw error) there -3.01 N m; pitch request at 7.5 s: 1.14 N m
+
+F) run 4.0, t >= 10 s
+  yaw   0.2 Hz: gain 1.35, phase -26.0 deg | strongest other line 1.097 Hz (5.48 x 0.2 Hz), amplitude 0.054 rad
+        amplitudes [rad]: 0.2 Hz 0.669 | harmonics 0.4 0.0061, 0.6 0.0031, 0.8 0.0024, 1.0 0.0114, 1.2 0.0035 | 0.9 0.0245, 1.1 0.0531, 1.3 0.0062
+  pitch 0.2 Hz: gain 0.69, phase -53.1 deg | strongest other line 1.097 Hz (5.48 x 0.2 Hz), amplitude 0.063 rad
+        amplitudes [rad]: 0.2 Hz 0.205 | harmonics 0.4 0.0205, 0.6 0.0150, 0.8 0.0001, 1.0 0.0125, 1.2 0.0070 | 0.9 0.0336, 1.1 0.0622, 1.3 0.0046
+  pitch before 2 s: 3 zero crossings in 0.80 s -> about 1.25 Hz
+  linear model Kp 2.56 Kd 2.64 Ki 0, yaw  : gain 1.14, phase -12.6 deg
+  linear model Kp 2.56 Kd 2.64 Ki 0, pitch: gain 1.16, phase -14.4 deg
+  linear model Kp 2.50 Kd 2.00 Ki 1, yaw  : gain 1.33, phase -14.6 deg
+  linear model Kp 2.50 Kd 2.00 Ki 1, pitch: gain 1.38, phase -17.0 deg
+  RMS of the 0.8-1.5 Hz band of the measured angle (yaw/pitch) [rad]:
+    run 2.0 ( 0-14 s): 0.0073 / 0.0046
+    run 2.1 ( 0-46 s): 0.0036 / 0.0043
+    run 0.0 ( 0-21 s): 0.0182 / 0.0037
+    run 3.0 ( 0-60 s): 0.0006 / 0.0044
+    run 3.1 ( 0- 4 s): 0.0002 / 0.0116
+    run 4.0 ( 0-60 s): 0.0581 / 0.0749
+
+F2) simulation of run 4.0 with Kp 2.5, Kd 2, Ki 1 (t >= 10 s)
+  yaw   gain 1.36, phase -12.3 deg, rest RMS 0.0191 rad, 0.8-1.5 Hz RMS 0.0017 rad
+  pitch gain 1.38, phase -13.3 deg, rest RMS 0.0114 rad, 0.8-1.5 Hz RMS 0.0013 rad
