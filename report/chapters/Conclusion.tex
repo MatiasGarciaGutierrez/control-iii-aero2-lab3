@@ -2,17 +2,14 @@
 
 \paragraph{Part I: what the DC motor showed.}
 \begin{itemize}
-\item \textbf{The energy balance gives passivity directly.} With the stored
-magnetic and kinetic energy as storage function, \(\dot S=ux_3-R_ax_3^2-d_1x_2^2-d_2|x_2|x_2^2\).
-The resistance is a guaranteed loss, so voltage to current is output strictly
-passive with \(L_2\) gain at most \(1/R_a=0.5\) A/V. The simulated peak, 0.49 A/V
-at 10.6 rad/s, stays just below this bound. The small gap comes from the
-friction \(d_1\), not from the inductance.
+\item \textbf{The energy balance gives passivity directly.} The resistance is a
+guaranteed loss, so voltage to current is output strictly passive with \(L_2\) gain
+at most \(1/R_a=0.5\) A/V. The simulated peak, 0.49 A/V at 10.6 rad/s, stays just
+below this bound; the small gap comes from the friction \(d_1\). Voltage to speed is
+not passive: it has relative degree two.
 \item \textbf{Dissipation alone does not regulate the angle.} Current feedback
-brings speed and current to zero (zero-state detectability and LaSalle). The
-angle is not stored energy, however, so the motor stops wherever its momentum
-runs out: after 10 rad without drag and after 3.56 rad with drag.
-\item \textbf{Voltage to speed is not passive.} It has relative degree two.
+brings speed and current to zero. The angle is not stored energy, so the motor stops
+wherever its momentum runs out: after 10 rad without drag and after 3.56 rad with drag.
 \item \textbf{Feedback linearisation is exact but fragile.} It gives \(\ddot y=v\)
 only with all seven parameters exact; a 10~\% error in \(R_a\) already moves the
 speed by 53~\%.
@@ -20,47 +17,32 @@ speed by 53~\%.
 
 \paragraph{Part II: what the AERO~2 showed.}
 \begin{itemize}
-\item \textbf{Passivity-based control is simple and robust in theory.} In error
-coordinates the skew-symmetry of \(\dot M-2C\) makes \(u\mapsto\dot e\) lossless.
-PD plus gravity is then a spring plus damping injection, and LaSalle gives
-asymptotic stability for every \(K_p,K_d>0\). The law needs only \(g(q)\) and
+\item \textbf{Passivity-based control is simple in theory.} In error coordinates
+\(u\mapsto\dot e\) is lossless. PD plus gravity adds a spring and damping, and LaSalle
+gives asymptotic stability for every \(K_p,K_d>0\). The law needs only \(g(q)\) and
 \(\Gamma(\theta)\), not \(M\) or \(C\).
-\item \textbf{In simulation it matches feedback linearisation.} With the design gains
-(\(\zeta\approx1\)), PD plus gravity tracks the reference as well as the feedback
-linearising law tuned to the same speed. More damping is limited by sensor noise
-and the \(\pm24\) V limit. Integral action removes offsets but loses the passivity
-proof.
-\item \textbf{On the device, two changes to last lab's model were enough.} We
-changed the \(\tau\) line to PD plus gravity and rerouted the derivative to
-\(\mathrm du/\mathrm dt\) of the measured error, because the AERO~2 has no velocity
-sensor.
-\item \textbf{What worked on the device:}
-  \begin{itemize}
-  \item damping injection alone braked the yaw after every push;
-  \item with the spring \(K_pe\) added, the arm returned to the moving reference
-    after every hand disturbance without help, as the passivity design promises;
-  \item the shape of the response, especially in yaw, was predicted well, and a
-    slow sine gave a clean, phase-shifted sine in yaw.
-  \end{itemize}
-\item \textbf{What the model missed:}
-  \begin{itemize}
-  \item the device errors were 2.5--11 times the simulated ones;
-  \item friction, stiction and cable drag left the yaw 0.016--0.026 rad short of
-    the reference; these offsets are exactly the larger invariant set that LaSalle
-    gives once stiction is added;
-  \item the pitch was less damped than designed, ran ahead of its reference and
-    moved at the yaw steps, which points to the rotor and actuator chain;
-  \item integral action without anti-windup wound up when the pitch was held
-    (run~3.1).
-  \end{itemize}
+\item \textbf{In simulation it matches the feedback-linearising law.} With the design
+gains it tracks as well as the feedback-linearising law tuned to the same speed. More
+damping is limited by sensor noise and the \(\pm24\) V limit. Integral action loses
+the passivity proof.
+\item \textbf{On the device it worked after two changes to last lab's model:} the
+\(\tau\) line, and the derivative taken of the measured error. Damping injection
+braked the yaw after every push. With the spring \(K_pe\) added, the arm returned to
+the moving reference after every push without help. A slow sine gave a clean,
+phase-shifted sine in yaw.
+\item \textbf{The model missed several effects.} The device errors were 2.5--11 times
+the simulated ones. Stiction left the yaw up to 0.026 rad short of the reference,
+consistent with the larger invariant set that LaSalle gives once stiction is added.
+The pitch was less damped than designed, ran ahead of its reference and moved at the
+yaw steps. Integral action without anti-windup wound up when the pitch was held
+(run~3.1).
 \end{itemize}
 
 \paragraph{Lessons for the next experiment.}
 \begin{itemize}
-\item Record the motor voltages.
-\item Set all gains explicitly in every run block.
+\item Record the motor voltages, and set all gains explicitly in every run block.
 \item Check the derivative wiring before each run. The 1.1~Hz oscillation of
 run~4.0 most likely came from a derivative branch that was not rerouted.
-\item Give the integrator an anti-windup limit.
-\item Repeat the full profile with the design gains.
+\item Give the integrator an anti-windup limit, and repeat the full profile with the
+design gains.
 \end{itemize}

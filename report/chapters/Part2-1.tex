@@ -122,10 +122,10 @@ and the spring energy is part of \(S\).
 \paragraph{Where is the minimum of \(S\)?}
 The smallest eigenvalue of \(M(q)\) is at least \(j_\phi\), so
 \begin{align*}
-S\ \ge\ \tfrac12\, j_\phi\,|\dot e|^2+\tfrac12\min(k_{p,\psi},k_{p,\theta})\,|e|^2 ,
+S\ \ge\ \tfrac12\, j_\phi\,|\dot e|^2+\tfrac12\min(k_{p,\psi},k_{p,\theta})\,|e|^2 .
 \end{align*}
-and \(S\) is positive definite and radially unbounded in \(x\). Its unique (global, strict)
-minimum \(S=0\) is at \(x=(e,\dot e)=(0,0)\), i.e.\ at rest on the target, \((q,\dot q)=(q^\star,0)\).
+So \(S>0\) except at \(x=0\), and \(S\) grows without bound as \(|x|\) grows. The unique
+minimum \(S=0\) is at \(x=(e,\dot e)=(0,0)\): at rest on the target, \((q,\dot q)=(q^\star,0)\).
 
 \paragraph{What goes wrong if \(k_{p,\psi}=0\)?}
 Then \(e_\psi\) disappears from \(S\),
@@ -153,14 +153,14 @@ It is implemented by \(\tau=\Gamma(\theta)^{-1}\Upsilon\) and
 \det\Gamma(\theta)=\cos\theta\cdot\det A=\cos\theta\,\bigl(-k_t^2-L^2k_f^2\bigr)
 =-\cos\theta\,\bigl(k_t^2+L^2k_f^2\bigr).
 \end{align*}
-Since \(k_t^2+L^2k_f^2=3.62\cdot10^{-11}>0\), \(\Gamma\) is singular exactly where
+Since \(k_t^2+L^2k_f^2>0\), \(\Gamma\) is singular exactly where
 \(\cos\theta=0\), i.e.\ at \(\theta=\pi/2+n\pi\): the arm is vertical, both thrusts are
 parallel to the yaw axis and no yaw torque can be produced. Elsewhere
 \(\Gamma^{-1}=\frac1{k_t^2+L^2k_f^2}A\operatorname{diag}(1/\cos\theta,1)\) (because
 \(A^2=(k_t^2+L^2k_f^2)I\)).
 
 \paragraph{Comparison with the feedback-linearising law.}
-The FBL law \(\tau=\Gamma^{-1}(M_q\nu+c_q+g_q)\) contains the same \(\Gamma^{-1}\), so
+The feedback-linearising (FBL) law \(\tau=\Gamma^{-1}(M_qv+c_q+g_q)\) contains the same \(\Gamma^{-1}\), so
 both laws need \(|\theta|<\pi/2\), hence the handout condition \(|\theta^\star|<\pi/2\).
 
 \paragraph{Proof of asymptotic stability (LaSalle).}
@@ -169,15 +169,13 @@ both laws need \(|\theta|<\pi/2\), hence the handout condition \(|\theta^\star|<
 \dot S=\dot e^\top u=-\dot e^\top K_d\dot e\le0 .
 \end{align*}
 \emph{Step 2, a compact positively invariant set inside \(|\theta|<\pi/2\).}
-The controller needs \(D=\{|\theta|<\pi/2\}\). On the boundary of \(D\),
-\(|e_\theta|=|\pm\pi/2-\theta^\star|\ge\pi/2-|\theta^\star|>0\), hence
+\(\Gamma^{-1}\) needs \(|\theta|<\pi/2\). On \(|\theta|=\pi/2\),
+\(|e_\theta|\ge\pi/2-|\theta^\star|>0\), hence
 \(S\ge\tfrac12k_{p,\theta}e_\theta^2\ge c^\star=\tfrac12k_{p,\theta}(\pi/2-|\theta^\star|)^2\)
-there (for \(\theta^\star=0\) and \(k_{p,\theta}=2.5626\): \(c^\star=3.16\)). Choose
-\(0<c<c^\star\) and \(\Omega_c=\{x:S(x)\le c\}\). \(\Omega_c\) is closed and bounded
-(\(S\) is radially unbounded), so it is compact, and it lies inside \(D\). It is positively
-invariant: while \(x(t)\in D\),
-\(\dot S\le0\) gives \(S(x(t))\le S(x(0))\le c<c^\star\), so the trajectory never reaches the
-boundary of \(D\), where \(S\ge c^\star\).
+(\(c^\star=3.16\) for \(\theta^\star=0\), \(k_{p,\theta}=2.5626\)). Choose
+\(0<c<c^\star\) and \(\Omega_c=\{x:S(x)\le c\}\). \(\Omega_c\) is closed and bounded,
+so it is compact. Since \(\dot S\le0\), a trajectory that starts in \(\Omega_c\) keeps
+\(S\le c<c^\star\), so it never reaches \(|\theta|=\pi/2\): \(\Omega_c\) is positively invariant.
 
 \emph{Step 3, stability.} \(S\) is positive definite and \(\dot S\le0\) on \(\Omega_c\), so
 \(x=0\) is Lyapunov stable.
@@ -224,22 +222,22 @@ Yes. With the mean inertia \(\bar J=(J_\phi+J_\theta)/2=0.67855\) kg\,m\(^2\),
 \begin{align*}
 K_p=\bar J\omega_n^2=2.5626\ \text{N\,m/rad},\qquad K_d=2\bar J\omega_n=2.6373\ \text{N\,m\,s/rad},
 \end{align*}
-for both axes; this pair ran on the device. Then
-\(\zeta_i=K_d/(2\sqrt{K_pm_i})=\sqrt{\bar J/m_i}\) and \(\omega_{n,i}=\omega_n\sqrt{\bar J/m_i}\)
-(Table~\ref{tab:part2-gains}).
-\(J_\phi\) and \(J_\theta\) differ by only 11\,\%, so both axes stay within 3\,\% of
-\(\zeta=1\) and settle in \(3\pm0.1\) s with no measurable overshoot. At the largest
-pitch reference of the profile (\(\theta^\star\approx0.6\) rad), \(m_\psi\) is smaller and yaw
-is overdamped (\(\zeta=1.24\), \(t_s=3.45\) s), which is acceptable.
+for both axes. This pair ran on the device; below it is called the design gains. Then
+\(\zeta_i=K_d/(2\sqrt{K_pm_i})=\sqrt{\bar J/m_i}\) and \(\omega_{n,i}=\omega_n\sqrt{\bar J/m_i}\).
+\(J_\phi\) and \(J_\theta\) differ by about 12\,\%, so \(\zeta\) is 1.03 in yaw and 0.97 in
+pitch. Both axes settle in about 3 s with no measurable overshoot
+(Table~\ref{tab:part2-gains}). At the largest pitch reference of the profile
+(\(\theta^\star\approx0.6\) rad) the yaw is overdamped (\(\zeta=1.24\), \(t_s=3.45\) s),
+which is acceptable.
 \begin{table}[!ht]
 \centering
-\begin{tabular}{@{}lrrrrl@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Axis & \(m_i\) [kg\,m\(^2\)] & \(\omega_{n,i}\) [rad/s] & \(\zeta_i\) & \(t_s\) (2\,\%) [s] & poles\\
+Axis & \(m_i\) [kg\,m\(^2\)] & \(\omega_{n,i}\) [rad/s] & \(\zeta_i\) & \(t_s\) (2\,\%) [s]\\
 \midrule
-yaw, \(\theta^\star=0\)   & 0.6407 & 2.000 & 1.029 & 3.08 & \(-2.54,\ -1.57\)\\
-pitch                     & 0.7164 & 1.891 & 0.973 & 2.92 & \(-1.84\pm0.43j\)\\
-yaw, \(\theta^\star=0.6\) & 0.4396 & 2.414 & 1.242 & 3.45 & \(-4.78,\ -1.22\)\\
+yaw, \(\theta^\star=0\)   & 0.6407 & 2.000 & 1.029 & 3.08\\
+pitch                     & 0.7164 & 1.891 & 0.973 & 2.92\\
+yaw, \(\theta^\star=0.6\) & 0.4396 & 2.414 & 1.242 & 3.45\\
 \bottomrule
 \end{tabular}
 \caption{Linearised closed loop with the single pair \(K_p=2.5626\), \(K_d=2.6373\).}
@@ -253,24 +251,23 @@ With \(K_i=0\) and \(e=q-q^\star\) this is \(v=-K_pe-K_d\dot e\), exactly the PD
 So only the line that computes \(\tau\) changes
 (Figure~\ref{fig:aero-tau-line}):
 \begin{align*}
-\text{FBL:}\quad \tau=\Gamma^{-1}\bigl(M_q(q)\,v+c_q+D+g_q\bigr)
+\text{FBL:}\quad \tau=\Gamma^{-1}\bigl(M_q(q)\,v+c_q+g_q\bigr)
 \qquad\longrightarrow\qquad
 \text{PD + gravity:}\quad \tau=\Gamma^{-1}\bigl(v+g_q\bigr).
 \end{align*}
 The signal \(v\) changes meaning from a virtual acceleration [rad/s\(^2\)] to a torque [N\,m].
 
 \paragraph{Which terms of the FBL law disappear?}
-The inertia scaling \(M_q(q)\nu\), the Coriolis/centrifugal compensation
-\(c_q(q,\dot q)\) and the friction term \(D\) (zero anyway, \(B_q=0\)) disappear.
-Only \(g_q\) and \(\Gamma^{-1}\) remain.
+The inertia scaling \(M_q(q)v\) and the Coriolis/centrifugal compensation
+\(c_q(q,\dot q)\) disappear. Only \(g_q\) and \(\Gamma^{-1}\) remain.
 
 \paragraph{Simulation and comparison.}
-Settings as on the device: 60 s course
-profile, encoder quantisation and sensor noise, speed-loop gains
-\(0.8/10/0.5\), \(T_s=2\) ms. PD plus gravity uses the pair of 4(b) and
-\(K_i=0\). FBL uses last lab's outer gains \(K_p=2.5\), \(K_d=2\), \(K_i=1\). A second
-FBL run uses the course design (triple pole at \(-p_{\text{out}}=-1.2\):
-\(K_p=4.32\), \(K_d=3.6\), \(K_i=1.728\)). Table~\ref{tab:part2-fbl-pd} and
+The simulation uses the same gains and speed loops as on the device: the 60 s full
+profile, encoder quantisation and sensor noise, \(T_s=2\) ms, and speed loops with
+proportional gain 0.8, integral gain 10 and anti-windup gain 0.5. PD plus gravity uses
+the design gains and \(K_i=0\). FBL uses last lab's gains \(K_p=2.5\), \(K_d=2\),
+\(K_i=1\). A second FBL run is tuned faster, with a triple pole at
+\(-p_{\text{out}}=-1.2\) (\(K_p=4.32\), \(K_d=3.6\), \(K_i=1.728\)). Table~\ref{tab:part2-fbl-pd} and
 Figure~\ref{fig:part2-ex4c} show the tracking errors \(e=q_{\text{meas}}-q^\star\).
 \begin{table}[!ht]
 \centering
@@ -284,20 +281,21 @@ FBL, last lab (2.5/2/1)        & 0.01598 & 0.00981 & 0.0672 & 0.0353 &  9.2 & 0\
 FBL, \(p_{\text{out}}=1.2\) (4.32/3.6/1.728) & 0.00856 & 0.00554 & 0.0383 & 0.0211 & 10.7 & 0\\
 \bottomrule
 \end{tabular}
-\caption{Exercise 4(c): simulated tracking errors on the full course profile.}
+\caption{Exercise 4(c): simulated tracking errors on the full profile.}
 \label{tab:part2-fbl-pd}
 \end{table}
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\linewidth]{images/part2_ex4c_errors.png}
 \caption{Exercise 4(c): tracking errors \(e=q-q^\star\) of yaw (top) and pitch (bottom),
-PD plus gravity (blue) and FBL with last lab's gains (orange).}
+PD plus gravity (blue) and FBL with last lab's gains (orange). FBL with
+\(p_{\text{out}}=1.2\) is close to PD plus gravity and is not drawn.}
 \label{fig:part2-ex4c}
 \end{figure}
 
 With the gains that ran on the device, PD plus gravity has a 53\,\% lower RMS error in yaw
-and 37\,\% lower in pitch than FBL. Against the course FBL design the
-two are close: PD is 13\,\% better in yaw and 12\,\% worse in pitch. The ranking comes
+and 37\,\% lower in pitch than FBL with last lab's gains. Against FBL with
+\(p_{\text{out}}=1.2\) the two are close: PD is 13\,\% better in yaw and 12\,\% worse in pitch. The ranking comes
 from the linear error dynamics: the plant is exactly
 the simplified model, so FBL cancels \(M_q\) and \(c_q\) exactly and both closed loops are
 linear in \(e\). With \(\ddot q^\star\) as input,
@@ -308,7 +306,7 @@ linear in \(e\). With \(\ddot q^\star\) as input,
 \end{align*}
 The peak gains are \(0.250\) s\(^2\) (yaw) and \(0.280\) s\(^2\)
 (pitch) for PD plus gravity, \(0.555\) s\(^2\) for FBL with last lab's gains (\(\omega_n=1.58\)
-rad/s, \(\zeta=0.63\) in its PD part) and \(0.267\) s\(^2\) for the course design. They
+rad/s, \(\zeta=0.63\) in its PD part) and \(0.267\) s\(^2\) for FBL with \(p_{\text{out}}=1.2\). They
 match the RMS ratios: FBL with last lab's gains is a slower, less damped loop.
 FBL also has zero DC gain from
 \(\ddot q^\star\) to \(e\), so it removes the slow error in the tail of each smooth step (for instance
@@ -352,14 +350,11 @@ the tracking error. It still guarantees:
 \item the controller is well defined as long as \(|\theta|<\pi/2\) (the profile uses
   \(|\theta^\star|\le0.58\) rad);
 \item the damping still removes energy: \(\dot S\le-k_{d,\min}|\dot e|^2+|\dot e|\,|w|\), so
-  \(S\) can only grow while \(|\dot e|<|w|/k_{d,\min}\). For small \(\dot q^\star\), \(\ddot q^\star\)
-  the error stays small. A strict Lyapunov function (with a cross term
-  \(\varepsilon e^\top M\dot e\)) would give a bound proportional to
-  \(\sup|\ddot q^\star|\) and \(\sup|\dot q^\star|^2\), beyond the energy argument;
+  \(S\) can only grow while \(|\dot e|<|w|/k_{d,\min}\);
 \item once the reference is constant again and the state is inside a set \(\Omega_c\) of 4(a),
   the fixed-reference proof applies and \(e\to0\).
 \end{itemize}
-On the course profile \(\max|\dot q^\star|=0.294\) (yaw) and \(0.144\) rad/s (pitch),
+On the full profile \(\max|\dot q^\star|=0.294\) (yaw) and \(0.144\) rad/s (pitch),
 \(\max|\ddot q^\star|=0.319\) and \(0.162\) rad/s\(^2\). The linearised equation,
 \(m_i\ddot e_i+K_d\dot e_i+K_pe_i=-m_i\ddot q^\star_i\), gives quasi-statically
 \(e_i\approx-m_i\ddot q_i^\star/K_p\): the angle lags behind an accelerating reference.
@@ -408,17 +403,15 @@ the yellow line is the \(+24\) V limit.}
 \end{figure}
 
 Up to \(\times16\) the tracking error falls (yaw RMS \(-52\,\%\)), because more damping reduces
-the response to \(\ddot q^\star\) (4(d)). The price is the voltage: the ripple grows with
-\(K_d\) (from 1.5 V to 7.4 V) and at \(\times16\) the motors hit \(\pm24\) V in 2.45\,\% of the
-samples. At \(\times64\) the loop is in a saturated limit cycle: the voltages switch between
-\(\pm24\) V (Figure~\ref{fig:part2-ex5a-v}) and yaw oscillates at about 0.9 Hz with an
-amplitude of about 0.04 rad. The ideal-port
-model has the poles \(-K_d/m\) and \(-K_p/K_d\), which are \(-263\) and \(-0.015\) rad/s at
-\(\times64\). The fast pole
-lies far above the bandwidth of the rotor-speed loops (poles \(-14\) and \(-69\) rad/s), so the
-actuator lag, which the ideal model ignores, destabilises the loop. The slow pole
-(time constant 66 s) explains the pitch drift. The passivity argument holds for every
-\(K_d>0\) only for the ideal port.
+the response to \(\ddot q^\star\) (4(d)). The price is the voltage. The ripple grows from
+1.5 V to 7.4 V, and at \(\times16\) the motors are at \(\pm24\) V in 2.45\,\% of the samples.
+At \(\times64\) the voltages switch between \(\pm24\) V (Figure~\ref{fig:part2-ex5a-v}) and
+the yaw oscillates at about 0.9 Hz, with an amplitude of about 0.04 rad. The linearised
+loop then has poles close to \(-K_d/m=-263\) rad/s and \(-K_p/K_d=-0.015\) rad/s. The
+fast pole is far beyond what the speed loops can follow (poles \(-14\) and \(-69\) rad/s),
+so the actuator lag destabilises the loop. The slow pole (time constant 66 s) explains
+the pitch drift. The passivity argument holds for every \(K_d>0\) only with an ideal
+actuator.
 
 \paragraph{What limits \(K_d\) in practice?}
 \begin{itemize}
@@ -432,8 +425,8 @@ actuator lag, which the ideal model ignores, destabilises the loop. The slow pol
 \item \emph{Voltage saturation} (\(\pm24\) V): large \(K_d\) turns noise into full-scale
   voltage switching, and the damping is lost while saturated.
 \item \emph{Actuator bandwidth}: the motor pole (\(-5.78\) rad/s, time constant 0.17 s) and the
-  rotor-speed loops (slowest pole \(-14\) rad/s) cannot follow faster torque commands.
-\item \emph{Sampling} (2 ms, Nyquist 1571 rad/s) and the delay it adds; the signed square root,
+  speed loops (slowest pole \(-14\) rad/s) cannot follow faster torque commands.
+\item \emph{Sampling} (2 ms) and the delay it adds; the signed square root,
   whose gain \(\dd\omega/\dd\tau=1/(2\sqrt{|\tau|})\) is unbounded near zero thrust and
   amplifies noise at low rotor speed.
 \end{itemize}
@@ -441,10 +434,10 @@ actuator lag, which the ideal model ignores, destabilises the loop. The slow pol
 \paragraph{Which elements between the command and \(\Upsilon\) does the ideal port ignore?}
 The ideal port assumes \(\Upsilon=g-K_pe-K_d\dot e\) is applied instantly and exactly. Between
 the commanded \(\tau\) and the real \(\Upsilon=\Gamma(\theta)\,(\omega_m|\omega_m|,\omega_t|\omega_t|)^\top\)
-lie: the signed square root; the rotor-speed IP loops with anti-windup and their measurement
+lie: the signed square root; the speed loops with anti-windup and their measurement
 filters (\(1/(s/180+1)\)); the motor dynamics \(\dot\omega=-5.78\,\omega+96.532\,v\); the
 \(\pm24\) V voltage saturation; the zero-order hold and sampling; the quantisation and noise of the
-measurements used to form \(\dot e\) (and the derivative filter on the device); and any mismatch
+measurements used to form \(\dot e\); and any mismatch
 between the true and the nominal \(k_f\), \(k_t\), \(L\), \(G\) in \(\Gamma^{-1}\) and \(g\).
 Each one breaks \(\dot S=\dot e^\top u\) of 3(b): the real map from the command to
 \(\dot e\) has extra phase lag and is not passive at high frequency, so the margin
@@ -496,10 +489,7 @@ s^0 & k_i &
 Stability now depends on the gains: \(k_i<k_dk_p/m\).
 For last lab's gains \(K_p=2.5\), \(K_d=2\), \(K_i=1\): \(k_dk_p=5.0>mk_i=0.641\) (yaw) and
 \(0.716\) (pitch), so the linearised loop is stable, with
-\(k_{i,\max}=7.80\) and \(6.98\). The poles are \(-1.20\pm0.86j,\ -0.72\) (yaw) and
-\(-1.06\pm0.97j,\ -0.68\) (pitch). With the reference entering through \(K_p\), \(K_d\) and
+\(k_{i,\max}=7.80\) and \(6.98\). With the reference entering through \(K_p\), \(K_d\) and
 \(K_i\) (zeros of \(k_ds^2+k_ps+k_i\)), the linear step response from \(q^\star\) to \(q\)
-overshoots by 23\,\% (yaw) and 25\,\% (pitch). On the device, run 3.1 (these gains with the PD
-plus gravity law) showed a large yaw overshoot and was stopped (Exercise 6). This fits: the
-loop is stable, but the integral adds overshoot, and with saturation,
-quantisation and actuator lag no passivity margin remains.
+overshoots by 23\,\% (yaw) and 25\,\% (pitch). Run 3.1 used these gains on the device; it
+shows a different failure, integral windup while the pitch was held (Exercise 6).

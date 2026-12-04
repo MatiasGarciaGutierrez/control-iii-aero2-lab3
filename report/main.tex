@@ -33,7 +33,7 @@
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth,height=.75\textwidth,keepaspectratio]{images/aero2_pd_schema.png}
-\caption{Simulation model of Part~II. The two outer loops (left) compute \(v\) for yaw and pitch. The MATLAB Function block computes \(\tau=\Gamma(\theta)^{-1}(v+g(q))\) (PD plus gravity) and the signed square roots give the rotor-speed references. The rotor-speed IP loops, the \(\pm24\) V limits and the simplified twin-rotor plant (with encoder quantisation and sensor noise) follow. On the device the plant block is replaced by the QUARC interface of last lab's model.}
+\caption{Simulation model of Part~II. The two outer loops (left) compute \(v\) for yaw and pitch. The MATLAB Function block computes \(\tau=\Gamma(\theta)^{-1}(v+g(q))\) (PD plus gravity) and the signed square roots give the speed references. The speed loops, the \(\pm24\) V limits and the simplified twin-rotor plant (with encoder quantisation and sensor noise) follow. On the device the plant block is replaced by the hardware interface of last lab's model.}
 \label{fig:aero-pd-schema}
 \end{figure}
 \end{landscape}
@@ -43,7 +43,7 @@
 \includegraphics[width=.8\linewidth]{images/aero2_sim_yaw_loop.png}\\[2mm]
 {\small (a) Simulation model: \(K_d\bigl(\tfrac{\dd}{\dd t}\psi^\star-\dot\psi_{\text{meas}}\bigr)\), with \texttt{dangle} the rate signal of the simulated plant.}\\[4mm]
 \includegraphics[width=.8\linewidth]{images/aero2_hw_yaw_loop.png}\\[2mm]
-{\small (b) Device: \(K_d\,\tfrac{\Delta}{\Delta t}(\psi^\star-\psi_{\text{meas}})\), the derivative of the measured error; \texttt{dangle} is not used.}
+{\small (b) Device: \(K_d\,\tfrac{\Delta}{\Delta t}(\psi^\star-\psi_{\text{meas}})\), the derivative of the measured error; the rate input is not used.}
 \caption{Yaw outer loop (\texttt{Subsystem3}; pitch uses the same structure in \texttt{Subsystem2}). Gains from top to bottom: \(K_p\) on the error, \(K_d\) on the rate term \texttt{de}, \(K_i\) followed by the integrator. The only wiring difference between simulation and device is the input of the \(\Delta u/\Delta t\) block: the AERO~2 has no velocity sensor, so on the device the derivative is taken of the measured error.}
 \label{fig:aero-pd-yaw}
 \end{figure}
