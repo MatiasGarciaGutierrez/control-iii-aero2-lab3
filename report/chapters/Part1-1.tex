@@ -64,16 +64,38 @@ With \(K_T=K_e=0.2\) the cross term vanishes, and
 \begin{equation*}
 \boxed{\;\dot S = u x_3 - R_a x_3^2 - d_1x_2^2 - d_2|x_2|x_2^2\;}
 \end{equation*}
-which is the expression asked for. Each term is a power (W).
-\(ux_3=u\,i_a\) is the electrical power supplied by the source.
-\(R_ax_3^2\) is the Joule heat in the armature. The last two terms are the
-power lost to viscous and aerodynamic drag.
+which is the expression asked for. Figure~\ref{fig:part1-energy} shows where
+each power term goes.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small, >=Latex,
+  box/.style={draw, align=center, inner sep=3pt, minimum height=9mm}]
+\node[box] (src) {source\\ \(u\,i_a\)};
+\node[box, right=9mm of src] (arm) {armature\\ circuit};
+\node[box, right=17mm of arm] (conv) {converter\\ \(K_T=K_e\), lossless};
+\node[box, right=17mm of conv] (rot) {rotor};
+\node[box, above=6mm of arm] (Ra) {heat in \(R_a\): \(R_ai_a^2\)};
+\node[box, below=6mm of arm] (La) {stored in \(L_a\): \(\tfrac{\dd}{\dd t}\tfrac12L_ai_a^2\)};
+\node[box, above=6mm of rot] (d) {heat in \(d_1\), \(d_2\): \(d_1\omega^2+d_2|\omega|\omega^2\)};
+\node[box, below=6mm of rot] (J) {stored in \(J\): \(\tfrac{\dd}{\dd t}\tfrac12J\omega^2\)};
+\draw[->] (src) -- (arm);
+\draw[->] (arm) -- node[above] {\(K_e\omega\,i_a\)} (conv);
+\draw[->] (conv) -- node[above] {\(K_Ti_a\,\omega\)} (rot);
+\draw[->] (arm) -- (Ra);
+\draw[<->] (arm) -- (La);
+\draw[->] (rot) -- (d);
+\draw[<->] (rot) -- (J);
+\end{tikzpicture}
+\caption{Power flow in the motor. Every arrow is one term of \(\dot S\). Heat
+leaves the system; the two stored terms make up \(\dot S\).}
+\label{fig:part1-energy}
+\end{figure}
 
 \paragraph{Which physical property of the motor lets the \(K_T\) and \(K_e\) terms cancel?}
-The cross term \((K_T-K_e)\,\omega\, i_a\) is the power passed between the
-circuit and the rotor. The conversion between the two is lossless. So the power
-taken by the back-EMF, \(K_e\omega\, i_a\), equals the mechanical power of the
-torque, \(K_T i_a\,\omega\). In SI units this means \(K_T=K_e\)
+The electromechanical conversion is lossless: the power taken by the back-EMF,
+\(K_e\omega\,i_a\), equals the mechanical power of the torque,
+\(K_Ti_a\,\omega\). In SI units this means \(K_T=K_e\)
 (N\,m/A \(=\) V\,s/rad).
 
 \subsection*{1(b) Output strict passivity and \(L_2\) gain of \(u\mapsto y=x_3\)}
@@ -154,44 +176,36 @@ G(s)=\frac{X_3(s)}{U(s)}=\frac{Js+d_1}{(L_as+R_a)(Js+d_1)+K_TK_e}
 with poles at \(-3.17\) and \(-37.83\) rad/s. For \(u=A\sin\omega t\) the
 steady-state current is \(y_{ss}=A|G(j\omega)|\sin(\omega t+\angle G(j\omega))\),
 so over a long horizon \(\|y\|_{L_2}/\|u\|_{L_2}\to|G(j\omega)|\). The largest
-ratio a sine can produce is the peak of \(|G(j\omega)|\), i.e.\ the
-\(H_\infty\) norm \(\|G\|_{H_\infty}\).
+ratio a sine can produce is the peak of \(|G(j\omega)|\).
 
-It is easier to look at the electrical impedance seen by the source,
-\begin{align*}
-Z(j\omega)=\frac{1}{G(j\omega)}
-&= R_a + j\omega L_a + \frac{K_TK_e}{d_1+j\omega J}
- = R_a + j\omega L_a + \frac{K_TK_e\,(d_1-j\omega J)}{d_1^2+J^2\omega^2},
-\end{align*}
-so that
-\begin{align*}
-\operatorname{Re}Z(j\omega) &= R_a + \frac{K_TK_e\,d_1}{d_1^2+J^2\omega^2},
-&
-\operatorname{Im}Z(j\omega) &= \omega L_a - \frac{K_TK_e\,J\omega}{d_1^2+J^2\omega^2}.
-\end{align*}
-Seen from the circuit, the rotor behaves like a ``motional capacitance''
-\(C_m=J/(K_TK_e)=0.25\) F in parallel with a ``motional resistance''
-\(R_m=K_TK_e/d_1=4\ \Omega\). Because \(d_1>0\), the real part is larger than
-\(R_a\) at every frequency, hence
+Seen from the source, the rotor acts like a capacitance \(C_m\) in parallel with
+a resistance \(R_m\) (Figure~\ref{fig:part1-circuit}), so
+\(Z=1/G=R_a+j\omega L_a+1/(1/R_m+j\omega C_m)\). Because \(d_1>0\), \(R_m\) is
+finite and the parallel branch adds a positive real part. Hence
 \begin{equation*}
 |G(j\omega)|=\frac{1}{|Z(j\omega)|}\le\frac{1}{\operatorname{Re}Z(j\omega)}<\frac1{R_a}
 \qquad\text{for all }\omega .
 \end{equation*}
-The inductive reactance and the motional (capacitive) reactance cancel,
-\(\operatorname{Im}Z=0\), when \(L_a(d_1^2+J^2\omega^2)=K_TK_eJ\), i.e.\ at
-\begin{equation*}
-\omega_0=\frac{1}{J}\sqrt{\frac{K_TK_eJ}{L_a}-d_1^2}=8.888\ \text{rad/s}.
-\end{equation*}
-At \(\omega_0\) the denominator equals \(K_TK_eJ/L_a\), so
-\(\operatorname{Re}Z(j\omega_0)=R_a+d_1L_a/J=2.05\ \Omega\) and
-\(|G(j\omega_0)|=1/2.05=0.48780\) A/V. The maximum of \(|G|\) lies a little
-higher, at \(\omega=10.62\) rad/s, with \(|G|=0.48990\) A/V
-(\(Z=2.0351+0.1579j\ \Omega\)). Above \(\omega_0\) the real part keeps
-decreasing faster than the small reactance grows. Without mechanical damping
-(\(d_1=0\)), \(\operatorname{Re}Z=R_a\) exactly and \(\operatorname{Im}Z=0\) at
-the electromechanical resonance \(\sqrt{K_TK_e/(JL_a)}=8.944\) rad/s. There the
-bound \(1/R_a\) would be reached exactly, since the whole source voltage then
-drops across \(R_a\).
+The peak is \(|G|=0.4899\) A/V at \(\omega=10.62\) rad/s.
+
+\begin{figure}[!ht]
+\centering
+\begin{circuitikz}[font=\small]
+\draw (0,0) to[sV, l=$u$] (0,2.6)
+  to[short, i=$i_a$] (0.8,2.6)
+  to[R, l={$R_a=2\ \Omega$}] (3.2,2.6)
+  to[L, l={$L_a=0.05$ H}] (5.6,2.6)
+  -- (9.6,2.6);
+\draw (6.6,2.6) node[circ]{} to[C, l={$C_m=0.25$ F}] (6.6,0) node[circ]{};
+\draw (9.6,2.6) to[R, l={$R_m=4\ \Omega$}] (9.6,0) -- (0,0);
+\draw[dashed] (5.9,-0.35) rectangle (11.9,2.95);
+\node[anchor=north east, font=\footnotesize] at (11.9,-0.4) {rotor seen from the circuit};
+\end{circuitikz}
+\caption{Impedance \(Z=1/G\) seen by the source at small amplitude. The rotor
+acts as \(C_m=J/(K_TK_e)=0.01/0.04=0.25\) F in parallel with
+\(R_m=K_TK_e/d_1=0.04/0.01=4\ \Omega\).}
+\label{fig:part1-circuit}
+\end{figure}
 
 \paragraph{Numerical verification.}
 The model was driven by \(u=A\sin\omega t\) with \(A=0.1\) V, from
@@ -199,14 +213,16 @@ rest, for 40 periods at each frequency. The ratio
 \(\bigl(\int y^2\dd t/\int u^2\dd t\bigr)^{1/2}\) was computed with the
 trapezoidal rule. To separate the causes of the gap, the same input was also
 simulated with the linear \(G(s)\) over the same horizon.
-Table~\ref{tab:part1-l2} and Figure~\ref{fig:part1-l2} show the results. Every
-ratio stays below \(1/R_a=0.5\) A/V, and the simulated points lie on the
-\(|G(j\omega)|\) curve. Figure~\ref{fig:part1-sine} shows the run at the peak
+Figure~\ref{fig:part1-l2} shows all frequencies and
+Table~\ref{tab:part1-l2} three of them. Every ratio stays below
+\(1/R_a=0.5\) A/V, and the simulated points lie on the \(|G(j\omega)|\) curve.
+Figure~\ref{fig:part1-sine} shows the run at the peak
 frequency. After a short transient the current is almost in phase with the
 voltage (\(\angle G=-4.4^\circ\)), with amplitude \(\approx0.049\) A.
 
 \begin{table}[!ht]
 \centering
+\small
 \caption{\(L_2\)-gain ratio of \(u\mapsto x_3\), \(A=0.1\) V, 40 periods from rest.}
 \label{tab:part1-l2}
 \begin{tabular}{@{}rccc@{}}
@@ -214,17 +230,7 @@ voltage (\(\angle G=-4.4^\circ\)), with amplitude \(\approx0.049\) A.
 \(\omega\) (rad/s) & simulated, nonlinear (A/V) & linear \(G\), same horizon (A/V) & \(|G(j\omega)|\) (A/V)\\
 \midrule
 0.5   & 0.19546 & 0.18402 & 0.18405\\
-1     & 0.23054 & 0.22456 & 0.22472\\
-3     & 0.37825 & 0.38092 & 0.38173\\
-5     & 0.44859 & 0.45043 & 0.45136\\
-8     & 0.48314 & 0.48383 & 0.48459\\
-8.888 & 0.48657 & 0.48710 & 0.48780\\
-10    & 0.48864 & 0.48902 & 0.48966\\
-10.62 & \textbf{0.48897} & 0.48929 & \textbf{0.48990}\\
-12    & 0.48816 & 0.48838 & 0.48891\\
-15    & 0.48141 & 0.48151 & 0.48191\\
-20    & 0.46195 & 0.46199 & 0.46221\\
-40    & 0.36251 & 0.36251 & 0.36226\\
+10.62 (peak) & \textbf{0.48897} & 0.48929 & \textbf{0.48990}\\
 80    & 0.22654 & 0.22653 & 0.22585\\
 \bottomrule
 \end{tabular}
@@ -235,8 +241,8 @@ voltage (\(\angle G=-4.4^\circ\)), with amplitude \(\approx0.049\) A.
 \includegraphics[width=.85\linewidth]{images/part1_l2_gain.png}
 \caption{Simulated ratio \(\|x_3\|_{L_2}/\|u\|_{L_2}\) (markers) on top of the
 rest linearisation \(|G(j\omega)|\) and the passivity bound \(1/R_a\). Dotted
-lines: \(\operatorname{Im}Z=0\) at \(\omega_0=8.89\) rad/s and the peak of
-\(|G|\) at 10.62 rad/s.}
+lines: the resonance \(\omega_0\) of \(L_a\) and \(C_m\)
+(\(\operatorname{Im}Z=0\)) at 8.89 rad/s and the peak of \(|G|\) at 10.62 rad/s.}
 \label{fig:part1-l2}
 \end{figure}
 
@@ -251,8 +257,7 @@ lines: \(\operatorname{Im}Z=0\) at \(\omega_0=8.89\) rad/s and the peak of
 \paragraph{For which frequency is the bound almost reached?}
 Near \(\omega\approx10.6\) rad/s. The largest simulated ratio is 0.4890 A/V
 at 10.62 rad/s, which is 97.8\,\% of \(1/R_a\). It lies just above the
-electromechanical resonance \(\omega_0=8.89\) rad/s of the motor, where the
-reactances cancel.
+resonance at 8.89 rad/s, where the reactances of \(L_a\) and \(C_m\) cancel.
 
 \paragraph{Why is it not reached exactly?}
 The bound \(1/R_a\) would be reached only if all the supplied power went into
@@ -361,17 +366,28 @@ drag. The back-EMF current through the total resistance \(R_a+k\) gives a
 damping coefficient \(K_TK_e/(R_a+k)=0.01\) N\,m\,s/rad. Together with \(d_1\)
 the brake coefficient is \(d_1+K_TK_e/(R_a+k)=0.02\) N\,m\,s/rad, and its
 impulse is proportional to the distance travelled. The aerodynamic drag takes
-the rest.
-\begin{itemize}
-\item Without \(d_2\): \(x_1^\infty=0.2/0.02=10\) rad, as simulated.
-\item With \(d_2\): the simulation gives
-  \(\int_0^\infty x_2|x_2|\,\dd t=25.76\) rad\(^2\)/s, so
-  \(d_2\int x_2|x_2|\,\dd t=0.1288\) N\,m\,s and
-  \(x_1^\infty=(0.2-0.1288)/0.02=3.560\) rad.
-\end{itemize}
-The aerodynamic drag removes 64\,\% of the initial momentum. At 20 rad/s it is
-the dominant loss: \(d_2x_2^2=2\) N\,m against \(d_1x_2=0.2\) N\,m. That is why
-the motor stops after 3.56 rad instead of 10 rad.
+the rest (Table~\ref{tab:part1-x1}).
+
+\begin{table}[!ht]
+\centering
+\small
+\caption{Final angle after current feedback, \(k=2\) V/A, \(x(0)=(0,20,0)\).
+With \(d_2\), the simulation gives
+\(d_2\int_0^\infty x_2|x_2|\,\dd t=0.005\cdot25.76=0.1288\) N\,m\,s.}
+\label{tab:part1-x1}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Case & \(x_1^\infty\) from the formula (rad) & \(x_1^\infty\) simulated (rad) & momentum taken by \(d_2\)\\
+\midrule
+\(d_2=0\) & \(0.2/0.02=10\) & 10 & 0\,\%\\
+\(d_2>0\) & \((0.2-0.1288)/0.02=3.560\) & 3.56 & 64\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 20 rad/s the drag is the dominant loss, \(d_2x_2^2=2\) N\,m against
+\(d_1x_2=0.2\) N\,m. That is why the motor stops after 3.56 rad instead of
+10 rad.
 
 \subsection*{1(d) Is the map \(u\mapsto\omega=x_2\) passive?}
 

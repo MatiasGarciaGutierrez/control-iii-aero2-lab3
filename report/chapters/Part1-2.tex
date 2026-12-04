@@ -99,32 +99,33 @@ ideal step response is \(y=y_\text{ref}\bigl(1-(1+10t)e^{-10t}\bigr)\). The plan
 (nominal parameters) starts at rest and \(y_\text{ref}=10\) rad/s. Four
 controllers were tested: one with exact parameters, and three in which one
 parameter is wrong (\(d_2\) \(+30\,\%\), \(R_a\) \(+10\,\%\), \(R_a\)
-\(-10\,\%\)). Figure~\ref{fig:part1-fbl} shows the results.
-\begin{itemize}
-\item Exact parameters: the speed follows the ideal curve and settles at
-  10 rad/s with \(x_3=3\) A and \(u=8\) V. This matches the
-  steady state \(x_3=(d_1y+d_2y^2)/K_T=3\) A, \(u=R_ax_3+K_ey=8\) V.
-\item \(d_2\) \(+30\,\%\): 10.86 rad/s after 3 s (\(+8.6\,\%\)).
-\item \(R_a\) \(+10\,\%\): 15.28 rad/s (\(+53\,\%\)), with \(u=16.3\) V.
-  \(R_a\) \(-10\,\%\): 8.29 rad/s (\(-17\,\%\)).
-\end{itemize}
-The \(R_a\) cases can be explained by hand. In steady state \(\dot x_2=0\)
-(and its model estimate too, since \(d_2\) is exact), so
-\(v=k_0(y_\text{ref}-\bar y)\). The plant needs \(u=R_a\bar x_3+K_e\bar y\),
-while the controller supplies
-\(\hat R_a\bar x_3+K_e\bar y+(L_aJk_0/K_T)(y_\text{ref}-\bar y)\). Equating
-them with \(\hat R_a=(1+\varepsilon)R_a\) and \(\bar x_3=(d_1\bar y+d_2\bar y^2)/K_T\):
-\begin{equation*}
-\varepsilon R_ad_2\,\bar y^2+\bigl(\varepsilon R_ad_1-L_aJk_0\bigr)\bar y+L_aJk_0\,y_\text{ref}=0 .
-\end{equation*}
-This gives \(\bar y=15.28\) rad/s for \(\varepsilon=+0.1\) and 8.29 rad/s for
-\(\varepsilon=-0.1\), as simulated. For \(\varepsilon=+0.3\) the discriminant
-is negative: there is no equilibrium, and the speed runs away. The reason is
-that the law's only feedback acts through \(L_aJk_0/K_T=0.25\) V per rad/s of
-speed error. A 10\,\% error in \(R_a\) mis-cancels
-\(0.2\ \Omega\times3\ \text{A}=0.6\) V. An overestimated \(R_a\) is a positive
-current feedback, i.e.\ a negative resistance. In every case \(x_1\) grows
-without bound (28.0 rad after 3 s in the nominal run).
+\(-10\,\%\)). Figure~\ref{fig:part1-fbl} and Table~\ref{tab:part1-fbl} show the
+results. With exact parameters the speed follows the ideal curve. Its final
+values match the steady state \(x_3=(d_1y+d_2y^2)/K_T=3\) A and
+\(u=R_ax_3+K_ey=8\) V.
+
+\begin{table}[!ht]
+\centering
+\small
+\caption{Feedback linearisation with one controller parameter in error: values
+at \(t=3\) s, reference 10 rad/s.}
+\label{tab:part1-fbl}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Controller parameter error & final speed (rad/s) & speed error & final voltage (V)\\
+\midrule
+none            & 10    & 0\,\%         & 8\\
+\(d_2\) \(+30\,\%\) & 10.86 & \(+8.6\,\%\) & ---\\
+\(R_a\) \(+10\,\%\) & 15.28 & \(+53\,\%\)  & 16.3\\
+\(R_a\) \(-10\,\%\) & 8.29  & \(-17\,\%\)  & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The \(R_a\) errors matter most. A 10\,\% error mis-cancels
+\(0.2\ \Omega\times3\ \text{A}=0.6\) V, while the law's only speed feedback is
+\(L_aJk_0/K_T=0.25\) V per rad/s. An overestimated \(R_a\) acts as positive
+current feedback; with \(R_a\) \(+30\,\%\) the speed runs away.
 
 \begin{figure}[!ht]
 \centering
@@ -137,35 +138,36 @@ response of \(\ddot y=v\). The nominal curve lies on top of it.}
 \end{figure}
 
 \paragraph{What does each design guarantee, and what does it leave open?}
-\emph{Feedback linearisation} guarantees an exact linear input--output map
-\(\ddot y=v\). Any speed dynamics can then be imposed through \(v\) (here a
-double pole at \(-10\)), including tracking with a chosen transient. It leaves
-open:
-\begin{itemize}
-\item Robustness. The guarantee holds only if all seven parameters are exact.
-  There is no margin: a 10\,\% error in \(R_a\) gives a 53\,\% speed error, and
-  30\,\% gives a run-away. Integral action would be needed.
-\item Bounds on voltage and current. Nothing in the law bounds them. The
-  \(Jv\) term scales the voltage with the demanded acceleration, and the
-  cancellation terms with the speed and current.
-\item The angle \(x_1\). With relative degree 2 in a three-state system, one
-  internal state remains. Its dynamics \(\dot x_1=y\) has a pole at zero, so
-  \(x_1\) is neither regulated nor bounded.
-\end{itemize}
-\emph{The passivity certificate with \(u=-kx_3\)} guarantees output strict
-passivity, the \(L_2\) bound \(\|x_3\|\le\|u\|/R_a\), stability, and convergence
-of \((x_2,x_3)\) to zero. This holds for every \(k>0\) and for any parameter
-values with the right signs (and \(K_T=K_e\)). The controller uses no model
-parameter and one measurement. It leaves open:
-\begin{itemize}
-\item Performance. The rate and shape of the convergence are not chosen; they
-  follow from the plant. Increasing \(k\) does not even make it faster: the
-  electrical braking coefficient \(K_TK_e/(R_a+k)\) from 1(c) shrinks with
-  \(k\). Since the current is fast (\(L_a\) small), the slow mode is close to
-  \(-\bigl(d_1+K_TK_e/(R_a+k)\bigr)/J\). This is \(-2\) s\(^{-1}\) for \(k=2\)
-  (exact pole \(-2.03\)), and it tends to \(-d_1/J=-1\) s\(^{-1}\) as
-  \(k\to\infty\).
-\item Tracking. It is a regulator to rest, with no reference.
-\item The angle \(x_1\), which stops wherever the momentum runs out
-  (3.56 rad in 1(c)).
-\end{itemize}
+Table~\ref{tab:part1-compare} compares the two designs.
+
+\begin{table}[!ht]
+\centering
+\small
+\caption{What each design guarantees and what it leaves open.}
+\label{tab:part1-compare}
+\begin{tabular}{@{}p{.17\linewidth}p{.38\linewidth}p{.38\linewidth}@{}}
+\toprule
+Design & Guarantees & Leaves open\\
+\midrule
+Feedback linearisation
+& Exact linear map \(\ddot y=v\); any speed dynamics through \(v\) (here a
+  double pole at \(-10\)), including tracking with a chosen transient.
+& Robustness: all seven parameters must be exact (\(R_a\) \(+10\,\%\) gives
+  \(+53\,\%\) speed error). No bound on voltage or current. The angle \(x_1\)
+  (\(\dot x_1=y\)) is not bounded: 28.0 rad after 3 s.\\
+\addlinespace
+Passivity, \(u=-kx_3\)
+& Output strict passivity, \(\|x_3\|\le\|u\|/R_a\), stability and
+  \((x_2,x_3)\to0\), for every \(k>0\) and any parameters with the right signs
+  and \(K_T=K_e\). Uses no model parameter and one measurement.
+& Performance: the slow mode \(\approx-\bigl(d_1+K_TK_e/(R_a+k)\bigr)/J\) is
+  \(-2\) s\(^{-1}\) for \(k=2\) and slows towards \(-1\) s\(^{-1}\) as \(k\)
+  grows. No tracking: it regulates to rest. The angle \(x_1\) stops where the
+  momentum runs out (3.56 rad).\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In short, feedback linearisation buys a chosen response at the price of exact
+parameters, while the passivity design is robust but leaves the response to
+the plant.

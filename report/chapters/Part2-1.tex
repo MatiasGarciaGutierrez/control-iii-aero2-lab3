@@ -189,11 +189,25 @@ point in \(E\) is \(x=0\). Hence \(x=0\) is (locally) asymptotically stable, wit
 attraction containing every \(\Omega_c\), \(c<c^\star\).
 
 \paragraph{Which model terms does the controller need, and which not?}
-The law \(\tau=\Gamma(\theta)^{-1}\bigl(g(q)-K_pe-K_d\dot e\bigr)\) needs \(g(q)\), i.e.\ \(G\),
-\(\Gamma(\theta)\), i.e.\ \(L\), \(k_f\), \(k_t\), and the measurements \(q\), \(\dot q\).
-It does \emph{not} need \(M(q)\) or \(c_q(q,\dot q)\),
-so no \(J_\phi\), \(j_\phi\), \(J_\theta\) and no acceleration.
-The FBL law needs \(M_q\), \(c_q\), \(g_q\) and \(\Gamma\).
+PD plus gravity needs only \(g\), \(\Gamma\) and the measured \(q\), \(\dot q\); it needs no
+\(M\), no \(c_q\) and no inertia values (Table~\ref{tab:part2-terms}).
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Term & PD + gravity & FBL\\
+\midrule
+\(M_q(q)\)                                   & --         & \checkmark\\
+\(c_q(q,\dot q)\)                            & --         & \checkmark\\
+\(g_q(q)\) (\(G\))                           & \checkmark & \checkmark\\
+\(\Gamma(\theta)\) (\(L\), \(k_f\), \(k_t\)) & \checkmark & \checkmark\\
+measured \(\dot q\)                          & \checkmark & \checkmark\\
+inertia values \(J_\phi\), \(j_\phi\), \(J_\theta\) & -- & \checkmark\\
+\bottomrule
+\end{tabular}
+\caption{Model terms and signals each law needs.}
+\label{tab:part2-terms}
+\end{table}
 
 \paragraph{4(b) Linearisation at \(x=0\).}
 Near \(x=0\), \(M(q)=M(q^\star)+O(|e|)\), and \(C(q,\dot e)\dot e\) is quadratic in \(\dot e\),
@@ -248,18 +262,26 @@ yaw, \(\theta^\star=0.6\) & 0.4396 & 2.414 & 1.242 & 3.45\\
 The outer loops of last lab's model compute, per axis,
 \(v=K_p(q^\star-q)+K_d\bigl(\tfrac{\dd}{\dd t}q^\star-\dot q_{\text{meas}}\bigr)+K_i\!\int(q^\star-q)\,\dd t\).
 With \(K_i=0\) and \(e=q-q^\star\) this is \(v=-K_pe-K_d\dot e\), exactly the PD part of 4(a).
-So only the line that computes \(\tau\) changes
-(Figure~\ref{fig:aero-tau-line}):
-\begin{align*}
-\text{FBL:}\quad \tau=\Gamma^{-1}\bigl(M_q(q)\,v+c_q+g_q\bigr)
-\qquad\longrightarrow\qquad
-\text{PD + gravity:}\quad \tau=\Gamma^{-1}\bigl(v+g_q\bigr).
-\end{align*}
-The signal \(v\) changes meaning from a virtual acceleration [rad/s\(^2\)] to a torque [N\,m].
-
-\paragraph{Which terms of the FBL law disappear?}
-The inertia scaling \(M_q(q)v\) and the Coriolis/centrifugal compensation
-\(c_q(q,\dot q)\) disappear. Only \(g_q\) and \(\Gamma^{-1}\) remain.
+So only the line that computes \(\tau\) changes (Figure~\ref{fig:part2-tau-change};
+the changed block is in Figure~\ref{fig:aero-tau-line}).
+The terms \(M_qv\) and \(c_q\) disappear; only \(g_q\) and \(\Gamma^{-1}\) remain
+(Table~\ref{tab:part2-terms}).
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth,
+  blk/.style={draw, rectangle, minimum height=8mm, inner sep=4pt}]
+\node[blk] (a) {\(\Gamma^{-1}\bigl(M_q(q)\,v+c_q+g_q\bigr)\)};
+\draw[->] ($(a.west)+(-1.9,0)$) -- node[above] {\(v\) [rad/s\(^2\)]} (a.west);
+\draw[->] (a.east) -- ++(0.6,0) node[right] {\(\tau\)};
+\node[above=1mm of a] {FBL (last lab)};
+\node[blk, right=3.3cm of a] (b) {\(\Gamma^{-1}\bigl(v+g_q\bigr)\)};
+\draw[->] ($(b.west)+(-1.9,0)$) -- node[above] {\(v\) [N\,m]} (b.west);
+\draw[->] (b.east) -- ++(0.6,0) node[right] {\(\tau\)};
+\node[above=1mm of b] {PD plus gravity};
+\end{tikzpicture}
+\caption{Exercise 4(c): the \(\tau\) line before and after the change.}
+\label{fig:part2-tau-change}
+\end{figure}
 
 \paragraph{Simulation and comparison.}
 The simulation uses the same gains and speed loops as on the device: the 60 s full
@@ -343,51 +365,41 @@ the damping term and a forcing term.
 
 \paragraph{What the proof still guarantees, and what it does not.}
 The forcing term \(-\dot e^\top w\) has no definite sign, so \(\dot S\le0\) fails and
-LaSalle does not apply while the reference moves. The proof does \emph{not}
-guarantee \(e\to0\) during the motion, a monotone decrease of \(S\), or a bound on
-the tracking error. It still guarantees:
-\begin{itemize}
-\item the controller is well defined as long as \(|\theta|<\pi/2\) (the profile uses
-  \(|\theta^\star|\le0.58\) rad);
-\item the damping still removes energy: \(\dot S\le-k_{d,\min}|\dot e|^2+|\dot e|\,|w|\), so
-  \(S\) can only grow while \(|\dot e|<|w|/k_{d,\min}\);
-\item once the reference is constant again and the state is inside a set \(\Omega_c\) of 4(a),
-  the fixed-reference proof applies and \(e\to0\).
-\end{itemize}
-On the full profile \(\max|\dot q^\star|=0.294\) (yaw) and \(0.144\) rad/s (pitch),
-\(\max|\ddot q^\star|=0.319\) and \(0.162\) rad/s\(^2\). The linearised equation,
-\(m_i\ddot e_i+K_d\dot e_i+K_pe_i=-m_i\ddot q^\star_i\), gives quasi-statically
+LaSalle does not apply while the reference moves (Table~\ref{tab:part2-moving}).
+The linearised loop \(m_i\ddot e_i+K_d\dot e_i+K_pe_i=-m_i\ddot q^\star_i\) gives quasi-statically
 \(e_i\approx-m_i\ddot q_i^\star/K_p\): the angle lags behind an accelerating reference.
-In the deceleration tail of the yaw step at 25 s
-(\(t=32\) s, \(\tau=7\) s after the start, \(T=2.5\) s, amplitude \(-2\) rad) the reference
-acceleration is \(\ddot\psi^\star=-2(1-\tau/T)e^{-\tau/T}/T^2=0.035\) rad/s\(^2\). With
-\(m_\psi(\theta=-0.4)=0.545\) kg\,m\(^2\) this predicts \(e_\psi\approx-0.0075\) rad, close to the
-\(-0.011\) rad of Figure~\ref{fig:part2-ex4c}.
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}p{0.55\linewidth}p{0.39\linewidth}@{}}
+\toprule
+\raggedright Still guaranteed & \raggedright No longer guaranteed\tabularnewline
+\midrule
+\raggedright The law is defined while \(|\theta|<\pi/2\) (the profile uses \(|\theta^\star|\le0.58\) rad).
+  & \raggedright \(e\to0\) during the motion.\tabularnewline
+\raggedright The damping still removes energy: \(\dot S\le-k_{d,\min}|\dot e|^2+|\dot e|\,|w|\), so \(S\)
+  can only grow while \(|\dot e|<|w|/k_{d,\min}\).
+  & \raggedright A monotone decrease of \(S\).\tabularnewline
+\raggedright Once the reference is constant and the state is in a set \(\Omega_c\) of 4(a), \(e\to0\).
+  & \raggedright A bound on the tracking error.\tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Exercise 4(d): what the fixed-reference proof gives with a moving reference.}
+\label{tab:part2-moving}
+\end{table}
 
 \subsection*{5. Optional: larger damping and integral action}
 
 \paragraph{5(a) Increasing \(K_d\).}
 The PD plus gravity run of 4(c) (\(K_p=2.5626\), \(K_i=0\)) is repeated with
-\(K_d\) multiplied by 1, 4, 16 and 64 (Table~\ref{tab:part2-kd}, Figures~\ref{fig:part2-ex5a-err}
-and \ref{fig:part2-ex5a-v}). The last table column is the RMS of the fast
-part of the voltage (\(V\) minus its 0.1 s moving mean), i.e.\ the noise at the motors.
-\begin{table}[!ht]
+\(K_d\) multiplied by 1, 4, 16 and 64 (Figures~\ref{fig:part2-ex5a-sum}, \ref{fig:part2-ex5a-err}
+and \ref{fig:part2-ex5a-v}).
+\begin{figure}[!ht]
 \centering
-\begin{tabular}{@{}rrrrrrrrr@{}}
-\toprule
-\(K_d\) factor & \(K_d\) & \multicolumn{2}{c}{RMS error [rad]} & \multicolumn{2}{c}{peak error [rad]} & max \(|V|\) & at \(\pm24\) V & \(V\) ripple\\
- & [N\,m\,s/rad] & yaw & pitch & yaw & pitch & [V] & [\%] & [V]\\
-\midrule
- 1 &   2.637 & 0.00747 & 0.00622 & 0.0338 & 0.0230 & 11.1 &  0    & 1.5\\
- 4 &  10.549 & 0.00579 & 0.00472 & 0.0176 & 0.0111 & 20.1 &  0    & 3.5\\
-16 &  42.197 & 0.00357 & 0.00393 & 0.0112 & 0.0101 & 24.0 &  2.45 & 7.4\\
-64 & 168.787 & 0.03476 & 0.03140 & 0.0966 & 0.0715 & 24.0 & 97.69 & 6.3\\
-\bottomrule
-\end{tabular}
-\caption{Exercise 5(a): PD plus gravity with increased damping (simulation).
-Ripple: main/tail motor average.}
-\label{tab:part2-kd}
-\end{table}
+\includegraphics[width=0.65\linewidth]{images/part2_ex5a_summary.png}
+\caption{Exercise 5(a): RMS tracking error (left axis) and share of time at \(\pm24\) V
+(right axis) against the \(K_d\) factor (simulation).}
+\label{fig:part2-ex5a-sum}
+\end{figure}
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\linewidth]{images/part2_ex5a_errors.png}
@@ -402,46 +414,34 @@ the yellow line is the \(+24\) V limit.}
 \label{fig:part2-ex5a-v}
 \end{figure}
 
-Up to \(\times16\) the tracking error falls (yaw RMS \(-52\,\%\)), because more damping reduces
-the response to \(\ddot q^\star\) (4(d)). The price is the voltage. The ripple grows from
-1.5 V to 7.4 V, and at \(\times16\) the motors are at \(\pm24\) V in 2.45\,\% of the samples.
+Up to \(\times16\) the error falls (yaw RMS \(-52\,\%\)), because more damping reduces
+the response to \(\ddot q^\star\) (4(d)), but the motors start to saturate.
 At \(\times64\) the voltages switch between \(\pm24\) V (Figure~\ref{fig:part2-ex5a-v}) and
-the yaw oscillates at about 0.9 Hz, with an amplitude of about 0.04 rad. The linearised
-loop then has poles close to \(-K_d/m=-263\) rad/s and \(-K_p/K_d=-0.015\) rad/s. The
-fast pole is far beyond what the speed loops can follow (poles \(-14\) and \(-69\) rad/s),
-so the actuator lag destabilises the loop. The slow pole (time constant 66 s) explains
-the pitch drift. The passivity argument holds for every \(K_d>0\) only with an ideal
-actuator.
+the loop oscillates: its fast pole \(-K_d/m=-263\) rad/s is far beyond what the speed loops can follow.
 
-\paragraph{What limits \(K_d\) in practice?}
-\begin{itemize}
-\item \emph{Noise in the rate signal.} The AERO~2 has no velocity sensor, so on the device
-  \(K_d\) multiplies the differentiated quantised encoder angle
-  (Figure~\ref{fig:aero-pd-yaw}(b)). One encoder count in one sample
-  (\(2\pi/4096\) rad in yaw, \(2\pi/2048\) rad in pitch, \(T_s=2\) ms) is a rate jump of 0.77 and
-  1.53 rad/s, i.e.\ a torque jump of 2.0 and 4.0 N\,m already at \(\times1\). The largest pitch torque
-  at 24 V is only about 1.37 N\,m. The simulation takes the cleaner rate
-  directly from the plant and underestimates this effect.
-\item \emph{Voltage saturation} (\(\pm24\) V): large \(K_d\) turns noise into full-scale
-  voltage switching, and the damping is lost while saturated.
-\item \emph{Actuator bandwidth}: the motor pole (\(-5.78\) rad/s, time constant 0.17 s) and the
-  speed loops (slowest pole \(-14\) rad/s) cannot follow faster torque commands.
-\item \emph{Sampling} (2 ms) and the delay it adds; the signed square root,
-  whose gain \(\dd\omega/\dd\tau=1/(2\sqrt{|\tau|})\) is unbounded near zero thrust and
-  amplifies noise at low rotor speed.
-\end{itemize}
-
-\paragraph{Which elements between the command and \(\Upsilon\) does the ideal port ignore?}
-The ideal port assumes \(\Upsilon=g-K_pe-K_d\dot e\) is applied instantly and exactly. Between
-the commanded \(\tau\) and the real \(\Upsilon=\Gamma(\theta)\,(\omega_m|\omega_m|,\omega_t|\omega_t|)^\top\)
-lie: the signed square root; the speed loops with anti-windup and their measurement
-filters (\(1/(s/180+1)\)); the motor dynamics \(\dot\omega=-5.78\,\omega+96.532\,v\); the
-\(\pm24\) V voltage saturation; the zero-order hold and sampling; the quantisation and noise of the
-measurements used to form \(\dot e\); and any mismatch
-between the true and the nominal \(k_f\), \(k_t\), \(L\), \(G\) in \(\Gamma^{-1}\) and \(g\).
-Each one breaks \(\dot S=\dot e^\top u\) of 3(b): the real map from the command to
-\(\dot e\) has extra phase lag and is not passive at high frequency, so the margin
-vanishes for large \(K_d\).
+\paragraph{What limits \(K_d\) in practice, and which elements does the ideal model ignore?}
+The passivity proof holds for every \(K_d>0\) only if \(\Upsilon=g-K_pe-K_d\dot e\) is applied
+instantly and exactly. Table~\ref{tab:part2-limits} lists the elements between the command and
+\(\Upsilon\) that it ignores. Each element adds lag, so the real map from the command to \(\dot e\)
+is not passive at high frequency.
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}p{0.22\linewidth}p{0.42\linewidth}p{0.30\linewidth}@{}}
+\toprule
+\raggedright Element & \raggedright Effect & \raggedright Number\tabularnewline
+\midrule
+\raggedright Signed square root & \raggedright gain \(\dd\omega/\dd\tau=1/(2\sqrt{|\tau|})\) amplifies noise at low rotor speed & \raggedright unbounded at \(\tau=0\)\tabularnewline
+\raggedright Speed loops (anti-windup, filter \(1/(s/180+1)\)) & \raggedright lag; cannot follow fast torque commands & \raggedright poles \(-14\), \(-69\) rad/s\tabularnewline
+\raggedright Motor / rotor lag & \raggedright more lag, \(\dot\omega=-5.78\,\omega+96.532\,v\) & \raggedright pole \(-5.78\) rad/s (0.17 s)\tabularnewline
+\raggedright \(\pm24\) V limit & \raggedright noise becomes full-scale switching; no damping while saturated & \raggedright max.\ pitch torque about 1.37 N\,m\tabularnewline
+\raggedright Encoder quantisation / noise & \raggedright \(K_d\) multiplies the differentiated quantised angle (Figure~\ref{fig:aero-pd-yaw}(b)); the simulation uses the plant rate and misses most of it & \raggedright one count per sample: 0.77 / 1.53 rad/s, i.e.\ 2.0 / 4.0 N\,m at \(\times1\) (yaw / pitch)\tabularnewline
+\raggedright Sample time, zero-order hold & \raggedright delay & \raggedright \(T_s=2\) ms\tabularnewline
+\raggedright Parameter mismatch & \raggedright \(\Gamma^{-1}\) and \(g\) use nominal \(k_f\), \(k_t\), \(L\), \(G\) & \raggedright \tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Exercise 5(a): elements between the command and \(\Upsilon\) that the passivity proof ignores.}
+\label{tab:part2-limits}
+\end{table}
 
 \paragraph{5(b) Integral action.}
 Add \(z=\int_0^te\,\dd t\) (\(\dot z=e\)) and use
@@ -486,10 +486,20 @@ s^0 & k_i &
 \qquad\Longrightarrow\qquad
 \text{stable}\iff m,k_d,k_p,k_i>0\ \text{and}\ k_dk_p>mk_i .
 \end{align*}
-Stability now depends on the gains: \(k_i<k_dk_p/m\).
-For last lab's gains \(K_p=2.5\), \(K_d=2\), \(K_i=1\): \(k_dk_p=5.0>mk_i=0.641\) (yaw) and
-\(0.716\) (pitch), so the linearised loop is stable, with
-\(k_{i,\max}=7.80\) and \(6.98\). With the reference entering through \(K_p\), \(K_d\) and
-\(K_i\) (zeros of \(k_ds^2+k_ps+k_i\)), the linear step response from \(q^\star\) to \(q\)
-overshoots by 23\,\% (yaw) and 25\,\% (pitch). Run 3.1 used these gains on the device; it
-shows a different failure, integral windup while the pitch was held (Exercise 6).
+Stability now depends on the gains: \(k_i<k_{i,\max}=k_dk_p/m\).
+With last lab's gains both linearised axes are stable (Table~\ref{tab:part2-routh}).
+Run 3.1 used these gains on the device; it shows a different failure, integral windup
+while the pitch was held (Exercise 6).
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrrrc@{}}
+\toprule
+Axis & \(m\) [kg\,m\(^2\)] & \(k_p\) & \(k_d\) & \(k_i\) & \(k_dk_p\) & \(mk_i\) & \(k_{i,\max}\) & stable?\\
+\midrule
+yaw   & 0.6407 & 2.5 & 2 & 1 & 5.0 & 0.641 & 7.80 & yes\\
+pitch & 0.7164 & 2.5 & 2 & 1 & 5.0 & 0.716 & 6.98 & yes\\
+\bottomrule
+\end{tabular}
+\caption{Exercise 5(b): Routh condition \(k_dk_p>mk_i\) for last lab's gains.}
+\label{tab:part2-routh}
+\end{table}
