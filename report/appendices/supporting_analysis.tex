@@ -1,0 +1,126 @@
+\clearpage
+\reportnumbering{C}
+\section*{Appendix C --- Supporting analysis and experiment records}
+\subsection*{Question 4: local explanation of the simulation comparison}
+The ideal-speed model helps explain this ranking. Away from the allocation
+singularity, FBL cancels \(M_q\) and \(c_q\) when the model is exact. The PD
+loop is linearised about the reference for this analysis. With
+\(\ddot q^\star\) as input, the resulting per-axis transfer functions are
+\begin{align*}
+\text{PD + gravity:}\ \ \frac{E_i}{\ddot Q^\star_i}=\frac{-m_i}{m_is^2+K_ds+K_p},
+\qquad
+\text{FBL:}\ \ \frac{E_i}{\ddot Q^\star_i}=\frac{-s}{s^3+K_ds^2+K_ps+K_i}.
+\end{align*}
+The peak gains are \(0.250\) s\(^2\) (yaw) and \(0.280\) s\(^2\)
+(pitch) for PD plus gravity, \(0.555\) s\(^2\) for FBL with last lab's gains (\(\omega_n=1.58\)
+rad/s, \(\zeta=0.63\) in its PD part) and \(0.267\) s\(^2\) for FBL with \(p_{\text{out}}=1.2\). They
+match the RMS ratios: FBL with last lab's gains is a slower, less damped loop.
+FBL also has zero DC gain from
+\(\ddot q^\star\) to \(e\), so it removes the slow error in the tail of each smooth step (for instance
+\(t=30\)--\(40\) s in yaw), at the cost of an overshoot of opposite sign. PD plus gravity
+leaves a small error that decays with the reference acceleration, and needs no \(M_q\) and
+\(c_q\).
+
+\subsection*{Question 5: additional damping and integral-action checks}
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{images/part2_ex5a_errors.png}
+\captionof{figure}{Exercise 5(a): tracking errors for \(K_d\times1,4,16,64\).}
+\label{fig:part2-ex5a-err}
+\end{minipage}
+
+
+\answer{Why a simple fix does not work.}
+\emph{Adding a cross term.} Since \(\frac{\dd}{\dd t}(e^\top K_iz)=\dot e^\top K_iz+e^\top K_ie\),
+the candidate \(W=S+e^\top K_iz\) gives
+\begin{align*}
+\dot W=-\dot e^\top K_d\dot e-\dot e^\top K_iz+\dot e^\top K_iz+e^\top K_ie
+=-\dot e^\top K_d\dot e+e^\top K_ie ,
+\end{align*}
+so the indefinite term is traded for a \emph{positive} one, and \(W\) is not even positive
+definite (\(e^\top K_iz\) can be negative). \emph{Adding the integrator energy}
+\(\tfrac12z^\top Pz\) gives \(\frac{\dd}{\dd t}\tfrac12z^\top Pz=z^\top Pe\), again a
+sign-indefinite cross term. In passivity terms, the controller seen by the passive port
+\(u\mapsto\dot e\) is \(\dot e\mapsto K_d\dot e+K_iz\), i.e.\ \(K_d+K_i/s^2\) (because
+\(z=\dot e/s^2\)). Its real part on the imaginary axis is \(K_d-K_i/\omega^2<0\) for
+\(\omega<\sqrt{K_i/K_d}\), so it is not passive and the passivity argument cannot close the loop.
+Stability can still be shown, but only locally and under conditions
+on the gains, not for every positive gain as in 4(a).
+
+\clearpage
+\subsection*{Question 6: additional bench traces}
+\begin{center}
+\includegraphics[width=.90\linewidth,height=.22\textheight,keepaspectratio]{images/part2_run1.0_compare.png}
+\captionof{figure}{Run 1.0: half the nominal damping gain, \(K_p=K_i=0\). Colours and simulation restarts as in Figure~\ref{fig:run1-cmp}.}
+\label{fig:run1-half}
+\end{center}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=.9\linewidth,height=.22\textheight,keepaspectratio]{images/part2_run2.1_compare.png}\\[2mm]
+\includegraphics[width=.9\linewidth,height=.22\textheight,keepaspectratio]{images/part2_run0.0_compare.png}
+\captionof{figure}{Run 2.1 (top) and run 0.0 (bottom, base settings): design gains, 50~\%
+reference. Colours as in Figure~\ref{fig:run1-cmp}.}
+\label{fig:run21-00-cmp}
+\end{minipage}
+
+
+\clearpage
+\begin{center}
+\includegraphics[width=.90\linewidth,height=.29\textheight,keepaspectratio]{images/part2_run3.1_compare.png}
+\captionof{figure}{Run 3.1: full-profile command with \(K_i=1\). The record ends at 19.9 s. The grey band marks the pitch being held or blocked.}
+\end{center}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=.65\linewidth]{images/part2_run3.1_windup.png}
+\captionof{figure}{Run 3.1, device: pitch integral term and pitch request computed from the
+measured pitch error (\(K_p=2.5\), \(K_i=1\)), and the yaw error.}
+\label{fig:run31-windup}
+\end{minipage}
+
+
+\clearpage
+\answer{Optional: faster reference (run 4.0).}
+Run~4.0 replaces the profile by sines of 0.2~Hz, 0.5~rad in yaw and 0.3~rad in pitch,
+switched on at 2~s.
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=.9\linewidth,height=.31\textheight,keepaspectratio]{images/part2_run4.0_compare.png}
+\captionof{figure}{Run 4.0: 0.2~Hz sine reference; simulation with the design gains. Colours as
+in Figure~\ref{fig:run1-cmp}. No hand disturbance occurred.}
+\label{fig:run4}
+\end{minipage}
+
+We described the result as ``a sine and a shifted sine''. In yaw this is right.
+Figure~\ref{fig:run4-spec} shows the spectrum of the tracking error. A nonlinear loop
+would add harmonics, lines at multiples of 0.2~Hz; in yaw these are small. The small
+harmonics, not the phase shift, show that the yaw loop behaves like a linear loop. The
+law cancels only \(g(q)\), but at these angles and speeds \(M(q)\) is nearly constant
+and \(C\approx0\), so each axis is close to a linear mass--spring--damper. The pitch is
+less linear, and both device errors at 0.2~Hz are larger than simulated.
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=.65\linewidth,height=.20\textheight,keepaspectratio]{images/part2_run4.0_spectrum.png}
+\captionof{figure}{Run 4.0: amplitude spectrum of the tracking error from 10 to 60~s. Blue:
+AERO~2; orange: simulation. Dashed: the 0.2~Hz reference and the 1.1~Hz oscillation.}
+\label{fig:run4-spec}
+\end{minipage}
+
+Both device axes also carry a 1.1~Hz oscillation that the simulation does not have. It
+is present from 0.5~s, before the reference starts, it is not a multiple of 0.2~Hz,
+and it does not appear in runs 0.0, 2.0 and 2.1. Two causes were considered.
+\begin{itemize}
+\item \emph{Gains left over from run~3.1}, because the run block does not set the
+gains. This is unlikely: run~3.0 used the same \(K_p\) and \(K_d\) with the
+\(\mathrm du/\mathrm dt\) rerouting and shows no such oscillation.
+\item \emph{The derivative branch not rerouted.} We believe the rate input was still
+connected. On the device this is the filtered encoder derivative of the hardware
+interface, which delays the \(K_d\) term and removes part of the phase lead of the
+damping.
+\end{itemize}
+The second cause is the more likely one, but it is not confirmed: with either wiring
+and either gain set the simulation stays quiet. Repeating run~4.0 with the rerouting
+checked would settle the question.

@@ -1,19 +1,6 @@
 \subsubsection*{Optional: passivity-based versus feedback-linearising controller}
 There is no matched feedback-linearisation run in the Lab~3 device records.
 Table~\ref{tab:part2-fbl-pd} gives the simulation comparison with sensor effects enabled.
-The numbers below are simulated errors on the 60 s profile, in rad.
-\begin{center}
-\small
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Controller & \(K_p\), \(K_d\), \(K_i\) & RMS \(\psi/\theta\) & peak \(\psi/\theta\)\\
-\midrule
-PD plus gravity (design) & 2.5626, 2.6373, 0 & 0.0075/0.0062 & 0.034/0.023\\
-FBL, last lab's gains & 2.5, 2, 1 & 0.0160/0.0098 & 0.067/0.035\\
-FBL, \(p_{\mathrm{out}}=1.2\) & 4.32, 3.6, 1.728 & 0.0086/0.0055 & 0.038/0.021\\
-\bottomrule
-\end{tabular}
-\end{center}
 \begin{itemize}
 \item Feedback linearisation can help when inertial and Coriolis effects are
 significant, the model is accurate, and the rotors can deliver the requested

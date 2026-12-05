@@ -11,22 +11,7 @@ gives
 The term \(-\dot e^\top K_iz\) has no definite sign (\(z\) and \(\dot e\) are independent),
 so \(\dot S\le0\) fails and the proof of 4(a) does not apply.
 
-\answer{Why a simple fix does not work.}
-\emph{Adding a cross term.} Since \(\frac{\dd}{\dd t}(e^\top K_iz)=\dot e^\top K_iz+e^\top K_ie\),
-the candidate \(W=S+e^\top K_iz\) gives
-\begin{align*}
-\dot W=-\dot e^\top K_d\dot e-\dot e^\top K_iz+\dot e^\top K_iz+e^\top K_ie
-=-\dot e^\top K_d\dot e+e^\top K_ie ,
-\end{align*}
-so the indefinite term is traded for a \emph{positive} one, and \(W\) is not even positive
-definite (\(e^\top K_iz\) can be negative). \emph{Adding the integrator energy}
-\(\tfrac12z^\top Pz\) gives \(\frac{\dd}{\dd t}\tfrac12z^\top Pz=z^\top Pe\), again a
-sign-indefinite cross term. In passivity terms, the controller seen by the passive port
-\(u\mapsto\dot e\) is \(\dot e\mapsto K_d\dot e+K_iz\), i.e.\ \(K_d+K_i/s^2\) (because
-\(z=\dot e/s^2\)). Its real part on the imaginary axis is \(K_d-K_i/\omega^2<0\) for
-\(\omega<\sqrt{K_i/K_d}\), so it is not passive and the passivity argument cannot close the loop.
-Stability can still be shown, but only locally and under conditions
-on the gains, not for every positive gain as in 4(a).
+The additional storage candidates and the port argument are given in Appendix~C.
 
 \answer{One-axis linear check.}
 Linearising per axis as in 4(b), \(m\ddot e+k_d\dot e+k_pe+k_iz=0\), \(\dot z=e\), gives the

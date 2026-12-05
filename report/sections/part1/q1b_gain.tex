@@ -18,7 +18,7 @@ The bound only uses $R_a$, because the friction and drag terms were dropped.
 The motor was simulated from $x(0)=0$ with $u=A\sin(\omega t)$ and $A=0.01$\,V (small, so that the drag term $d_2$ is negligible), for the frequencies in Table~\ref{tab:ex1b}. The horizon was at least 100\,s and at least 50 periods. Figure~\ref{fig:ex1b_model} shows the Simulink model.
 
 
-The value at the end of each run is listed in Table~\ref{tab:ex1b}. Figure~\ref{fig:ex1b} shows the ratio over time for $\omega=10$\,rad/s, the frequency with the largest value.
+The value at the end of each run is listed in Table~\ref{tab:ex1b}. Figure~\ref{fig:ex1b} plots those same end-of-run values against frequency.
 
 \begin{table}[H]
 \centering
@@ -37,8 +37,21 @@ $\|y\|/\|u\|$ [A/V] & \textbf{0.4893} & 0.4887 & 0.4816 & 0.4114 & 0.1860 & 0.06
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.9\linewidth]{images/figures/w10.png}
-  \caption{Ratio $\|y\|_{L_2}/\|u\|_{L_2}$ (yellow) and bound $1/R_a=0.5$\,A/V (blue) over the time $t$ [s] for $\omega=10$\,rad/s.}
+  \begin{tikzpicture}[x=2.5cm,y=5cm,font=\small]
+    \draw[->] (-1.12,0) -- (2.70,0) node[below left,yshift=-13pt] {$\omega$ [rad/s]};
+    \draw[->] (-1.12,0) -- (-1.12,.59) node[above right] {$\|y\|_{L_2}/\|u\|_{L_2}$ [A/V]};
+    \foreach \tick in {0,.1,.2,.3,.4,.5}
+      \draw (-1.12,\tick) -- ++(-.04,0) node[left] {\pgfmathprintnumber{\tick}};
+    \foreach \x/\tick in {-1/0.1,0/1,1/10,2/100,2.4771/300}
+      \draw (\x,0) -- ++(0,-.013) node[below] {\tick};
+    \draw[dashed,gray] (-1.12,.5) -- (2.62,.5) node[above left] {Bound: $0.5$ A/V};
+    \foreach \omegaValue/\ratio in {
+      .1/.1693,.3/.1756,1/.2250,3/.3812,5/.4507,8/.4842,
+      10/.4893,12/.4887,15/.4816,30/.4114,100/.1860,300/.0658}
+      \fill[blue!65!black] ({ln(\omegaValue)/ln(10)},\ratio) circle[radius=1.6pt];
+    \draw[blue!65!black,->] (1.13,.345) node[below] {$10$ rad/s, $0.4893$ A/V} -- (1,.477);
+  \end{tikzpicture}
+  \caption{End-of-run ratios from Table~\ref{tab:ex1b}. Frequency is on a logarithmic scale.}
   \label{fig:ex1b}
 \end{figure}
 

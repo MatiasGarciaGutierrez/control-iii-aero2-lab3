@@ -11,33 +11,17 @@ at 3.293 and 4.277 rad, respectively. Speed feedback linearisation gives
 \(\ddot y=v\) with the exact model and permits a separate tracking design.
 
 \answer{Part II: what the AERO~2 showed.}
-\begin{itemize}
-\item \textbf{Passivity-based control is simple in theory.} In error coordinates
-\(u\mapsto\dot e\) is lossless. PD plus gravity adds a spring and damping, and LaSalle
-gives local asymptotic stability around a nonsingular constant reference for every \(K_p,K_d>0\). The law needs only \(g(q)\) and
-\(\Gamma(\theta)\), not \(M\) or \(C\).
-\item \textbf{In simulation it matches the feedback-linearising law.} With the design
-gains it tracks as well as the feedback-linearising law tuned to the same speed. More
-damping is limited by sensor noise and the \(\pm24\) V limit. Integral action loses
-the passivity proof.
-\item \textbf{On the device it worked after two changes to last lab's model:} the
-\(\tau\) line, and the derivative taken of the measured error. Damping injection
-braked the yaw after every push. With the spring \(K_pe\) added, the arm returned to
-the moving reference after every push without help. A slow sine gave a clean,
-phase-shifted sine in yaw.
-\item \textbf{The model missed several effects.} The device errors were 2.5--11 times
-the simulated ones. Stiction left the yaw up to 0.026 rad short of the reference,
-consistent with the larger invariant set that LaSalle gives once stiction is added.
-The pitch was less damped than designed, ran ahead of its reference and moved at the
-yaw steps. Integral action without anti-windup wound up when the pitch was held
-(run~3.1).
-\end{itemize}
+For a constant reference and ideal torque delivery, PD plus gravity gives
+local asymptotic stability inside the nonsingular region. In the 60 s
+simulation, the design gains gave tracking errors comparable to the faster
+feedback-linearising tuning. The damping sweep also showed the voltage
+limit at high gains, and the original passivity proof no longer applies
+with integral action.
 
-\answer{Lessons for the next experiment.}
-\begin{itemize}
-\item Record the motor voltages, and set all gains explicitly in every run block.
-\item Check the derivative wiring before each run. The 1.1~Hz oscillation of
-run~4.0 most likely came from a derivative branch that was not rerouted.
-\item Give the integrator an anti-windup limit, and repeat the full profile with the
-design gains.
-\end{itemize}
+On the device, damping braked the yaw after each push. The small profiles
+showed pitch overshoot and yaw offsets, and the full profile was run with
+the Lab~2 gains. The recorded position errors were larger than in the
+offline comparisons. Run~3.1 showed an integral contribution building up
+while the pitch was held. The device records did not include voltages,
+so current evidence cannot establish actuator saturation or identify a
+single cause for the observed discrepancies.
