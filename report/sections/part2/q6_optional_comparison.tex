@@ -1,7 +1,7 @@
 \subsubsection*{Optional: passivity-based versus feedback-linearising controller}
-No run with the feedback-linearising law was made on the device, so the experimental
-comparison cannot be made with our data. The simulation of Exercise~4(c) gives the
-comparison under ideal conditions (full profile, errors in rad):
+There is no matched feedback-linearisation run in the Lab~3 device records.
+Table~\ref{tab:part2-fbl-pd} gives the simulation comparison with sensor effects enabled.
+The numbers below are simulated errors on the 60 s profile, in rad.
 \begin{center}
 \small
 \begin{tabular}{@{}lccc@{}}
@@ -15,13 +15,14 @@ FBL, \(p_{\mathrm{out}}=1.2\) & 4.32, 3.6, 1.728 & 0.0086/0.0055 & 0.038/0.021\\
 \end{tabular}
 \end{center}
 \begin{itemize}
-\item \emph{The feedback-linearising law is better} when the model is accurate and the
-motion is fast or large. It cancels the pitch-dependent inertia and the Coriolis
-coupling, so the error dynamics are the designed linear ones at every pose.
-\item \emph{PD plus gravity is better} when the model is uncertain. It needs only
-\(g(q)\) and \(\Gamma(\theta)\), is stable for every \(K_p,K_d>0\), and does not use the
-measured \(\dot\psi^2\), which on the device is a squared encoder difference quotient.
+\item Feedback linearisation can help when inertial and Coriolis effects are
+significant, the model is accurate, and the rotors can deliver the requested
+torque. The cancellation applies where \(\Gamma(\theta)\) is invertible.
+\item PD plus gravity uses \(g(q)\) and \(\Gamma(\theta)\) for model compensation.
+It avoids cancelling uncertain inertia and Coriolis terms. Its local
+constant-reference stability result uses positive PD gains and the ideal
+torque-port assumptions of 4(a).
 \end{itemize}
-On the AERO~2 the largest errors come from effects that neither law models
-(friction, residual pitch torque, rotor coupling), so we expect the two laws to
-perform alike on the device.
+These are model-based expectations. The recorded PD runs reveal friction,
+residual pitch torque and cross-axis motion. The relative performance of
+the two controllers on the device remains untested.

@@ -33,3 +33,10 @@ For publication, copy it to `report/lab3_report.pdf`.
 
 - Part I figures use [Paul's two Simulink models and initializer](../matlab/Part1/). The separate [Part I scripts](../Part1Simulation/) cover the earlier experiment settings.
 - Part II figures and the run summaries come from [Lars's simulation analysis](../Part2Simulation/) and [device Scope records](../Part2HardwareRun/output_figures/). Q6 labels the full-profile runs with the gains used on the bench. The `Part2HardwareRun/lin_feedback_simplified.slx` file contains a simulated plant.
+
+## Simulator releases
+
+The primary Part I models in `matlab/Part1/` and the Part II simulation
+model in `Part2Simulation/` were saved with R2025b. This report build
+checks the supplied LaTeX and figures. The primary models were not run in
+native R2021a during report reconciliation.

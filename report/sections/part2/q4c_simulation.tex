@@ -24,11 +24,15 @@ The terms \(M_qv\) and \(c_q\) disappear; only \(g_q\) and \(\Gamma^{-1}\) remai
 \end{figure}
 
 \answer{Simulation and comparison.}
-The simulation uses the same gains and speed loops as on the device: the 60 s full
-profile, encoder quantisation and sensor noise, \(T_s=2\) ms, and speed loops with
-proportional gain 0.8, integral gain 10 and anti-windup gain 0.5. PD plus gravity uses
-the design gains and \(K_i=0\). FBL uses last lab's gains \(K_p=2.5\), \(K_d=2\),
-\(K_i=1\). A second FBL run is tuned faster, with a triple pole at
+The simulation uses the 60 s course profile, encoder quantisation and sensor noise
+(\texttt{meas\_on = 1}), and a 2 ms sample period. Its rotor-speed loops use the
+bench initializer's gains: proportional 0.8, integral 10 and anti-windup 0.5.
+For the outer loops, the simulated PD plus gravity controller uses the design
+gains of 4(b), \((K_p,K_d,K_i)=(2.5626,2.6373,0)\). The full-profile device run
+3.0 used \((2.5,2,0)\), and run 3.1 enabled integral action
+(\(K_i=1\)); those records are discussed in Question~6.
+The FBL baseline uses last lab's gains
+\((K_p,K_d,K_i)=(2.5,2,1)\). A second FBL run is tuned faster, with a triple pole at
 \(-p_{\text{out}}=-1.2\) (\(K_p=4.32\), \(K_d=3.6\), \(K_i=1.728\)). Table~\ref{tab:part2-fbl-pd} and
 Figure~\ref{fig:part2-ex4c} show the tracking errors \(e=q_{\text{meas}}-q^\star\).
 \begin{table}[!ht]
@@ -48,19 +52,19 @@ FBL, \(p_{\text{out}}=1.2\) (4.32/3.6/1.728) & 0.00856 & 0.00554 & 0.0383 & 0.02
 \end{table}
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\linewidth]{images/part2_ex4c_errors.png}
+\includegraphics[width=.84\linewidth]{images/part2_ex4c_errors.png}
 \caption{Exercise 4(c): tracking errors \(e=q-q^\star\) of yaw (top) and pitch (bottom),
 PD plus gravity (blue) and FBL with last lab's gains (orange). FBL with
 \(p_{\text{out}}=1.2\) is close to PD plus gravity and is not drawn.}
 \label{fig:part2-ex4c}
 \end{figure}
 
-With the gains that ran on the device, PD plus gravity has a 53\,\% lower RMS error in yaw
+In the design-gain simulation, PD plus gravity has a 53\,\% lower RMS error in yaw
 and 37\,\% lower in pitch than FBL with last lab's gains. Against FBL with
-\(p_{\text{out}}=1.2\) the two are close: PD is 13\,\% better in yaw and 12\,\% worse in pitch. The ranking comes
-from the linear error dynamics: the plant is exactly
-the simplified model, so FBL cancels \(M_q\) and \(c_q\) exactly and both closed loops are
-linear in \(e\). With \(\ddot q^\star\) as input,
+\(p_{\text{out}}=1.2\) the two are close: PD is 13\,\% better in yaw and 12\,\% worse in pitch. The ideal-speed model helps explain this ranking. Away from the allocation
+singularity, FBL cancels \(M_q\) and \(c_q\) when the model is exact. The PD
+loop is linearised about the reference for this analysis. With
+\(\ddot q^\star\) as input, the resulting per-axis transfer functions are
 \begin{align*}
 \text{PD + gravity:}\ \ \frac{E_i}{\ddot Q^\star_i}=\frac{-m_i}{m_is^2+K_ds+K_p},
 \qquad

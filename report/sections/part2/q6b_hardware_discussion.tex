@@ -102,7 +102,9 @@ torque.}
 \label{tab:friction}
 \end{table}
 
-On the device the yaw stops up to 0.026 rad from a constant reference, so the yaw
-breakaway torque, cable included, is about \(k_{p,\psi}\cdot0.026\approx0.065\) N\,m.
+On the device the yaw stops up to 0.026 rad from a constant reference.
+The corresponding spring torque is \(k_{p,\psi}\cdot0.026\approx0.065\) N\,m.
+This is an estimate of the torque balanced at rest, which can include
+stiction and cable effects. No direct breakaway torque was measured.
 Integral action removes this error, at the price of the indefinite term of
 Exercise~5(b) and of windup when the arm is held (run~3.1).
