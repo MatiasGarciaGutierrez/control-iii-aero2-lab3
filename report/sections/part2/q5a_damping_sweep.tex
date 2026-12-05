@@ -1,19 +1,13 @@
 \answer{(a) Increasing \(K_d\).}
 The PD plus gravity run of 4(c) (\(K_p=2.5626\), \(K_i=0\)) is repeated with
-\(K_d\) multiplied by 1, 4, 16 and 64 (Figures~\ref{fig:part2-ex5a-sum}, \ref{fig:part2-ex5a-err}
-and \ref{fig:part2-ex5a-v}).
+\(K_d\) multiplied by 1, 4, 16 and 64 (Figures~\ref{fig:part2-ex5a-sum} and \ref{fig:part2-ex5a-v}).
+Appendix~C shows the full tracking traces (Figure~\ref{fig:part2-ex5a-err}).
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=0.65\linewidth]{images/part2_ex5a_summary.png}
 \caption{Exercise 5(a): RMS tracking error (left axis) and share of time at \(\pm24\) V
 (right axis) against the \(K_d\) factor (simulation).}
 \label{fig:part2-ex5a-sum}
-\end{figure}
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=\linewidth]{images/part2_ex5a_errors.png}
-\caption{Exercise 5(a): tracking errors for \(K_d\times1,4,16,64\).}
-\label{fig:part2-ex5a-err}
 \end{figure}
 \begin{figure}[!ht]
 \centering
@@ -31,8 +25,7 @@ the loop oscillates: its fast pole \(-K_d/m=-263\) rad/s is far beyond what the 
 \answer{What limits \(K_d\) in practice, and which elements does the ideal model ignore?}
 The passivity proof holds for every \(K_d>0\) only if \(\Upsilon=g-K_pe-K_d\dot e\) is applied
 instantly and exactly. Table~\ref{tab:part2-limits} lists the elements between the command and
-\(\Upsilon\) that it ignores. Each element adds lag, so the real map from the command to \(\dot e\)
-is not passive at high frequency.
+\(\Upsilon\) that it ignores. These effects invalidate the assumption of an ideal torque port, so the proof does not certify high-frequency passivity of the implemented loop.
 \begin{table}[!ht]
 \centering\small
 \begin{tabular}{@{}p{0.22\linewidth}p{0.42\linewidth}p{0.30\linewidth}@{}}

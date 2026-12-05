@@ -7,15 +7,14 @@ are plateau offsets, time shifts, pitch deviations at the yaw steps, pushes and,
 run~4.0, an oscillation. In runs 1.0 and 1.1 the device pitch moves for seconds where
 the model stops within about 0.5~s.
 
-\answer{Causes.} Table~\ref{tab:causes} lists the causes, the evidence for each and
-whether the simulation model contains them.
+\answer{Possible causes.} Table~\ref{tab:causes} distinguishes measured signatures and model-based estimates. The records do not isolate the effect of each mechanism.
 
 \begin{table}[!ht]
 \centering
 \small
 \begin{tabular}{@{}p{.25\linewidth}p{.5\linewidth}p{.17\linewidth}@{}}
 \toprule
-Cause & Evidence (run, number) & In the model?\tabularnewline
+Possible mechanism & Observation or estimate & Offline model\tabularnewline
 \midrule
 \raggedright Derivative of the encoder signal & \raggedright all runs: one encoder count
 in one 2~ms sample changes the pitch torque request by 4.0 N\,m
@@ -29,7 +28,7 @@ pushes; 2.0, 2.1, 0.0: pitch about 0.8~s ahead of its reference & no\tabularnewl
 \addlinespace
 \raggedright Yaw--pitch coupling through the rotors & \raggedright 2.1, 0.0, 3.0: pitch
 leaves its reference by up to 0.07 rad at the yaw steps
-& \raggedright no (exact \(\Gamma^{-1}\), ideal speed loop)\tabularnewline
+& \raggedright nominal allocation, body coupling and rotor dynamics\tabularnewline
 \addlinespace
 \raggedright Actuator chain and parameters & \raggedright 4.0: pitch gain 0.69 and lag
 \(53^\circ\) at 0.2~Hz, simulation 1.18 and \(13^\circ\)
@@ -42,7 +41,7 @@ error by 37, 116 and 46~\% & no\tabularnewline
 \(K_i\!\int e\) reaches about 4.5 N\,m & \raggedright no (pitch free)\tabularnewline
 \bottomrule
 \end{tabular}
-\caption{Causes of the differences between the AERO~2 and the simulation.}
+\caption{Observed differences and plausible mechanisms. The hardware records contain angles and references; torque and actuator effects are inferred.}
 \label{tab:causes}
 \end{table}
 

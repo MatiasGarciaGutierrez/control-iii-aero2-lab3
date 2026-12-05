@@ -12,7 +12,7 @@ Regenerate the checked-in PDF after the section changes have been combined.
 | --- | --- |
 | [sections/part1/](sections/part1/) | Paul's DC motor derivations, Simulink runs, and optional feedback linearization |
 | [sections/part2/](sections/part2/) | Lars's controller design, simulations, eight recorded AERO 2 runs, and comparison |
-| [appendices/](appendices/) | Paul's motor model diagrams and Lars's simulation and hardware wiring diagrams |
+| [appendices/](appendices/) | Motor and AERO 2 block diagrams, supporting analysis, and additional bench traces |
 | [images/](images/) | Report figures, including Paul's `figures/` subfolder and Lars's AERO 2 plots |
 
 ## Build

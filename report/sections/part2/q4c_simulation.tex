@@ -35,6 +35,10 @@ The FBL baseline uses last lab's gains
 \((K_p,K_d,K_i)=(2.5,2,1)\). A second FBL run is tuned faster, with a triple pole at
 \(-p_{\text{out}}=-1.2\) (\(K_p=4.32\), \(K_d=3.6\), \(K_i=1.728\)). Table~\ref{tab:part2-fbl-pd} and
 Figure~\ref{fig:part2-ex4c} show the tracking errors \(e=q_{\text{meas}}-q^\star\).
+PD plus gravity reduced RMS error by 53\,\% in yaw and 37\,\% in pitch
+relative to FBL with last lab's gains. Against the faster FBL tuning, the
+errors are close: PD is 13\,\% lower in yaw and 12\,\% higher in pitch.
+These comparisons include the effect of tuning as well as controller structure.
 \begin{table}[!ht]
 \centering
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -52,30 +56,9 @@ FBL, \(p_{\text{out}}=1.2\) (4.32/3.6/1.728) & 0.00856 & 0.00554 & 0.0383 & 0.02
 \end{table}
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=.84\linewidth]{images/part2_ex4c_errors.png}
-\caption{Exercise 4(c): tracking errors \(e=q-q^\star\) of yaw (top) and pitch (bottom),
-PD plus gravity (blue) and FBL with last lab's gains (orange). FBL with
-\(p_{\text{out}}=1.2\) is close to PD plus gravity and is not drawn.}
+\includegraphics[width=.84\linewidth]{images/part2_ex4c_errors_pout.png}
+\caption{Exercise 4(c): measured-angle tracking errors for yaw (top) and pitch
+(bottom), with PD plus gravity (blue) and FBL at \(p_{\text{out}}=1.2\) (orange).
+Table~\ref{tab:part2-fbl-pd} also gives the results with last lab's FBL gains.}
 \label{fig:part2-ex4c}
 \end{figure}
-
-In the design-gain simulation, PD plus gravity has a 53\,\% lower RMS error in yaw
-and 37\,\% lower in pitch than FBL with last lab's gains. Against FBL with
-\(p_{\text{out}}=1.2\) the two are close: PD is 13\,\% better in yaw and 12\,\% worse in pitch. The ideal-speed model helps explain this ranking. Away from the allocation
-singularity, FBL cancels \(M_q\) and \(c_q\) when the model is exact. The PD
-loop is linearised about the reference for this analysis. With
-\(\ddot q^\star\) as input, the resulting per-axis transfer functions are
-\begin{align*}
-\text{PD + gravity:}\ \ \frac{E_i}{\ddot Q^\star_i}=\frac{-m_i}{m_is^2+K_ds+K_p},
-\qquad
-\text{FBL:}\ \ \frac{E_i}{\ddot Q^\star_i}=\frac{-s}{s^3+K_ds^2+K_ps+K_i}.
-\end{align*}
-The peak gains are \(0.250\) s\(^2\) (yaw) and \(0.280\) s\(^2\)
-(pitch) for PD plus gravity, \(0.555\) s\(^2\) for FBL with last lab's gains (\(\omega_n=1.58\)
-rad/s, \(\zeta=0.63\) in its PD part) and \(0.267\) s\(^2\) for FBL with \(p_{\text{out}}=1.2\). They
-match the RMS ratios: FBL with last lab's gains is a slower, less damped loop.
-FBL also has zero DC gain from
-\(\ddot q^\star\) to \(e\), so it removes the slow error in the tail of each smooth step (for instance
-\(t=30\)--\(40\) s in yaw), at the cost of an overshoot of opposite sign. PD plus gravity
-leaves a small error that decays with the reference acceleration, and needs no \(M_q\) and
-\(c_q\).
