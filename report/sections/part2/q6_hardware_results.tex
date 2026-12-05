@@ -1,8 +1,193 @@
-\answer{Stage 1. Damping injection alone.}
-\responseprompt{Record the model, settings, rate response, and log or Scope evidence.}
+\answer{Stage 1: damping injection alone (runs 1.0 and 1.1).}
+With \(K_p=K_i=0\) and zero references the loops request only
+\(\Upsilon=g(q)-K_d\dot e\). The storage function is the kinetic energy and
+\(\dot S=-\dot e^\top K_d\dot e\): the controller opposes velocity, not position. Every
+position is an equilibrium. After a push the rate should decay with time constant
+\(J_\theta/K_d\), and the arm should then stay put. Figure~\ref{fig:run1-cmp} compares
+this prediction with the device: after every push the simulation starts from the
+measured state of the device.
 
-\answer{Stage 2. PD plus gravity with small steps.}
-\responseprompt{Record each axis and step size, settling, overshoot, final error, and peak voltage.}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.9\linewidth,height=.29\textheight,keepaspectratio]{images/part2_run1.0_compare.png}\\[2mm]
+\includegraphics[width=.9\linewidth,height=.29\textheight,keepaspectratio]{images/part2_run1.1_compare.png}
+\caption{Runs 1.0 (top, \(K_d/2\)) and 1.1 (bottom, \(K_d\)): damping injection alone,
+\(K_p=K_i=0\), zero reference. In each plot yaw is on top and pitch below. Yellow:
+reference; blue: AERO~2; orange: simulation; grey bands: hand disturbances. The
+simulation is restarted after every push from the measured angle and rate, is not
+drawn inside the bands, and stops at the end of the record.}
+\label{fig:run1-cmp}
+\end{figure}
 
-\answer{Stage 3. Full course reference.}
-\responseprompt{Record yaw and pitch tracking errors, motor voltages, and any saturation. Add the measured tracking plots.}
+In yaw, damping injection works as predicted: each push moves the yaw a little, the yaw
+is braked and, as expected with \(K_p=0\), never returns to zero. The pitch brakes about three
+to five times more slowly than predicted (Table~\ref{tab:run1-brake}). Doubling \(K_d\)
+gives the predicted trend, but the time constants fall by a factor of about 1.5, not 2.
+
+\begin{table}[!ht]
+\centering
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \(K_d\) & Predicted & \multicolumn{2}{c}{AERO 2, pushes that raise \(\theta\)} & Simulation\\
+\cmidrule(lr){4-5}
+Run & [N\,m\,s/rad] & \(J_\theta/K_d\) [s] & time constant [s] & ratio to \(J_\theta/K_d\) & stops a push in\\
+\midrule
+1.0 & 1.32 & 0.54 & 1.4--1.8 & 2.6--3.3 & about 1~s\(^*\)\\
+1.1 & 2.64 & 0.27 & 0.92--1.28 & 3.4--4.7 & about 0.4~s\\
+\bottomrule
+\end{tabular}
+\caption{Braking of the pitch after a push with damping injection alone. Device: time
+constant of an exponential fit after each push that raises \(\theta\). Simulation: started
+from the same measured state. \(^*\)About 90~\% of the rate is gone within 1~s.}
+\label{tab:run1-brake}
+\end{table}
+
+During the pushes we noted that the arm ``really tries to push down again''. This is
+the damping torque \(K_d\dot\theta\) opposing the hand. Right after a push the pitch
+keeps moving in the push direction and is braked, as damping injection predicts.
+Between the pushes of both runs the pitch keeps drifting; 6(b) lists possible causes.
+
+\clearpage
+\answer{Stage 2: PD plus gravity with small steps (runs 2.0, 2.1 and 0.0).}
+All three runs use the design gains. Run~2.0 scales both references to 20~\%, runs
+2.1 and 0.0 to 50~\%, so runs 2.1 and 0.0 repeat the same experiment.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.9\linewidth]{images/part2_run2.0_compare.png}
+\caption{Run 2.0: design gains, 20~\% reference. Colours as in
+Figure~\ref{fig:run1-cmp}.}
+\label{fig:run2.0-cmp}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.9\linewidth,height=.29\textheight,keepaspectratio]{images/part2_run2.1_compare.png}\\[2mm]
+\includegraphics[width=.9\linewidth,height=.29\textheight,keepaspectratio]{images/part2_run0.0_compare.png}
+\caption{Run 2.1 (top) and run 0.0 (bottom, base settings): design gains, 50~\%
+reference. Colours as in Figure~\ref{fig:run1-cmp}.}
+\label{fig:run21-00-cmp}
+\end{figure}
+
+Table~\ref{tab:stage2} sums up the three runs. After each push the spring \(K_pe\)
+and the gravity compensation return the arm to the moving reference, but it then swings
+20--38~\% of the push to the other side. A critically damped loop does not overshoot,
+so the device loop is less damped than designed. On the yaw plateaus the yaw stops
+short of the reference, an offset caused by stiction (see 6(b)). The pitch runs about
+0.8~s \emph{ahead} of its reference. The linear loop of 4(b) lags at every frequency,
+so this needs an extra torque in the direction of the motion. When the yaw reference
+moves (25 and 40~s) the pitch leaves its reference by 0.05--0.07 rad; the model's
+coupling is far too small to explain this, which points to the actuators (6(b)).
+Runs 2.1 and 0.0 agree within about 20~\%, so these features are properties of the
+device. From 20 to 50~\% the device error hardly grows, so most of it has a fixed size.
+
+\begin{table}[!ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Pitch pushes} & Yaw plateau & Pitch & \multicolumn{2}{c}{RMS outside bands}\\
+\cmidrule(lr){2-4}\cmidrule(l){7-8}
+Run & size [rad] & return [s] & opposite swing & offset [rad] & lead [s] & \(\psi\) [rad] & \(\theta\) [rad]\\
+\midrule
+2.0 (20\,\%) & 0.24, 0.28 & 1.36, 1.47 & 20, 21\,\% & 0.018, 0.018 & 0.79 & 0.022 & 0.023\\
+2.1 (50\,\%) & 0.28 & 1.15 & 32\,\% & 0.016, 0.0025 & 0.82 & 0.016 & 0.036\\
+0.0 (50\,\%) & 0.20, 0.11 & 1.18, 2.05 & 38, 32\,\% & push, 0.016 & 0.84 & 0.019 & 0.033\\
+\bottomrule
+\end{tabular}
+\caption{Stage 2, design gains. Size: largest pitch deviation caused by a push. Return:
+time from that peak until the pitch is back within 10~\% of it (at least 0.02 rad).
+Opposite swing: overshoot to the other side, in \% of the push. Yaw offset: mean distance
+from the reference on the plateaus at 20--25~s and 55--60~s (run~0.0: push on the first). Lead: time by which
+the pitch runs ahead of its reference.}
+\label{tab:stage2}
+\end{table}
+
+\clearpage
+\answer{Stage 3: full profile (runs 3.0 and 3.1).}
+Both runs use last lab's gains \(K_p=2.5\), \(K_d=2\); run~3.1 adds \(K_i=1\). The
+simulation of each run uses the same gains.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.9\linewidth,height=.29\textheight,keepaspectratio]{images/part2_run3.0_compare.png}\\[2mm]
+\includegraphics[width=.9\linewidth,height=.29\textheight,keepaspectratio]{images/part2_run3.1_compare.png}
+\caption{Run 3.0 (top) and run 3.1 (bottom, 0--20~s, the length of the device record):
+full profile, last lab's gains, run~3.1 with \(K_i=1\). Colours as in
+Figure~\ref{fig:run1-cmp}; the grey band in run~3.1 marks the pitch held or blocked.}
+\label{fig:run3-cmp}
+\end{figure}
+
+\emph{Run 3.0 (\(K_p=2.5\), \(K_d=2\)).} No hand disturbance occurred. Last lab's
+gains give the linearised loop a damping ratio of 0.79 (yaw) and 0.75 (pitch)
+instead of about 1. In simulation this costs only 8~\% more RMS error. The repeated
+runs 2.1 and 0.0 already differ by about 20~\%, so the device record cannot rank the
+two gain sets. The largest yaw error, 0.14 rad, occurs on the \(-2\) rad step, where
+\(\ddot\psi^\star\) is largest, as 4(d) predicts. With \(\zeta<1\) the linear model
+would overshoot slightly, but the device yaw stops short of the reference on both
+plateaus: friction matters more than the change in damping. The pitch deviations at
+the yaw steps appear again.
+
+\emph{Run 3.1 (\(K_i=1\)).} This run shows integral windup
+(Figure~\ref{fig:run31-windup}). From 3.66~s the pitch does not move by a single
+encoder count while its reference rises, so it was held or blocked. Without
+anti-windup the pitch integral keeps growing, and from about 7.5~s, when the pitch
+request nears the rotor limit, the yaw also leaves its reference. A rotor at its
+voltage limit is a possible cause, but without recorded voltages it is not proven.
+Integral action needs anti-windup, or a reset when the arm is held, on this device.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.65\linewidth]{images/part2_run3.1_windup.png}
+\caption{Run 3.1, device: pitch integral term and pitch request computed from the
+measured pitch error (\(K_p=2.5\), \(K_i=1\)), and the yaw error.}
+\label{fig:run31-windup}
+\end{figure}
+
+\answer{Optional: faster reference (run 4.0).}
+Run~4.0 replaces the profile by sines of 0.2~Hz, 0.5~rad in yaw and 0.3~rad in pitch,
+switched on at 2~s.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.9\linewidth]{images/part2_run4.0_compare.png}
+\caption{Run 4.0: 0.2~Hz sine reference; simulation with the design gains. Colours as
+in Figure~\ref{fig:run1-cmp}. No hand disturbance occurred.}
+\label{fig:run4}
+\end{figure}
+
+We described the result as ``a sine and a shifted sine''. In yaw this is right.
+Figure~\ref{fig:run4-spec} shows the spectrum of the tracking error. A nonlinear loop
+would add harmonics, lines at multiples of 0.2~Hz; in yaw these are small. The small
+harmonics, not the phase shift, show that the yaw loop behaves like a linear loop. The
+law cancels only \(g(q)\), but at these angles and speeds \(M(q)\) is nearly constant
+and \(C\approx0\), so each axis is close to a linear mass--spring--damper. The pitch is
+less linear, and both device errors at 0.2~Hz are larger than simulated.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.65\linewidth]{images/part2_run4.0_spectrum.png}
+\caption{Run 4.0: amplitude spectrum of the tracking error from 10 to 60~s. Blue:
+AERO~2; orange: simulation. Dashed: the 0.2~Hz reference and the 1.1~Hz oscillation.}
+\label{fig:run4-spec}
+\end{figure}
+
+Both device axes also carry a 1.1~Hz oscillation that the simulation does not have. It
+is present from 0.5~s, before the reference starts, it is not a multiple of 0.2~Hz,
+and it does not appear in runs 0.0, 2.0 and 2.1. Two causes were considered.
+\begin{itemize}
+\item \emph{Gains left over from run~3.1}, because the run block does not set the
+gains. This is unlikely: run~3.0 used the same \(K_p\) and \(K_d\) with the
+\(\mathrm du/\mathrm dt\) rerouting and shows no such oscillation.
+\item \emph{The derivative branch not rerouted.} We believe the rate input was still
+connected. On the device this is the filtered encoder derivative of the hardware
+interface, which delays the \(K_d\) term and removes part of the phase lead of the
+damping.
+\end{itemize}
+The second cause is the more likely one, but it is not confirmed: with either wiring
+and either gain set the simulation stays quiet. Repeating run~4.0 with the rerouting
+checked would settle the question.
+
+\clearpage

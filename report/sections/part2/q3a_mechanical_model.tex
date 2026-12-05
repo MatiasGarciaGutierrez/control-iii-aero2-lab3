@@ -1,11 +1,57 @@
-\answer{(a) Euler--Lagrange form and matrix identities}
-For constant \(q^\star\), let \(e=q-q^\star\), so that
-\(\dot e=\dot q\) and \(\ddot e=\ddot q\). With
-\(a=(J_\phi-j_\phi)\sin(2\theta)\), multiplication of the given Coriolis
-matrix and differentiation of \(M\) give
-\begin{equation}
-C\dot e=a\begin{bmatrix}-\dot\theta\dot\psi\\\dot\psi^2/2\end{bmatrix}=c_q,
-\qquad
-\dot M-2C=a\begin{bmatrix}0&\dot\psi\\-\dot\psi&0\end{bmatrix}.
-\end{equation}
-Also, \(\nabla_q[G(1-\cos\theta)]=(0,G\sin\theta)^\top=g(q)\).
+\answer{(a) Error coordinates.}
+The goal is the constant \(q^\star=(\psi^\star,\theta^\star)\). With
+\begin{align*}
+e = q-q^\star \quad\Longrightarrow\quad q = q^\star+e,\qquad
+\dot e = \dot q-\underbrace{\dot q^\star}_{=0}=\dot q,\qquad \ddot e=\ddot q .
+\end{align*}
+\(\dot q\) becomes \(\dot e\) and \(\ddot q\) becomes \(\ddot e\) in the model, while
+\(M\), \(C\) and \(g\) stay evaluated at \(q=q^\star+e\). The arm equation is
+\begin{align*}
+&M(q)\ddot e + C(q,\dot e)\dot e + g(q) = \Upsilon,\qquad U(\theta)=G(1-\cos\theta),\\
+&C(q,\dot e) = (J_\phi-j_\phi)\sin 2\theta
+\begin{bmatrix}-\tfrac12\dot\theta & -\tfrac12\dot\psi\\[2pt] \tfrac12\dot\psi & 0\end{bmatrix}.
+\end{align*}
+It matches the handout model if the three checks below hold.
+
+\answer{Check 1: \(C(q,\dot e)\dot e=c_q(q,\dot q)\).}
+Multiply the matrix by \(\dot e=\dot q=(\dot\psi,\dot\theta)^\top\), row by row:
+\begin{align*}
+C(q,\dot e)\dot e
+&=(J_\phi-j_\phi)\sin 2\theta
+  \begin{bmatrix}-\tfrac12\dot\theta\,\dot\psi-\tfrac12\dot\psi\,\dot\theta\\[2pt]
+                 \tfrac12\dot\psi\,\dot\psi+0\cdot\dot\theta\end{bmatrix}
+ =\begin{bmatrix}-(J_\phi-j_\phi)\sin(2\theta)\,\dot\psi\dot\theta\\[2pt]
+                 \tfrac12(J_\phi-j_\phi)\sin(2\theta)\,\dot\psi^2\end{bmatrix}
+ = c_q(q,\dot q). \qquad\checkmark
+\end{align*}
+
+\answer{Check 2: \(\dot M-2C\) is skew-symmetric.}
+Skew-symmetric means \(A^\top=-A\). In
+\(M(q)=\operatorname{diag}\bigl(J_\phi\cos^2\theta+j_\phi\sin^2\theta,\ J_\theta\bigr)\)
+only \(M_{11}\) depends on \(\theta\), so
+\(\dot M_{22}=\dot M_{12}=\dot M_{21}=0\). By the chain rule
+\begin{align*}
+\dot M_{11}
+&= J_\phi\cdot2\cos\theta\,(-\sin\theta)\,\dot\theta + j_\phi\cdot 2\sin\theta\cos\theta\,\dot\theta
+ = -2(J_\phi-j_\phi)\sin\theta\cos\theta\,\dot\theta
+ = -(J_\phi-j_\phi)\sin(2\theta)\,\dot\theta .
+\end{align*}
+With the common factor \((J_\phi-j_\phi)\sin2\theta\),
+\begin{align*}
+\dot M &= (J_\phi-j_\phi)\sin2\theta\begin{bmatrix}-\dot\theta&0\\0&0\end{bmatrix},\qquad
+2C = (J_\phi-j_\phi)\sin2\theta\begin{bmatrix}-\dot\theta&-\dot\psi\\ \dot\psi&0\end{bmatrix},\\
+\dot M-2C &= (J_\phi-j_\phi)\sin2\theta\begin{bmatrix}-\dot\theta+\dot\theta&0+\dot\psi\\ 0-\dot\psi&0\end{bmatrix}
+ = (J_\phi-j_\phi)\sin2\theta\begin{bmatrix}0&\dot\psi\\ -\dot\psi&0\end{bmatrix}.
+\end{align*}
+Transposing swaps \(+\dot\psi\) and \(-\dot\psi\), so
+\((\dot M-2C)^\top=-(\dot M-2C)\). \(\checkmark\)
+Hence for every \(\xi\in\mathbb R^2\),
+\(\xi^\top(\dot M-2C)\xi=(J_\phi-j_\phi)\sin2\theta\,(\xi_1\dot\psi\xi_2-\xi_2\dot\psi\xi_1)=0\):
+the Coriolis and centrifugal forces do no work.
+
+\answer{Check 3: \(g(q)=\nabla U(q)\).}
+\(U\) depends on \(\theta\) only, so
+\begin{align*}
+\nabla U=\begin{bmatrix}\partial U/\partial\psi\\ \partial U/\partial\theta\end{bmatrix}
+=\begin{bmatrix}0\\ G\sin\theta\end{bmatrix}=g_q(q). \qquad\checkmark
+\end{align*}

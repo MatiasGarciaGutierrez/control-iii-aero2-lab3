@@ -1,8 +1,64 @@
-\answer{(b) Storage, lossless passivity, and the yaw spring}
-Applying \(\Upsilon=g-K_pe+u\) gives \(M\ddot e+C\dot e+K_pe=u\).
-The energy \(S=\tfrac12\dot e^\top M\dot e+\tfrac12e^\top K_pe\)
-therefore satisfies
-\(\dot S=\dot e^\top u+\tfrac12\dot e^\top(\dot M-2C)\dot e=\dot e^\top u\).
-Supply equals storage change, which makes the port lossless.
-For \(K_p>0\) the unique minimum is \(e=\dot e=0\). If the yaw gain
-vanishes, stationary yaw offsets also minimize \(S\).
+\answer{(b) Preliminary feedback and storage function.}
+Apply \(\Upsilon=g(q)-K_pe+u\), \(K_p=\operatorname{diag}(k_{p,\psi},k_{p,\theta})>0\), and take
+\(S(x)=\tfrac12\dot e^\top M(q)\dot e+\tfrac12e^\top K_pe\), \(x=(e,\dot e)\).
+Inserting \(\Upsilon\) in the model of 3(a), the two \(g(q)\) cancel:
+\begin{align*}
+M\ddot e+C\dot e+g = g-K_pe+u
+\quad\Longrightarrow\quad
+M\ddot e = u-C\dot e-K_pe .
+\end{align*}
+\emph{Term 1 (kinetic energy).} By the product rule,
+\begin{align*}
+\frac{\dd}{\dd t}\Bigl(\tfrac12\dot e^\top M\dot e\Bigr)
+=\tfrac12\bigl(\ddot e^\top M\dot e+\dot e^\top\dot M\dot e+\dot e^\top M\ddot e\bigr)
+=\dot e^\top M\ddot e+\tfrac12\dot e^\top\dot M\dot e .
+\end{align*}
+The first and last terms are equal: \(\ddot e^\top M\dot e\) is a scalar, so it equals
+its transpose \(\dot e^\top M^\top\ddot e\), and \(M=M^\top\).
+
+\emph{Term 2 (spring energy).}
+\begin{align*}
+\frac{\dd}{\dd t}\Bigl(\tfrac12 e^\top K_pe\Bigr)
+=\tfrac12\bigl(\dot e^\top K_pe+e^\top K_p\dot e\bigr)
+=\dot e^\top K_pe .
+\end{align*}
+Here \(e^\top K_p\dot e=(e^\top K_p\dot e)^\top=\dot e^\top K_p^\top e=\dot e^\top K_pe\), since
+\(K_p\) is diagonal.
+
+\emph{Substitution.} Insert \(M\ddot e\) from the closed loop into Term 1 and add Term 2:
+\begin{align*}
+\dot S
+&=\dot e^\top\bigl(u-C\dot e-K_pe\bigr)+\tfrac12\dot e^\top\dot M\dot e+\dot e^\top K_pe\\
+&=\dot e^\top u+\tfrac12\dot e^\top\bigl(\dot M-2C\bigr)\dot e
+   \underbrace{-\dot e^\top K_pe+\dot e^\top K_pe}_{=0}\\
+&=\dot e^\top u .
+\end{align*}
+The middle term is zero by Check 2.
+
+\answer{Why is \(u\mapsto\dot e\) passive?}
+A system is passive if there is a storage \(S\ge0\) with \(S(0)=0\) and
+\(\dot S\le u^\top y\). Take \(y=\dot e\). \(M(q)\) is
+positive definite for every \(q\) (\(M_{11}=J_\phi\cos^2\theta+j_\phi\sin^2\theta\ge j_\phi>0\),
+\(M_{22}=J_\theta>0\)) and \(K_p>0\), so \(S\ge0\) and \(S=0\) at \(x=0\). Since
+\(\dot S=u^\top y\), the map \(u\mapsto\dot e\) is passive.
+
+\answer{Why is it lossless?}
+The inequality holds with equality, \(\dot S=u^\top\dot e\): all supplied power is stored,
+none is dissipated. There is no friction (\(B_q=0\)), the Coriolis and
+centrifugal forces are workless (\(\dot e^\top(\dot M-2C)\dot e=0\)), gravity is cancelled,
+and the spring energy is part of \(S\).
+
+\answer{Where is the minimum of \(S\)?}
+The smallest eigenvalue of \(M(q)\) is at least \(j_\phi\), so
+\begin{align*}
+S\ \ge\ \tfrac12\, j_\phi\,|\dot e|^2+\tfrac12\min(k_{p,\psi},k_{p,\theta})\,|e|^2 .
+\end{align*}
+So \(S>0\) except at \(x=0\), and \(S\) grows without bound as \(|x|\) grows. The unique
+minimum \(S=0\) is at \(x=(e,\dot e)=(0,0)\): at rest on the target, \((q,\dot q)=(q^\star,0)\).
+
+\answer{What goes wrong if \(k_{p,\psi}=0\)?}
+Then \(e_\psi\) disappears from \(S\),
+\(S=\tfrac12\dot e^\top M\dot e+\tfrac12k_{p,\theta}e_\theta^2\). \(S\) is only positive
+semidefinite: every point \((e_\psi,0,0,0)\) gives \(S=0\), so the minimum is a whole line
+and \(S\) cannot certify that yaw returns to \(\psi^\star\). Gravity acts on pitch
+only, so yaw has no restoring torque and stops at any angle.

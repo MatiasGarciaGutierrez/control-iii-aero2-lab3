@@ -1,2 +1,27 @@
-\subsection*{Optional: hardware comparison with feedback linearization}
-\responseprompt{If tested, compare both controllers on the same reference and state when each performed better. Include the run conditions and supporting logs.}
+\subsubsection*{Optional: passivity-based versus feedback-linearising controller}
+No run with the feedback-linearising law was made on the device, so the experimental
+comparison cannot be made with our data. The simulation of Exercise~4(c) gives the
+comparison under ideal conditions (full profile, errors in rad):
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Controller & \(K_p\), \(K_d\), \(K_i\) & RMS \(\psi/\theta\) & peak \(\psi/\theta\)\\
+\midrule
+PD plus gravity (design) & 2.5626, 2.6373, 0 & 0.0075/0.0062 & 0.034/0.023\\
+FBL, last lab's gains & 2.5, 2, 1 & 0.0160/0.0098 & 0.067/0.035\\
+FBL, \(p_{\mathrm{out}}=1.2\) & 4.32, 3.6, 1.728 & 0.0086/0.0055 & 0.038/0.021\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \emph{The feedback-linearising law is better} when the model is accurate and the
+motion is fast or large. It cancels the pitch-dependent inertia and the Coriolis
+coupling, so the error dynamics are the designed linear ones at every pose.
+\item \emph{PD plus gravity is better} when the model is uncertain. It needs only
+\(g(q)\) and \(\Gamma(\theta)\), is stable for every \(K_p,K_d>0\), and does not use the
+measured \(\dot\psi^2\), which on the device is a squared encoder difference quotient.
+\end{itemize}
+On the AERO~2 the largest errors come from effects that neither law models
+(friction, residual pitch torque, rotor coupling), so we expect the two laws to
+perform alike on the device.

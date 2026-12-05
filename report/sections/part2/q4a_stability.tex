@@ -1,12 +1,72 @@
-\answer{(a) Torque allocation and LaSalle stability}
-The closed-loop law is \(\Upsilon=g-K_pe-K_d\dot e\).
-Allocation uses \(\tau=\Gamma^{-1}\Upsilon\) and
-\(\omega_{d,i}=\operatorname{sgn}(\tau_i)\sqrt{|\tau_i|}\).
-The determinant is \(-\cos\theta(k_t^2+L^2k_f^2)\), so both control laws
-are singular at \(\theta=\pi/2+n\pi\).
-In the ideal rotor-speed limit, \(\dot S=-\dot e^\top K_d\dot e\).
-Choose a compact sublevel set inside the nonsingular interval around the
-reference. On the largest invariant subset of \(\dot S=0\),
-\(\dot e=\ddot e=0\) and hence \(K_pe=0\). LaSalle's principle then gives
-local asymptotic stability. The controller uses \(g\) and \(\Gamma\).
-Inertia and Coriolis terms enter the proof, and inertia is used for tuning.
+\answer{(a) Closed loop.}
+With the damping injection \(u=-K_d\dot e\), \(K_d=\operatorname{diag}(k_{d,\psi},k_{d,\theta})>0\),
+the input is \(\Upsilon=g(q)-K_pe-K_d\dot e\) and the closed loop of 3(b) becomes
+\begin{align*}
+M(q)\ddot e+C(q,\dot e)\dot e+K_d\dot e+K_pe=0 .
+\end{align*}
+It is implemented by \(\tau=\Gamma(\theta)^{-1}\Upsilon\) and
+\(\omega_{d,i}=\operatorname{sign}(\tau_i)\sqrt{|\tau_i|}\), which gives
+\(\omega_{d,i}|\omega_{d,i}|=\tau_i\) exactly.
+
+\answer{Where is \(\Gamma(\theta)\) singular?}
+\(\Gamma(\theta)\) is the product of \(\operatorname{diag}(\cos\theta,1)\) and the constant matrix
+\(A=\left[\begin{smallmatrix}-k_t&Lk_f\\ Lk_f&k_t\end{smallmatrix}\right]\), so
+\begin{align*}
+\det\Gamma(\theta)=\cos\theta\cdot\det A=\cos\theta\,\bigl(-k_t^2-L^2k_f^2\bigr)
+=-\cos\theta\,\bigl(k_t^2+L^2k_f^2\bigr).
+\end{align*}
+Since \(k_t^2+L^2k_f^2>0\), \(\Gamma\) is singular exactly where
+\(\cos\theta=0\), i.e.\ at \(\theta=\pi/2+n\pi\): the arm is vertical, both thrusts are
+parallel to the yaw axis and no yaw torque can be produced. Elsewhere
+\(\Gamma^{-1}=\frac1{k_t^2+L^2k_f^2}A\operatorname{diag}(1/\cos\theta,1)\) (because
+\(A^2=(k_t^2+L^2k_f^2)I\)).
+
+\answer{Comparison with the feedback-linearising law.}
+The feedback-linearising (FBL) law \(\tau=\Gamma^{-1}(M_qv+c_q+g_q)\) contains the same \(\Gamma^{-1}\), so
+both laws need \(|\theta|<\pi/2\), hence the handout condition \(|\theta^\star|<\pi/2\).
+
+\answer{Proof of asymptotic stability (LaSalle).}
+\emph{Step 1, derivative of \(S\).} 4(a) is 3(b) with \(u=-K_d\dot e\), so
+\begin{align*}
+\dot S=\dot e^\top u=-\dot e^\top K_d\dot e\le0 .
+\end{align*}
+\emph{Step 2, a compact positively invariant set inside \(|\theta|<\pi/2\).}
+\(\Gamma^{-1}\) needs \(|\theta|<\pi/2\). On \(|\theta|=\pi/2\),
+\(|e_\theta|\ge\pi/2-|\theta^\star|>0\), hence
+\(S\ge\tfrac12k_{p,\theta}e_\theta^2\ge c^\star=\tfrac12k_{p,\theta}(\pi/2-|\theta^\star|)^2\)
+(\(c^\star=3.16\) for \(\theta^\star=0\), \(k_{p,\theta}=2.5626\)). Choose
+\(0<c<c^\star\) and \(\Omega_c=\{x:S(x)\le c\}\). \(\Omega_c\) is closed and bounded,
+so it is compact. Since \(\dot S\le0\), a trajectory that starts in \(\Omega_c\) keeps
+\(S\le c<c^\star\), so it never reaches \(|\theta|=\pi/2\): \(\Omega_c\) is positively invariant.
+
+\emph{Step 3, stability.} \(S\) is positive definite and \(\dot S\le0\) on \(\Omega_c\), so
+\(x=0\) is Lyapunov stable.
+
+\emph{Step 4, LaSalle.} Every solution starting in \(\Omega_c\) converges to the largest
+invariant set contained in
+\(E=\{x\in\Omega_c:\dot S=0\}=\{\dot e=0\}\) (\(K_d>0\)). On a solution that stays in \(E\),
+\(\dot e(t)\equiv0\), hence \(\ddot e(t)\equiv0\) and \(C(q,\dot e)\dot e=0\). The closed
+loop reduces to \(K_pe=0\), so \(e=0\) (\(K_p\) is invertible). The only invariant
+point in \(E\) is \(x=0\). Hence \(x=0\) is (locally) asymptotically stable, with region of
+attraction containing every \(\Omega_c\), \(c<c^\star\).
+
+\answer{Which model terms does the controller need, and which not?}
+PD plus gravity needs only \(g\), \(\Gamma\) and the measured \(q\), \(\dot q\); it needs no
+\(M\), no \(c_q\) and no inertia values (Table~\ref{tab:part2-terms}).
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Term & PD + gravity & FBL\\
+\midrule
+\(M_q(q)\)                                   & --         & \checkmark\\
+\(c_q(q,\dot q)\)                            & --         & \checkmark\\
+\(g_q(q)\) (\(G\))                           & \checkmark & \checkmark\\
+\(\Gamma(\theta)\) (\(L\), \(k_f\), \(k_t\)) & \checkmark & \checkmark\\
+measured \(\dot q\)                          & \checkmark & \checkmark\\
+inertia values \(J_\phi\), \(j_\phi\), \(J_\theta\) & -- & \checkmark\\
+\bottomrule
+\end{tabular}
+\caption{Model terms and signals each law needs.}
+\label{tab:part2-terms}
+\end{table}

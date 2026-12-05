@@ -2,7 +2,10 @@
 \section*{Appendix A --- Part I: Simulink diagrams}
 \subsection*{Question 1: DC motor}
 \begin{center}
-\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{dc_motor_schema.png}
-\reportcaption{Part I DC motor (\texttt{part1\_q1\_motor.slx}). The voltage source drives the motor dynamics, which are integrated into the state vector. The feedback gain is zero for the frequency sweep and \(-k\) for the closed-loop run.}
-\label{fig:dc-motor-schema}
+\includegraphics[width=.90\linewidth,height=.28\textheight,keepaspectratio]{figures/simulink1b.png}
+\reportcaption{Paul's open-loop model, \texttt{part1\_motor.slx}, used for the current-gain sweep.}
+\label{fig:ex1b_model}
+\includegraphics[width=.90\linewidth,height=.28\textheight,keepaspectratio]{figures/simulink1c.png}
+\reportcaption{Paul's current-feedback model, \texttt{part1\_feedback.slx}, used to compare \(k=1\) and \(k=10\).}
+\label{fig:ex1c_model}
 \end{center}

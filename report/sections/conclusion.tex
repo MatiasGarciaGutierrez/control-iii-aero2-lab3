@@ -1,0 +1,43 @@
+\section*{Conclusion}
+
+
+\answer{Part I: what the DC motor showed.}
+The current output is output strictly passive with gain bounded by
+\(1/R_a=0.5\) A/V. The frequency sweep reached 0.4893 A/V at 10 rad/s.
+The speed output has relative degree two and is not passive.
+Under current feedback the speed and current decay, while the final shaft
+angle depends on the transient. The runs with \(k=1\) and \(k=10\) settled
+at 3.293 and 4.277 rad, respectively. Speed feedback linearisation gives
+\(\ddot y=v\) with the exact model and permits a separate tracking design.
+
+\answer{Part II: what the AERO~2 showed.}
+\begin{itemize}
+\item \textbf{Passivity-based control is simple in theory.} In error coordinates
+\(u\mapsto\dot e\) is lossless. PD plus gravity adds a spring and damping, and LaSalle
+gives local asymptotic stability around a nonsingular constant reference for every \(K_p,K_d>0\). The law needs only \(g(q)\) and
+\(\Gamma(\theta)\), not \(M\) or \(C\).
+\item \textbf{In simulation it matches the feedback-linearising law.} With the design
+gains it tracks as well as the feedback-linearising law tuned to the same speed. More
+damping is limited by sensor noise and the \(\pm24\) V limit. Integral action loses
+the passivity proof.
+\item \textbf{On the device it worked after two changes to last lab's model:} the
+\(\tau\) line, and the derivative taken of the measured error. Damping injection
+braked the yaw after every push. With the spring \(K_pe\) added, the arm returned to
+the moving reference after every push without help. A slow sine gave a clean,
+phase-shifted sine in yaw.
+\item \textbf{The model missed several effects.} The device errors were 2.5--11 times
+the simulated ones. Stiction left the yaw up to 0.026 rad short of the reference,
+consistent with the larger invariant set that LaSalle gives once stiction is added.
+The pitch was less damped than designed, ran ahead of its reference and moved at the
+yaw steps. Integral action without anti-windup wound up when the pitch was held
+(run~3.1).
+\end{itemize}
+
+\answer{Lessons for the next experiment.}
+\begin{itemize}
+\item Record the motor voltages, and set all gains explicitly in every run block.
+\item Check the derivative wiring before each run. The 1.1~Hz oscillation of
+run~4.0 most likely came from a derivative branch that was not rerouted.
+\item Give the integrator an anti-windup limit, and repeat the full profile with the
+design gains.
+\end{itemize}

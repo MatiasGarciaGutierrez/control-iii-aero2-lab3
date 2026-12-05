@@ -4,6 +4,8 @@
 \usepackage{lmodern}
 \usepackage[margin=20mm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,graphicx,pdflscape}
+\usepackage{array,float,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3pt}
 \setlength{\abovedisplayskip}{6pt}
@@ -16,6 +18,10 @@
 \newcommand{\reportnumbering}[1]{%
   \setcounter{equation}{0}%
   \setcounter{reportfigure}{0}%
+  \setcounter{figure}{0}%
+  \setcounter{table}{0}%
+  \renewcommand{\thefigure}{#1.\arabic{figure}}%
+  \renewcommand{\thetable}{#1.\arabic{table}}%
   \renewcommand{\theequation}{#1.\arabic{equation}}%
   \renewcommand{\thereportfigure}{#1.\arabic{reportfigure}}}
 \graphicspath{{images/}}

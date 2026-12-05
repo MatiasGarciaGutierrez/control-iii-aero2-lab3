@@ -1,9 +1,0 @@
-\answer{State-space model and Simulink}
-For \(x=(\theta,\dot\theta,i_a)^\top\), the state equation is
-\begin{equation}
-\dot x=\begin{bmatrix}
-x_2\\(K_Tx_3-d_1x_2-d_2x_2|x_2|)/J\\(-R_ax_3-K_ex_2)/L_a
-\end{bmatrix}
-+\begin{bmatrix}0\\0\\1/L_a\end{bmatrix}u.
-\end{equation}
-The Simulink model integrates this vector field and logs voltage and all three states (Figure~\ref{fig:dc-motor-schema}).

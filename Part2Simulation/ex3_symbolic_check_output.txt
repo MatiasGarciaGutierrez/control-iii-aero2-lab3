@@ -1,0 +1,70 @@
+=== Exercise 3(a)
+C*edot - c_q = 0                : 1
+Mdot =
+[-dth*sin(2*th)*(Jph - jph), 0]
+[                         0, 0]
+
+Mdot - 2C =
+[                          0, dpsi*sin(2*th)*(Jph - jph)]
+[-dpsi*sin(2*th)*(Jph - jph),                          0]
+
+(Mdot-2C)^T = -(Mdot-2C)        : 1
+xi^T (Mdot-2C) xi = 0           : 1
+grad U - g_q = 0                : 1
+
+=== Exercise 3(b)  (constant q*, Upsilon = g - Kp e + u)
+Sdot - edot^T u = 0             : 1
+S(0) with e = edot = 0          : 0
+
+=== Exercise 4(a)
+det Gamma = -cos(th)*(kt^2 + L^2*kf^2)
+Gamma_inv*Gamma = I             : 1
+Sdot + edot^T Kd edot = 0       : 1
+
+=== Exercise 4(d)  (moving reference q*(t), Upsilon = g - Kp e - Kd edot)
+Sdot = -edot^T Kd edot - edot^T (M ddq* + C(q,dq) dq*) : 1
+
+=== Exercise 5(b)  integral action, Upsilon = g - Kp e - Kd edot - Ki z, zdot = e
+Sdot = -edot^T Kd edot - edot^T Ki z : 1
+W = S + e^T Ki z: Wdot = -edot^T Kd edot + e^T Ki e : 1
+
+=== numbers
+kt^2 + L^2 kf^2 = 3.6223e-11
+wn = 1.9433 rad/s, Jbar = 0.67855 kg m^2
+per axis (theta* = 0):  yaw   kp = 2.4196  kd = 2.4902
+                        pitch kp = 2.7055  kd = 2.7844
+single pair:  Kp = 2.5626  Kd = 2.6373
+  yaw, theta*=0    m = 0.6407  wn = 1.9999  zeta = 1.0291  ts(2%) = 3.081 s  overshoot = 0.00 %  poles [-2.544 -1.572]
+  pitch            m = 0.7164  wn = 1.8913  zeta = 0.9732  ts(2%) = 2.923 s  overshoot = 0.00 %  poles [-1.841+0.4347i -1.841-0.4347i]
+  yaw, theta*=0.6  m = 0.4396  wn = 2.4143  zeta = 1.2424  ts(2%) = 3.449 s  overshoot = 0.00 %  poles [-4.779 -1.22]
+  critical damping check: wn*ts = 5.834
+  singular-free sublevel bound c* = 0.5*Kp*(pi/2)^2 = 3.161 (theta* = 0)
+
+=== 5(b) one-axis linear check  m s^3 + kd s^2 + kp s + ki
+  last lab Kp=2.5 Kd=2 Ki=1          yaw,   kd*kp = 5.000  m*ki = 0.641  ki_max = 7.804  poles [-1.2+0.856i -1.2-0.856i -0.716]  ts = 4.99 s  OS = 23.3 %
+  last lab Kp=2.5 Kd=2 Ki=1          pitch  kd*kp = 5.000  m*ki = 0.716  ki_max = 6.979  poles [-1.06+0.969i -1.06-0.969i -0.679]  ts = 5.25 s  OS = 25.3 %
+  device  Kp=2.5626 Kd=2.6373 Ki=1   yaw,   kd*kp = 6.758  m*ki = 0.641  ki_max = 10.548  poles [-2.93 -0.591+0.428i -0.591-0.428i]  ts = 2.86 s  OS = 16.4 %
+  device  Kp=2.5626 Kd=2.6373 Ki=1   pitch  kd*kp = 6.758  m*ki = 0.716  ki_max = 9.434  poles [-2.46 -0.612+0.44i -0.612-0.44i]  ts = 5.29 s  OS = 17.9 %
+
+=== 4(d) size of the forcing term on the course profile
+  max |dq*|  yaw 0.294 rad/s  pitch 0.144 rad/s
+  max |ddq*| yaw 0.319 rad/s^2 pitch 0.162 rad/s^2
+  max |theta*| = 0.580 rad
+  quasi-static error m*|ddq*|/kp: yaw 0.0798 rad  pitch 0.0452 rad
+
+=== 5(a) numbers
+  encoder count yaw 1.534e-03 rad, pitch 3.068e-03 rad; one count per sample = 0.767 / 1.534 rad/s
+  Kd x  1 =   2.637: one-count rate jump x Kd =   2.02 /   4.05 N m; poles yaw [-2.544 -1.572]  pitch [-1.841+0.4347i -1.841-0.4347i]
+  Kd x  4 =  10.549: one-count rate jump x Kd =   8.09 /  16.18 N m; poles yaw [-16.22 -0.2466]  pitch [-14.48 -0.2471]
+  Kd x 16 =  42.197: one-count rate jump x Kd =  32.36 /  64.73 N m; poles yaw [-65.8 -0.06079]  pitch [-58.84 -0.06079]
+  Kd x 64 = 168.787: one-count rate jump x Kd = 129.46 / 258.92 N m; poles yaw [-263.4 -0.01518]  pitch [-235.6 -0.01518]
+  steady rotor speed at 24 V: 400.8 rad/s, tau_max = 1.607e+05 rad^2/s^2
+  max pitch torque (both rotors at 24 V): 1.367 N m;  G = 0.0254 N m
+  motor open-loop pole -5.78 rad/s (tau = 0.173 s); IP speed loop  s^2 + 83.01 s + 965.3: poles [-69.02 -13.99]
+
+=== 4(c)/4(d) linear error response to the reference acceleration, e/ddq*
+  PD+g yaw                 DC gain 0.2500 s^2   peak |E/A| 0.2500 s^2 at 0.000 rad/s
+  PD+g pitch               DC gain 0.2796 s^2   peak |E/A| 0.2796 s^2 at 0.000 rad/s
+  FBL last lab (2.5/2/1)   DC gain 0.0000 s^2   peak |E/A| 0.5547 s^2 at 1.000 rad/s
+  FBL p_out=1.2            DC gain 0.0000 s^2   peak |E/A| 0.2673 s^2 at 0.844 rad/s
+  FBL last lab: wn = 1.581 rad/s, zeta = 0.632 (PD part only)

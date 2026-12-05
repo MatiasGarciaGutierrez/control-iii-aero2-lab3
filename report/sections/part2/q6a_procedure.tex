@@ -1,8 +1,85 @@
-\answer{(a) Prototype validation procedure and results}
-Hardware runs remain pending professor approval and lab access. The prescribed
-sequence starts with damping injection alone, then small steps under PD
-plus gravity, then the full reference.
+% Experimental evidence from the AERO 2
+The controller of Exercise~4 was tested on the AERO~2 in eight recorded runs.
+The hardware data are the saved device scopes of yaw, pitch and their references,
+sampled every 2~ms; the motor voltages were not recorded. Each run was repeated
+offline in the simulation model with the same gains as on the device.
+The archived device records are the Scope \texttt{.fig} files in
+\texttt{Part2HardwareRun/output\_figures}. The \texttt{.slx} stored next to
+them contains the simulated twin-rotor plant. The Scope files and run
+initializer document the experiments; the deployed QUARC project is
+not identified by that saved simulation model.
 
-The Lab 2 QUARC model shown in Figure~\ref{fig:aero-quarc} provides a
-reference for identifying the hardware I/O. Lab 3 prototype testing requires
-the Lab 3 control law in a professor-approved QUARC model.
+\subsubsection*{Setup on the device}
+Compared with last lab's model, two things were changed on the device
+(Table~\ref{tab:device-changes}). With \(v=-K_pe-K_d\dot e\) from the outer loops, the
+new \(\tau\) line gives \(\tau=\Gamma(\theta)^{-1}\bigl(g(q)-K_pe-K_d\dot e\bigr)\), the PD
+plus gravity law of Exercise~4(a). The AERO~2 has no velocity sensor, so the \(K_d\) term
+differentiates the measured error, a difference quotient of encoder counts.
+
+\begin{table}[!ht]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Last lab (feedback linearising) & This lab (PD plus gravity)\\
+\midrule
+\(\tau\) line (Fig.~\ref{fig:aero-tau-line}) & \(\tau=\Gamma^{-1}\bigl(M(q)v+c_q(q,\dot q)+g(q)\bigr)\)
+ & \(\tau=\Gamma^{-1}\bigl(v+g(q)\bigr)\)\\
+\(K_d\) input (Fig.~\ref{fig:aero-pd-yaw}) & rate signal of the plant
+ & \(\tfrac{\mathrm d}{\mathrm dt}(q^\star-q_{\mathrm{meas}})\)\\
+\bottomrule
+\end{tabular}
+\caption{The two changes on the device. The simulations keep the rate signal of the
+plant (Figure~\ref{fig:aero-pd-yaw}(a)).}
+\label{tab:device-changes}
+\end{table}
+
+The simulations therefore show what the model predicts. Unless stated otherwise the
+runs use the design gains of 4(b) (\(K_p=2.5626\), \(K_d=2.6373\), \(K_i=0\)) and the
+speed loops of 4(c).
+
+\answer{(a) Step-by-step validation on the device.}\par
+The handout asks for three stages: damping injection alone, PD plus gravity with
+small steps, and the full profile. The full profile has smooth yaw steps
+of \(+1\), \(-2\) and \(+1\) rad at 5, 25 and 40~s, and pitch steps of \(+0.6\),
+\(-1.0\) and \(+0.8\) rad at 2, 15 and 32~s plus a slow sine from 45~s.
+
+Two remarks on the sequence. Runs 3.0 and 3.1 used last lab's gains \(K_p=2.5\),
+\(K_d=2\) (and \(K_i=1\) in run~3.1), so the full profile was not recorded with the
+design gains. Run~0.0, the first run of the session, used the base settings (design
+gains, no run-specific change). Its recorded reference is the 50~\% profile, so it is
+grouped with the small steps.
+
+Grey bands in the figures mark hand disturbances: intervals where the measurement
+leaves the reference abruptly in a way the smooth reference cannot cause.
+Table~\ref{tab:hw-runs} summarises all runs.
+
+\begin{table}[!ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllcccr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{AERO 2, RMS \(\psi/\theta\)} & \multicolumn{2}{c}{Simulation}\\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Run & What changed & Reference & whole record & outside bands & RMS \(\psi/\theta\) & max \(|V|\) [V]\\
+\midrule
+1.0 & \(K_p{=}K_i{=}0\), \(K_d/2\) & zero, pushes & 0.0766/0.9028 & 0.0751/0.8992 & 0.0714/0.4650\(^*\) & 18.3\\
+1.1 & \(K_p{=}K_i{=}0\), \(K_d\) & zero, pushes & 0.0902/0.8161 & 0.0911/0.8024 & 0.1013/0.8529\(^*\) & 24.0\\
+2.0 & design & 20\,\% profile & 0.0321/0.0496 & 0.0220/0.0229 & 0.0026/0.0023 & 7.0\\
+2.1 & design & 50\,\% profile & 0.0252/0.0519 & 0.0165/0.0356 & 0.0046/0.0037 & 8.5\\
+0.0 & design, base settings & 50\,\% profile & 0.0228/0.0459 & 0.0193/0.0335 & 0.0046/0.0037 & 8.5\\
+3.0 & \(K_p{=}2.5\), \(K_d{=}2\) & full profile & 0.0420/0.0459 & 0.0420/0.0459 & 0.0081/0.0067 & 10.4\\
+3.1 & as 3.0, \(K_i{=}1\) & full, 19.9~s & 0.3026/0.2905 & ---\(^\ddagger\) & 0.0064/0.0087 & 8.1\\
+4.0 & not set\(^\dagger\) & 0.2 Hz sines & 0.2252/0.1944 & 0.2252/0.1944 & 0.0911/0.0587 & 20.9\\
+\bottomrule
+\end{tabular}
+\caption{All hardware runs. Tracking errors in rad. Device: over the whole record
+(57--60~s; run~3.1: 19.9~s) and outside the hand-disturbance bands. Simulation: over the
+whole record, except runs 1.0 and 1.1. ``Design'': \(K_p=2.5626\), \(K_d=2.6373\),
+\(K_i=0\). \(^*\)Runs 1.0 and 1.1: the simulation is restarted after every push, so
+its RMS is taken outside the bands only and mainly reflects where each restart
+begins. \(^\ddagger\)The pitch was held from 3.66~s to the end of the record.
+\(^\dagger\)The run block does not set the gains; the simulation uses the design gains.}
+\label{tab:hw-runs}
+\end{table}

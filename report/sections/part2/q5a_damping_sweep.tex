@@ -1,15 +1,53 @@
-\answer{(a) Damping sweep and actuator limits}
-\begin{center}
-\begin{tabular}{@{}rrrr@{}}
+\answer{(a) Increasing \(K_d\).}
+The PD plus gravity run of 4(c) (\(K_p=2.5626\), \(K_i=0\)) is repeated with
+\(K_d\) multiplied by 1, 4, 16 and 64 (Figures~\ref{fig:part2-ex5a-sum}, \ref{fig:part2-ex5a-err}
+and \ref{fig:part2-ex5a-v}).
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.65\linewidth]{images/part2_ex5a_summary.png}
+\caption{Exercise 5(a): RMS tracking error (left axis) and share of time at \(\pm24\) V
+(right axis) against the \(K_d\) factor (simulation).}
+\label{fig:part2-ex5a-sum}
+\end{figure}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{images/part2_ex5a_errors.png}
+\caption{Exercise 5(a): tracking errors for \(K_d\times1,4,16,64\).}
+\label{fig:part2-ex5a-err}
+\end{figure}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{images/part2_ex5a_voltage.png}
+\caption{Exercise 5(a): motor voltages around the yaw step at 25 s for \(K_d\times1,4,16,64\);
+the yellow line is the \(+24\) V limit.}
+\label{fig:part2-ex5a-v}
+\end{figure}
+
+Up to \(\times16\) the error falls (yaw RMS \(-52\,\%\)), because more damping reduces
+the response to \(\ddot q^\star\) (4(d)), but the motors start to saturate.
+At \(\times64\) the voltages switch between \(\pm24\) V (Figure~\ref{fig:part2-ex5a-v}) and
+the loop oscillates: its fast pole \(-K_d/m=-263\) rad/s is far beyond what the speed loops can follow.
+
+\answer{What limits \(K_d\) in practice, and which elements does the ideal model ignore?}
+The passivity proof holds for every \(K_d>0\) only if \(\Upsilon=g-K_pe-K_d\dot e\) is applied
+instantly and exactly. Table~\ref{tab:part2-limits} lists the elements between the command and
+\(\Upsilon\) that it ignores. Each element adds lag, so the real map from the command to \(\dot e\)
+is not passive at high frequency.
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}p{0.22\linewidth}p{0.42\linewidth}p{0.30\linewidth}@{}}
 \toprule
-Damping scale & Yaw RMS (rad) & Pitch RMS (rad) & Samples at voltage limit\\
+\raggedright Element & \raggedright Effect & \raggedright Number\tabularnewline
 \midrule
-\(4\times\) & 0.005906 & 0.004354 & 0\%\\
-\(16\times\) & 0.003346 & 0.003471 & 7.33\%\\
-\(64\times\) & 0.004738 & 0.003740 & 99.22\%\\
+\raggedright Signed square root & \raggedright gain \(\dd\omega/\dd\tau=1/(2\sqrt{|\tau|})\) amplifies noise at low rotor speed & \raggedright unbounded at \(\tau=0\)\tabularnewline
+\raggedright Speed loops (anti-windup, filter \(1/(s/180+1)\)) & \raggedright lag; cannot follow fast torque commands & \raggedright poles \(-14\), \(-69\) rad/s\tabularnewline
+\raggedright Motor / rotor lag & \raggedright more lag, \(\dot\omega=-5.78\,\omega+96.532\,v\) & \raggedright pole \(-5.78\) rad/s (0.17 s)\tabularnewline
+\raggedright \(\pm24\) V limit & \raggedright noise becomes full-scale switching; no damping while saturated & \raggedright max.\ pitch torque about 1.37 N\,m\tabularnewline
+\raggedright Encoder quantisation / noise & \raggedright \(K_d\) multiplies the differentiated quantised angle (Figure~\ref{fig:aero-pd-yaw}(b)); the simulation uses the plant rate and misses most of it & \raggedright one count per sample: 0.77 / 1.53 rad/s, i.e.\ 2.0 / 4.0 N\,m at \(\times1\) (yaw / pitch)\tabularnewline
+\raggedright Sample time, zero-order hold & \raggedright delay & \raggedright \(T_s=2\) ms\tabularnewline
+\raggedright Parameter mismatch & \raggedright \(\Gamma^{-1}\) and \(g\) use nominal \(k_f\), \(k_t\), \(L\), \(G\) & \raggedright \tabularnewline
 \bottomrule
 \end{tabular}
-\end{center}
-Larger rate gains amplify measured noise and raise the commanded torque.
-The ideal port omits the filter, finite speed-loop bandwidth, sampling and
-saturation between the requested and delivered torque.
+\caption{Exercise 5(a): elements between the command and \(\Upsilon\) that the passivity proof ignores.}
+\label{tab:part2-limits}
+\end{table}
