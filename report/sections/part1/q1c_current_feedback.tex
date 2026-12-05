@@ -1,9 +1,37 @@
-\answer{(c) Current feedback and final angle}
-With \(u=-kx_3\), \(k>0\), the reduced state \((x_2,x_3)\) is zero-state
-detectable. Indeed, \(x_3\equiv0\) implies \(K_ex_2=0\).
-The storage derivative replaces \(R_a\) by \(R_a+k\) and removes the input
-term. The inequality \(\dot S\le-2\min(d_1/J,(R_a+k)/L_a)S\)
-gives exponential convergence of the reduced state. The angle converges to
-\(x_1(0)+\int_0^\infty x_2\,\dd t\). For \(k=2\) V/A and
-\(x(0)=(0,20,0)\), the simulation settles at 3.56003 rad. All stationary angles
-are equilibria.
+\answer{(c) Output feedback and zero-state detectability.}\par
+
+\answer{Closed loop}
+With $u=-ky$, $k>0$, equation~\eqref{eq:Sdot1} becomes
+\begin{equation}
+  \dot S = -(R_a+k)\,x_3^2 - d_1 x_2^2 - d_2|x_2|x_2^2 \le 0 .
+\end{equation}
+
+\answer{Reduced state}
+$S$ does not contain $x_1$, so it is not positive definite in $x$, and the system is not zero-state detectable in $x$ either: with $y\equiv0$, $x_1$ can stay at any constant value. However, $x_1$ does not appear in the equations of $\dot x_2$ and $\dot x_3$, so the subsystem with the reduced state $z=(x_2,x_3)$ can be analysed on its own. In $z$, $S$ is positive definite and radially unbounded.
+
+\answer{Zero-state detectability}
+Set $u\equiv0$ and $y=x_3\equiv0$. Then also $\dot x_3\equiv0$, and the third row of~\eqref{eq:motor} gives
+\begin{equation}
+  0 = \frac{-R_a\cdot 0 - K_e x_2 + 0}{L_a} = -\frac{K_e}{L_a}\,x_2
+  \quad\Rightarrow\quad x_2\equiv0 \qquad (K_e\neq0).
+\end{equation}
+The only solution that stays in $\{y=0\}$ is $z=0$, so the system is zero-state detectable in $z$.
+
+\answer{Conclusion}
+The map $u\mapsto y$ is passive (exercise 1b), $S$ is positive definite and radially unbounded in $z$, and the system is zero-state detectable. By the passivity theorem of the slides, the feedback $u=-ky$ with $k>0$ makes the origin $z=0$ globally asymptotically stable, i.e.\ $(x_2,x_3)\to0$.
+
+\answer{What this tells us about $x_1$}
+The angle $\theta=x_1$ does not affect the stability argument, and the controller does not regulate it. Every $\theta$ with $x_2=x_3=0$ is an equilibrium (a line of equilibria), and there is no restoring force (no spring term) that pulls $\theta$ back. The system is therefore stable but not asymptotically stable in $x_1$. $x_1$ only stops at a constant value which depends on the initial condition.
+
+\answer{Simulation}
+Figure~\ref{fig:ex1c_model} shows the Simulink model. It contains two copies of the subsystem \emph{DC Motor}, each closed with the feedback $u=-k\,i_a$ (gains $-k_1$ and $-k_2$ with $k_1=1$ and $k_2=10$), both starting from $x(0)=(0,20,0)$.
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{images/figures/exercise_1c.png}
+  \caption{Closed loop $u=-k\,i_a$ from $x(0)=(0,20,0)$ for $k=1$ (yellow) and $k=10$ (blue). Top: $\theta$ [rad], middle: $\dot\theta$ [rad/s], bottom: $i_a$ [A], over the time $t$ [s].}
+  \label{fig:ex1c}
+\end{figure}
+
+The speed and the current go to zero within about 2--3\,s, as predicted. The angle stops at $x_1(\infty)=3.293$\,rad for $k=1$ and $x_1(\infty)=4.277$\,rad for $k=10$. This final value is the angle the shaft turns while the initial kinetic energy $\tfrac12 J x_2(0)^2=2$\,J is dissipated in $R_a$ and in the friction and drag. Since the controller does not know $\theta$, it cannot bring it back to 0. For the larger $k$ the motor turns further: $u=-k\,i_a$ acts like an additional resistance in series with $R_a$, so less braking current flows (minimum of about $-0.28$\,A for $k=10$ instead of $-0.92$\,A for $k=1$) and the electrical braking is weaker.

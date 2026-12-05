@@ -1,8 +1,48 @@
-\answer{(b) Critically damped gain selection}
-For each axis, match \(ms^2+k_ds+k_p\) to \(m(s+\omega_n)^2\), where
-\(\omega_n=5.83/3\) rad/s. At level pitch the resulting yaw and pitch gains
-are \(K_p=\operatorname{diag}(2.4196,2.7055)\) and
-\(K_d=\operatorname{diag}(2.4902,2.7844)\) in SI units. The yaw design at
-a different equilibrium uses \(J_\phi\cos^2\theta^\star+j_\phi\sin^2\theta^\star\).
-The shared pair based on mean level-pitch inertia, \((2.5626,2.6373)\),
-gives damping ratios of 1.029 and 0.973 and approximate 3 s settling.
+\answer{(b) Linearisation at \(x=0\).}
+Near \(x=0\), \(M(q)=M(q^\star)+O(|e|)\), and \(C(q,\dot e)\dot e\) is quadratic in \(\dot e\),
+so it has no linear part. Gravity is cancelled exactly. To first order, the closed loop of
+4(a) is
+\begin{align*}
+M(q^\star)\ddot e+K_d\dot e+K_pe=0 .
+\end{align*}
+\(M\), \(K_d\), \(K_p\) are diagonal, so the axes decouple:
+\begin{align*}
+m_i\ddot e_i+k_{d,i}\dot e_i+k_{p,i}e_i=0,\qquad
+m_\psi=J_\phi\cos^2\theta^\star+j_\phi\sin^2\theta^\star\ (=J_\phi\text{ at }\theta^\star=0),\qquad
+m_\theta=J_\theta .
+\end{align*}
+Matching \(m_is^2+k_{d,i}s+k_{p,i}=m_i(s^2+2\zeta\omega_ns+\omega_n^2)\) gives
+\(\omega_n=\sqrt{k_{p,i}/m_i}\) and \(\zeta=k_{d,i}/(2\sqrt{k_{p,i}m_i})\).
+Critical damping \(\zeta=1\) and \(t_s\approx5.83/\omega_n=3\) s give
+\begin{align*}
+\omega_n=\frac{5.83}{3}=1.9433\ \text{rad/s},\qquad k_{p,i}=m_i\omega_n^2,\qquad k_{d,i}=2m_i\omega_n .
+\end{align*}
+At \(\theta^\star=0\) this gives \(k_{p,\psi}=2.4196\), \(k_{d,\psi}=2.4902\) and
+\(k_{p,\theta}=2.7055\), \(k_{d,\theta}=2.7844\) (N\,m/rad and N\,m\,s/rad).
+
+\answer{Can a single pair of gains serve both axes?}
+Yes. With the mean inertia \(\bar J=(J_\phi+J_\theta)/2=0.67855\) kg\,m\(^2\),
+\begin{align*}
+K_p=\bar J\omega_n^2=2.5626\ \text{N\,m/rad},\qquad K_d=2\bar J\omega_n=2.6373\ \text{N\,m\,s/rad},
+\end{align*}
+for both axes. This pair ran on the device; below it is called the design gains. Then
+\(\zeta_i=K_d/(2\sqrt{K_pm_i})=\sqrt{\bar J/m_i}\) and \(\omega_{n,i}=\omega_n\sqrt{\bar J/m_i}\).
+\(J_\phi\) and \(J_\theta\) differ by about 12\,\%, so \(\zeta\) is 1.03 in yaw and 0.97 in
+pitch. Both axes settle in about 3 s with no measurable overshoot
+(Table~\ref{tab:part2-gains}). At the largest pitch reference of the profile
+(\(\theta^\star\approx0.6\) rad) the yaw is overdamped (\(\zeta=1.24\), \(t_s=3.45\) s),
+which is acceptable.
+\begin{table}[!ht]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Axis & \(m_i\) [kg\,m\(^2\)] & \(\omega_{n,i}\) [rad/s] & \(\zeta_i\) & \(t_s\) (2\,\%) [s]\\
+\midrule
+yaw, \(\theta^\star=0\)   & 0.6407 & 2.000 & 1.029 & 3.08\\
+pitch                     & 0.7164 & 1.891 & 0.973 & 2.92\\
+yaw, \(\theta^\star=0.6\) & 0.4396 & 2.414 & 1.242 & 3.45\\
+\bottomrule
+\end{tabular}
+\caption{Linearised closed loop with the single pair \(K_p=2.5626\), \(K_d=2.6373\).}
+\label{tab:part2-gains}
+\end{table}

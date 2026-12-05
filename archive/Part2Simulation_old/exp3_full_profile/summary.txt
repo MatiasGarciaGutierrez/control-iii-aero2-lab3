@@ -1,0 +1,2 @@
+when             mode run                                law  rate      wn        Kp       Kd   e_rms_y  e_rms_p    e_pk_y   e_pk_p   Vch_m  Vch_t   Vmax
+20261130_175013  sim  full profile                       pd   lpf2      10    2.5626   2.6373    0.0023   0.0027    0.0174   0.0143    0.74   1.04   12.3

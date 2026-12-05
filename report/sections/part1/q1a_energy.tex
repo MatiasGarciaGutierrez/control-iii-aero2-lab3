@@ -1,8 +1,49 @@
-\answer{(a) Storage function and motor energy balance}
-The kinetic and magnetic storage \(S=\tfrac12 Jx_2^2+\tfrac12 L_ax_3^2\) satisfies
+\answer{(a) State-space model and storage function.}\par
+
+\answer{Model}
+The DC motor with constant field and quadratic drag is described by
 \begin{equation}
-\dot S=ux_3-R_ax_3^2-d_1x_2^2-d_2|x_2|^3.
+  J\ddot\theta = K_T i_a - d_1\dot\theta - d_2\dot\theta|\dot\theta|, \qquad
+  L_a\,\dot i_a = -R_a i_a - K_e\dot\theta + u,
 \end{equation}
-Lossless electromechanical conversion gives \(K_T=K_e\) in consistent SI units.
-The electrical power drawn through back EMF equals the mechanical power
-delivered by motor torque, so the two terms cancel in the combined balance.
+with $J=0.01$\,kg\,m$^2$, $K_T=0.2$\,N\,m/A, $K_e=0.2$\,V\,s/rad, $R_a=2.0\,\Omega$, $L_a=0.05$\,H, $d_1=0.01$\,N\,m\,s/rad and $d_2=0.005$\,N\,m\,s$^2$/rad$^2$. With the states $x_1=\theta$, $x_2=\dot\theta$, $x_3=i_a$, solving the first equation for $\ddot\theta$ and the second for $\dot i_a$ gives the state-space form $\dot x = f(x)+g(x)u$:
+\begin{equation}
+  \dot x =
+  \underbrace{\begin{bmatrix}
+    x_2\\[2pt]
+    \dfrac{K_T x_3 - d_1 x_2 - d_2 x_2|x_2|}{J}\\[8pt]
+    \dfrac{-R_a x_3 - K_e x_2}{L_a}
+  \end{bmatrix}}_{f(x)}
+  +
+  \underbrace{\begin{bmatrix} 0\\ 0\\ \dfrac{1}{L_a}\end{bmatrix}}_{g(x)} u .
+  \label{eq:motor}
+\end{equation}
+For the simulations, the model was built as a subsystem \emph{DC Motor} with input $u$ and outputs $i_a$, $\dot\theta$ and $\theta$ (Figure~\ref{fig:ex1sim}). The same subsystem is used in the models of exercises 1b and 1c. The parameters and initial conditions are defined in the script \texttt{part1\_simulink\_runs.m}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.65\linewidth]{images/figures/subsys_simulink1b.png}
+  \caption{Subsystem \emph{DC Motor} in Simulink (top: electrical part, bottom: mechanical part).}
+  \label{fig:ex1sim}
+\end{figure}
+
+\answer{Derivative of the storage function}
+The storage function $S(x)=\tfrac12 J x_2^2+\tfrac12 L_a x_3^2$ does not depend on time directly, only through the states. With the chain rule,
+\begin{equation}
+  \dot S = \frac{\partial S}{\partial x}\,\dot x
+         = \frac{\partial S}{\partial x_1}\dot x_1 + \frac{\partial S}{\partial x_2}\dot x_2 + \frac{\partial S}{\partial x_3}\dot x_3
+         = J x_2\,\dot x_2 + L_a x_3\,\dot x_3 .
+\end{equation}
+Inserting $\dot x_2$ and $\dot x_3$ from~\eqref{eq:motor}:
+\begin{align}
+  \dot S &= x_2\big(K_T x_3 - d_1 x_2 - d_2 x_2|x_2|\big) + x_3\big(-R_a x_3 - K_e x_2 + u\big)\nonumber\\
+         &= -d_1x_2^2 - d_2|x_2|x_2^2 + K_T x_2x_3 - R_a x_3^2 - K_e x_2x_3 + u x_3 .
+\end{align}
+Since $K_T=K_e=0.2$, the two cross terms cancel, and
+\begin{equation}
+  \dot S = u\,x_3 - R_a x_3^2 - d_1 x_2^2 - d_2|x_2|x_2^2 .
+  \label{eq:Sdot1}
+\end{equation}
+
+\answer{Physical property}
+The cross terms cancel because $K_T=K_e$ (in SI units). Thus, physically, the conversion between electrical and mechanical energy in the motor is lossless. Energy is only lost in the resistance $R_a$ and in the friction and drag terms.

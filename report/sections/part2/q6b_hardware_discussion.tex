@@ -1,8 +1,110 @@
-\answer{(b) Hardware versus simulation and joint friction}
-\responseprompt{Compare measured tracking and settling with the matching simulation runs. Explain the observed differences and link to the evidence.}
+\answer{(b) Differences between simulation and experiment.}\par
+\answer{Are the differences significant?} Yes. Outside the hand-disturbance
+bands the device RMS error is 3.5--8 times the simulated one in yaw and 9--11 times
+in pitch for the small steps, 5 and 7 times for the full profile, and 2.5 and 3.3 times
+for the sine. The overall shape is predicted well, especially in yaw. The differences
+are plateau offsets, time shifts, pitch deviations at the yaw steps, pushes and, in
+run~4.0, an oscillation. In runs 1.0 and 1.1 the device pitch moves for seconds where
+the model stops within about 0.5~s.
 
-Viscous friction subtracts
-\(\dot e^\top B\dot e\) from the fixed-reference energy balance.
-Coulomb friction subtracts \(\sum_i f_{c,i}|\dot e_i|\) during sliding.
-Stiction can hold a nonzero error when the spring torque is below breakaway.
-The simulation comparison is a baseline for the experimental comparison.
+\answer{Causes.} Table~\ref{tab:causes} lists the causes, the evidence for each and
+whether the simulation model contains them.
+
+\begin{table}[!ht]
+\centering
+\small
+\begin{tabular}{@{}p{.25\linewidth}p{.5\linewidth}p{.17\linewidth}@{}}
+\toprule
+Cause & Evidence (run, number) & In the model?\tabularnewline
+\midrule
+\raggedright Derivative of the encoder signal & \raggedright all runs: one encoder count
+in one 2~ms sample changes the pitch torque request by 4.0 N\,m
+& \raggedright no (rate of the plant)\tabularnewline
+\addlinespace
+\raggedright Friction, stiction, cable drag & \raggedright 2.0, 3.0, 0.0: yaw stops up
+to 0.026 rad from a constant reference & no\tabularnewline
+\addlinespace
+\raggedright Residual pitch torque & \raggedright 1.0, 1.1: pitch drifts between
+pushes; 2.0, 2.1, 0.0: pitch about 0.8~s ahead of its reference & no\tabularnewline
+\addlinespace
+\raggedright Yaw--pitch coupling through the rotors & \raggedright 2.1, 0.0, 3.0: pitch
+leaves its reference by up to 0.07 rad at the yaw steps
+& \raggedright no (exact \(\Gamma^{-1}\), ideal speed loop)\tabularnewline
+\addlinespace
+\raggedright Actuator chain and parameters & \raggedright 4.0: pitch gain 0.69 and lag
+\(53^\circ\) at 0.2~Hz, simulation 1.18 and \(13^\circ\)
+& \raggedright nominal values only\tabularnewline
+\addlinespace
+\raggedright Hand disturbances & \raggedright 0.0, 2.0, 2.1: pushes raise the pitch RMS
+error by 37, 116 and 46~\% & no\tabularnewline
+\addlinespace
+\raggedright Integral windup & \raggedright 3.1: pitch held from 3.66~s,
+\(K_i\!\int e\) reaches about 4.5 N\,m & \raggedright no (pitch free)\tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Causes of the differences between the AERO~2 and the simulation.}
+\label{tab:causes}
+\end{table}
+
+\answer{Joint friction in the energy balance of Exercise 3(b).}
+Add a friction torque \(f(\dot q)\) to the mechanical part:
+\[
+M(q)\ddot q+C(q,\dot q)\dot q+f(\dot q)+g(q)=\Upsilon .
+\]
+For a constant reference, \(\dot e=\dot q\) and \(\ddot e=\ddot q\). With the
+preliminary feedback \(\Upsilon=g(q)-K_pe+u\) of Exercise~3(b) the gravity terms
+cancel, and
+\[
+M(q)\ddot e+C\dot e+f(\dot e)+K_pe=u .
+\]
+Take the same storage function
+\(S=\tfrac12\dot e^\top M(q)\dot e+\tfrac12e^\top K_pe\). Its derivative is
+\begin{align*}
+\dot S&=\dot e^\top M\ddot e+\tfrac12\dot e^\top\dot M\dot e+\dot e^\top K_pe\\
+&=\dot e^\top\bigl(u-C\dot e-f(\dot e)-K_pe\bigr)+\tfrac12\dot e^\top\dot M\dot e+\dot e^\top K_pe\\
+&=\dot e^\top u-\dot e^\top f(\dot e)+\tfrac12\dot e^\top(\dot M-2C)\dot e
+=\dot e^\top u-\dot e^\top f(\dot e),
+\end{align*}
+because \(\dot M-2C\) is skew-symmetric. Friction enters the balance only through
+the power \(\dot e^\top f(\dot e)\) that it dissipates. Table~\ref{tab:friction} gives
+the result for the three kinds of friction, with the damping injection \(u=-K_d\dot e\)
+in the last column.
+
+\begin{table}[!ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{.2\linewidth}p{.3\linewidth}p{.16\linewidth}p{.26\linewidth}@{}}
+\toprule
+Friction & \(\dot S\) & Map \(u\mapsto\dot e\) & LaSalle with \(u=-K_d\dot e\)\tabularnewline
+\midrule
+\raggedright Viscous, \(f=B\dot e\), \(B=\operatorname{diag}(b_\psi,b_\theta)>0\)
+ & \raggedright \(\dot e^\top u-\dot e^\top B\dot e\)\\ \(\le\dot e^\top u-b_{\min}\|\dot e\|^2\)
+ & \raggedright output strictly passive
+ & \raggedright \(\dot S=-\dot e^\top(K_d+B)\dot e\): \(B\) adds to \(K_d\); \(e=\dot e=0\)
+   stays asymptotically stable\tabularnewline
+\addlinespace
+\raggedright Coulomb, \(f_i=f_{c,i}\operatorname{sgn}(\dot e_i)\), \(f_{c,i}>0\)
+ & \raggedright \(\dot e^\top u-\sum_i f_{c,i}|\dot e_i|\le\dot e^\top u\)
+ & \raggedright passive; loses a fixed energy per radian while sliding
+ & \raggedright \(\dot S\le-\dot e^\top K_d\dot e\le0\); with
+   \(\operatorname{sgn}(0)=0\) the only invariant point is \(e=\dot e=0\)\tabularnewline
+\addlinespace
+\raggedright Stiction, \(f_i\in[-f_{s,i},f_{s,i}]\) at \(\dot e_i=0\)
+ & \raggedright as Coulomb while sliding; \(0\) at rest
+ & \raggedright passive
+ & \raggedright convergence only to the set \(\{\dot e=0,\ |k_{p,i}e_i|\le f_{s,i}\}\):
+   steady error \(|e_i|\le f_{s,i}/k_{p,i}\)\tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Joint friction in the energy balance of Exercise~3(b). \(f_{s,i}\): breakaway
+torque.}
+\label{tab:friction}
+\end{table}
+
+On the device the yaw stops up to 0.026 rad from a constant reference.
+The corresponding spring torque is \(k_{p,\psi}\cdot0.026\approx0.065\) N\,m.
+This is an estimate of the torque balanced at rest, which can include
+stiction and cable effects. No direct breakaway torque was measured.
+Integral action removes this error, at the price of the indefinite term of
+Exercise~5(b) and of windup when the arm is held (run~3.1).

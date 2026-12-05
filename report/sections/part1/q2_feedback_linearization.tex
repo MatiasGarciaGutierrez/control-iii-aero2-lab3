@@ -1,9 +1,50 @@
-Differentiating the mechanical equation gives
-\(J\ddot x_2=K_T\dot x_3-(d_1+2d_2|x_2|)\dot x_2\). Substituting the
-provided voltage yields \(\ddot x_2=v\). This cancellation uses
-\(J,L_a,K_T,K_e,R_a,d_1,d_2\), assumes the model is exact and permits linear
-design for speed with an appropriate choice of \(v\). On its own it gives
-an input--output relation. The energy certificate uses \(J,L_a\) as storage
-weights, the equality \(K_T=K_e\), and the dissipative signs of \(R_a,d_1,d_2\).
-The gain bound needs only the value of \(R_a\). Current feedback damps
-speed and current while the final angle depends on the transient.
+% Exercise 2 response
+
+\answer{Check of the feedback linearizing law}
+Differentiating $y=x_2$ twice, with $\tfrac{d}{dt}\big(x_2|x_2|\big)=2|x_2|\,\dot x_2$, gives
+\begin{equation}
+  \ddot y = \frac{K_T\,\dot x_3 - (d_1+2d_2|x_2|)\,\dot x_2}{J}.
+\end{equation}
+Inserting the law
+\begin{equation}
+  u = R_a x_3 + K_e x_2 + \frac{L_a}{K_T}\Big(Jv + (d_1+2d_2|x_2|)\,\dot x_2\Big)
+\end{equation}
+into $L_a\dot x_3=-R_ax_3-K_ex_2+u$, the first two terms cancel and
+\begin{equation}
+  K_T\,\dot x_3 = Jv + (d_1+2d_2|x_2|)\,\dot x_2 .
+\end{equation}
+Inserting this into $\ddot y$, everything except $v$ cancels:
+\begin{equation}
+  \ddot y = \frac{Jv + (d_1+2d_2|x_2|)\dot x_2 - (d_1+2d_2|x_2|)\dot x_2}{J} = v .
+\end{equation}
+Note that $\dot x_2$ in the law is not measured but computed from the model.
+
+\answer{Parameters}
+The feedback linearizing law needs all seven parameters, $J$, $K_T$, $K_e$, $R_a$, $L_a$, $d_1$ and $d_2$, plus the measurement of $x_2$ and $x_3$.
+
+In the certificate of exercise 1(a)--(c), only $R_a$ appears with its value, in the bound $\gamma\le1/R_a$. All other parameters only enter through structural properties: $J,L_a>0$ (so that $S$ is positive definite), $d_1,d_2\ge0$ (dropped in the inequality), $K_T=K_e$ (cancellation of the cross terms) and $K_e\neq0$ (zero-state detectability). The controller $u=-k\,i_a$ needs only the current measurement and the chosen gain $k$.
+
+\answer{Guarantees}
+Table~\ref{tab:ex2} compares the two designs.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}}
+\toprule
+ & Guarantees & Leaves open\\
+\midrule
+Feedback\newline linearization &
+Exact $\ddot y=v$. With an outer loop on $v$, the speed follows a reference with dynamics (poles) that can be chosen freely. &
+Robustness: only holds if all seven parameters are exact. It cancels the natural damping, says nothing about $\theta$ (which only follows $\dot x_1=y$), and does not consider the size of $u$. \\
+\addlinespace
+Passivity\newline ($u=-k\,i_a$) &
+$(x_2,x_3)\to0$ for every $k>0$ under the motor assumptions of Exercise 1. $L_2$ gain $\le1/R_a$. Only one sensor needed. &
+Performance: no convergence rate, the dynamics cannot be chosen (a larger $k$ even brakes less). Only regulation to zero, no speed tracking, and $\theta$ is not regulated.\\
+\bottomrule
+\end{tabular}
+\caption{What the two designs guarantee and what they leave open.}
+\label{tab:ex2}
+\end{table}
+
+In short, feedback linearization gives performance but needs an exact model, while the passivity-based design is robust but does not specify the performance.

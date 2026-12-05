@@ -1,8 +1,50 @@
-\answer{(d) Moving-reference limitations}
-For a moving reference, \(\dot q=\dot e+\dot q^\star\) and the energy balance becomes
-\begin{equation}
-\dot S=-\dot e^\top K_d\dot e
--\dot e^\top\bigl(M(q)\ddot q^\star+C(q,\dot q)\dot q^\star\bigr).
-\end{equation}
-The forcing term can have either sign. The fixed-reference proof applies
-when the reference becomes constant and the state lies in the local basin.
+\answer{(d) Moving reference.}
+For a time-varying \(q^\star(t)\) define \(e=q-q^\star(t)\) and
+\(S=\tfrac12\dot e^\top M(q)\dot e+\tfrac12e^\top K_pe\) as in 3(b). Now
+\begin{align*}
+\dot e=\dot q-\dot q^\star\ \ (\text{so } \dot q=\dot e+\dot q^\star),\qquad
+\ddot e=\ddot q-\ddot q^\star .
+\end{align*}
+The outer loops give \(K_d(\dot q^\star-\dot q)=-K_d\dot e\) and \(K_p(q^\star-q)=-K_pe\), so the
+input is still \(\Upsilon=g-K_pe-K_d\dot e\). In actual coordinates the plant is
+\(M(q)\ddot q+C(q,\dot q)\dot q+g(q)=\Upsilon\). Insert \(\ddot q=\ddot e+\ddot q^\star\) and
+\(\dot q=\dot e+\dot q^\star\):
+\begin{align*}
+M\ddot e = -K_pe-K_d\dot e-C(q,\dot q)\dot e-\underbrace{\bigl(M(q)\ddot q^\star+C(q,\dot q)\dot q^\star\bigr)}_{=:\,w(t)} .
+\end{align*}
+Term 1 and Term 2 of 3(b) are differentiated as before, and \(\dot M\) is still
+\(\frac{\dd}{\dd t}M(q(t))\) with the actual \(\dot\theta\). Hence
+\begin{align*}
+\dot S
+&=\dot e^\top M\ddot e+\tfrac12\dot e^\top\dot M\dot e+\dot e^\top K_pe\\
+&=\dot e^\top\bigl(-K_pe-K_d\dot e-C\dot e-w\bigr)+\tfrac12\dot e^\top\dot M\dot e+\dot e^\top K_pe\\
+&=-\dot e^\top K_d\dot e+\tfrac12\dot e^\top\bigl(\dot M(q,\dot q)-2C(q,\dot q)\bigr)\dot e-\dot e^\top w\\
+&=-\dot e^\top K_d\dot e-\dot e^\top\bigl(M(q)\ddot q^\star+C(q,\dot q)\dot q^\star\bigr).
+\end{align*}
+The spring terms cancel because \(\dot e\) is the derivative of \(e\), and the
+skew-symmetry holds because \(\dot M\) and \(C\) use the actual \(\dot q\). What remains is
+the damping term and a forcing term.
+
+\answer{What the proof still guarantees, and what it does not.}
+The forcing term \(-\dot e^\top w\) has no definite sign, so \(\dot S\le0\) fails and
+LaSalle does not apply while the reference moves (Table~\ref{tab:part2-moving}).
+The linearised loop \(m_i\ddot e_i+K_d\dot e_i+K_pe_i=-m_i\ddot q^\star_i\) gives quasi-statically
+\(e_i\approx-m_i\ddot q_i^\star/K_p\): the angle lags behind an accelerating reference.
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}p{0.55\linewidth}p{0.39\linewidth}@{}}
+\toprule
+\raggedright Still guaranteed & \raggedright No longer guaranteed\tabularnewline
+\midrule
+\raggedright The law is defined while \(|\theta|<\pi/2\) (the profile uses \(|\theta^\star|\le0.58\) rad).
+  & \raggedright \(e\to0\) during the motion.\tabularnewline
+\raggedright The damping still removes energy: \(\dot S\le-k_{d,\min}|\dot e|^2+|\dot e|\,|w|\), so \(S\)
+  can only grow while \(|\dot e|<|w|/k_{d,\min}\).
+  & \raggedright A monotone decrease of \(S\).\tabularnewline
+\raggedright Once the reference is constant and the state is in a set \(\Omega_c\) of 4(a), \(e\to0\).
+  & \raggedright A bound on the tracking error.\tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Exercise 4(d): what the fixed-reference proof gives with a moving reference.}
+\label{tab:part2-moving}
+\end{table}

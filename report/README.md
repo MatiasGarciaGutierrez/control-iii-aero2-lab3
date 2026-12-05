@@ -1,61 +1,42 @@
 # Lab 3 report
 
-[Open the compiled report](lab3_report.pdf). The source uses the Lab 2
-format: a compact title and author line, Part I and Part II divisions, run-in bold answer labels, and part-specific equation and figure numbering. The individual answers remain in separate files. Open
-[main.tex](main.tex) as the root document in your LaTeX editor.
+[Compiled PDF](lab3_report.pdf) · [LaTeX entry point](main.tex)
 
-## Where to write
+The report follows Lab 2's compact title, bold inline answer labels, and
+part-specific equation and figure numbering. The shared style lives in
+`preamble.tex`. Edit the question or subquestion file and its figures
+together. Build local previews under the ignored `results/` directory.
+Regenerate the checked-in PDF after the section changes have been combined.
 
 | Location | Content |
 | --- | --- |
-| [main.tex](main.tex) | Title block, Part I and Part II headings, question headings, and the order of included files |
-| [preamble.tex](preamble.tex) | Document style, numbering, and shared macros |
-| [sections/part1/](sections/part1/) | Q1 model setup and separate files for Q1(a–d), plus optional Q2 |
-| [sections/part2/](sections/part2/) | Separate files for Q3(a–b), Q4(a–d), Q5(a–b), and Q6 procedure, results, discussion, and optional comparison |
-| [Q6 hardware results](sections/part2/q6_hardware_results.tex) | Response areas for the three required bench stages |
-| [appendices/](appendices/) | Captions and layout for the exported Simulink diagrams |
-| [images/](images/) | Report-ready figure assets |
+| [sections/part1/](sections/part1/) | Paul's DC motor derivations, Simulink runs, and optional feedback linearization |
+| [sections/part2/](sections/part2/) | Lars's controller design, simulations, eight recorded AERO 2 runs, and comparison |
+| [appendices/](appendices/) | Paul's motor model diagrams and Lars's simulation and hardware wiring diagrams |
+| [images/](images/) | Report figures, including Paul's `figures/` subfolder and Lars's AERO 2 plots |
 
-Write prose directly in your section's \`.tex\` file. The section files
-contain LaTeX body content and compile through \`main.tex\`. Retain the course
-question headings. Replace visible “Response pending” prompts with your answers, and use section-specific labels for new references, such
-as \`fig:q6-stage2-pitch\`. Give new figures descriptive names under
-\`images/part1/\` or \`images/part2/\` so two edits can add figures independently.
+## Build
 
-## Work in parallel
+From the repository root, with pdfLaTeX and TikZ installed:
 
-- Agree on who edits each question or subquestion. For example, one person
-  can work in \`q4c_simulation.tex\` while the other adds bench data to
-  \`q6_hardware_results.tex\`.
-- Start each branch from the latest \`main\` and commit the section source and
-  its figures together. Coordinate edits to the shared preamble and master
-  file when changing report-wide formatting or order.
-- Build local previews into the ignored \`results/\` directory. After the
-  section changes are merged, one person rebuilds the published PDF in a
-  separate commit. This keeps the generated binary out of parallel section
-  edits.
-
-## Build a local preview
-
-From the repository root:
-
-\`\`\`sh
+```sh
 mkdir -p results/latex-report
 cd report
 pdflatex -interaction=nonstopmode -halt-on-error -jobname=lab3_report -output-directory=../results/latex-report main.tex
 pdflatex -interaction=nonstopmode -halt-on-error -jobname=lab3_report -output-directory=../results/latex-report main.tex
-\`\`\`
+```
 
-Open \`results/latex-report/lab3_report.pdf\` from the repository root.
-For the publication commit, copy that file to \`report/lab3_report.pdf\`.
+Open `results/latex-report/lab3_report.pdf` from the repository root.
+For publication, copy it to `report/lab3_report.pdf`.
 
-## Figure sources
+## Evidence
 
-To regenerate the tracking figure, run \`setup_project; part2_aero2\` from the
-MATLAB repository root and export \`layout\` to
-\`report/images/part2_tracking_errors.png\`.
+- Part I figures use [Paul's two Simulink models and initializer](../matlab/Part1/). The separate [Part I scripts](../Part1Simulation/) cover the earlier experiment settings.
+- Part II figures and the run summaries come from [Lars's simulation analysis](../Part2Simulation/) and [device Scope records](../Part2HardwareRun/output_figures/). Q6 labels the full-profile runs with the gains used on the bench. The `Part2HardwareRun/lin_feedback_simplified.slx` file contains a simulated plant.
 
-Appendix A contains the DC motor export. Appendix B contains the PD yaw
-loop, both Lab 3 AERO 2 simulation models, and the QUARC wiring reference. The Lab 2 QUARC diagram comes from
-the [model used in the earlier lab session](https://github.com/MatiasGarciaGutierrez/control-iii-aero2-lab/blob/a898f4f3f239a150ff195541e73c3f83bba4f257/real_hardware/lin_feedback_Lars_Matias.slx).
-It is included as a hardware wiring reference for Lab 3.
+## Simulator releases
+
+The primary Part I models in `matlab/Part1/` and the Part II simulation
+model in `Part2Simulation/` were saved with R2025b. This report build
+checks the supplied LaTeX and figures. The primary models were not run in
+native R2021a during report reconciliation.
