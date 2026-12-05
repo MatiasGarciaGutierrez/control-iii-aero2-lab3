@@ -17,23 +17,14 @@ Set $u\equiv0$ and $y=x_3\equiv0$. Then also $\dot x_3\equiv0$, and the third ro
 \end{equation}
 The only solution that stays in $\{y=0\}$ is $z=0$, so the system is zero-state detectable in $z$.
 
-\answer{Passivity feedback theorem (LaSalle's invariance principle).}
-For a passive, zero-state detectable system with a positive definite,
-radially unbounded storage function, the feedback \(u=-ky\), \(k>0\),
-makes the origin globally asymptotically stable. Indeed, passivity gives
-\(\dot S\le uy=-ky^2\le0\). Every storage sublevel set is compact and
-positively invariant, so LaSalle gives convergence to the largest
-invariant subset of \(\{\dot S=0\}\). A trajectory in that subset has
-\(y\equiv0\) and hence \(u\equiv0\). Zero-state detectability then forces
-its state to converge to the origin. Since \(S\) is constant on that
-trajectory and tends to zero, positive definiteness forces the trajectory
-to be the origin. The same proof is used for mechanical regulation in
-A.~Cecilia, \emph{Session 6: Passivity-based control}, slide 18.
-
-For the reduced motor state \(z=(x_2,x_3)\), the zero-output calculation
-above is stronger: \(y\equiv0\) with \(u\equiv0\) forces \(z\equiv0\).
-Thus the largest invariant subset is \(\{0\}\), and \(z=0\) is globally
-asymptotically stable.
+\answer{Conclusion.}
+The passivity feedback theorem (A.~Cecilia, \emph{Session 6: Passivity-based control},
+slide~18) applies to \(z=(x_2,x_3)\): the reduced system is passive and zero-state
+detectable, and its storage is positive definite and radially unbounded.
+Under \(u=-ky\), \(\dot S\le -ky^2\), so any trajectory that stays in
+\(\{\dot S=0\}\) must have \(y\equiv0\). The electrical equation above then
+forces \(z\equiv0\), and LaSalle's invariance principle gives global
+asymptotic stability of \(z=0\).
 
 \answer{What this tells us about $x_1$}
 The angle $\theta=x_1$ does not affect the stability argument, and the controller does not regulate it. Every $\theta$ with $x_2=x_3=0$ is an equilibrium (a line of equilibria), and there is no restoring force (no spring term) that pulls $\theta$ back. Moreover, $\dot S\le-\alpha S$ with $\alpha=2\min\{d_1/J,(R_a+k)/L_a\}>0$.
